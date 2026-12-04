@@ -15,7 +15,8 @@
     LOGS: 'logs', // LogEntry[]
     ORG_ID: 'orgId', // 快取的 organization uuid
     KEEPALIVE: 'keepalive', // 自動重設狀態 { conversationUrl, lastAttemptAt, lastSentAt, lastError }
-    UPDATE: 'update' // 新版本檢查 { latest, checkedAt, error, notifiedVersion, dismissedVersion, updatedFrom }
+    UPDATE: 'update', // 新版本檢查 { latest, checkedAt, error, notifiedVersion, dismissedVersion, updatedFrom }
+    USAGE_REFRESH_AT: 'usageRefreshAt' // 手動重整時新開 claude.ai 分頁的時間戳，讓分頁載入後立刻重抓用量
   });
 
   // 佇列項目狀態

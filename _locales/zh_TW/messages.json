@@ -153,7 +153,7 @@
     "message": "已重試 10 次仍顯示用量已滿。訊息仍保留在佇列，開啟 claude.ai 時會再自動檢查。"
   },
   "popupRefresh": {
-    "message": "重新查詢用量"
+    "message": "重新查詢用量（未開啟時自動開啟 claude.ai）"
   },
   "popupOptions": {
     "message": "設定"
