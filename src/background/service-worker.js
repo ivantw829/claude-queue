@@ -170,6 +170,28 @@ async function requestUsageFromTab() {
   return null;
 }
 
+async function openClaudeForUsage() {
+  let tabs = [];
+  try {
+    tabs = await chrome.tabs.query({ url: CLAUDE_MATCH });
+  } catch (e) {
+    log.warn('tabs.query failed', { error: e.message });
+  }
+  if (!tabs.length) {
+    await chrome.storage.local.set({ [K.USAGE_REFRESH_AT]: Date.now() });
+    await chrome.tabs.create({ url: NEW_CHAT_URL, active: true });
+    log.info('opened claude.ai tab for usage refresh');
+    return true;
+  }
+  if (tabs.every((tb) => tb.discarded)) {
+    await chrome.storage.local.set({ [K.USAGE_REFRESH_AT]: Date.now() });
+    await focusTab(tabs[0]);
+    log.info('focused discarded claude.ai tab for usage refresh');
+    return true;
+  }
+  return false;
+}
+
 async function handleResetCheck() {
   const now = Date.now();
   const queue = await getQueue();
@@ -1340,9 +1362,14 @@ const handlers = {
     return { ok: true };
   },
 
-  async [MSG.USAGE_REFRESH_REQUEST]() {
+  async [MSG.USAGE_REFRESH_REQUEST]({ openIfMissing } = {}) {
     const snapshot = await requestUsageFromTab();
-    return { snapshot, noTab: !snapshot };
+    if (snapshot) return { snapshot, noTab: false };
+    if (openIfMissing) {
+      const opened = await openClaudeForUsage();
+      if (opened) return { snapshot: null, noTab: false, openedTab: true };
+    }
+    return { snapshot: null, noTab: true };
   },
 
   async [MSG.CLEAR_ALL]() {

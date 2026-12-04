@@ -75,9 +75,14 @@
 
   async function init() {
     await CQ.settings.ready;
-    const data = await chrome.storage.local.get([STORAGE_KEYS.USAGE, STORAGE_KEYS.QUEUE]);
+    const data = await chrome.storage.local.get([
+      STORAGE_KEYS.USAGE,
+      STORAGE_KEYS.QUEUE,
+      STORAGE_KEYS.USAGE_REFRESH_AT
+    ]);
     snapshot = data[STORAGE_KEYS.USAGE] || null;
     queue = data[STORAGE_KEYS.QUEUE] || [];
+    const pendingRefreshAt = data[STORAGE_KEYS.USAGE_REFRESH_AT] || 0;
 
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local') return;
@@ -107,7 +112,12 @@
     );
 
     setInterval(pollTick, 15000);
-    pollTick();
+    if (pendingRefreshAt && Date.now() - pendingRefreshAt < 60000) {
+      chrome.storage.local.remove(STORAGE_KEYS.USAGE_REFRESH_AT).catch(() => {});
+      CQ.usageState.refresh();
+    } else {
+      pollTick();
+    }
 
     // SPA 換頁偵測（claude.ai 用 history API 切換對話，content script 不會重新載入）
     let lastUrl = location.href;

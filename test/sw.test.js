@@ -300,3 +300,61 @@ test('markReady in auto mode opens the original conversation', async () => {
   assert.equal(start.id, 5, 'sent to the tab of the original conversation');
   assert.equal(start.msg.mode, 'auto');
 });
+
+test('USAGE_REFRESH_REQUEST with openIfMissing opens claude.ai when no tab is open', async () => {
+  const env = createEnv({ tabs: [] });
+  await env.settle();
+  const res = await env.send({ type: env.MSG.USAGE_REFRESH_REQUEST, openIfMissing: true }, null);
+  assert.equal(res.noTab, false);
+  assert.equal(res.openedTab, true);
+  assert.equal(env.calls.created.length, 1);
+  assert.equal(env.calls.created[0].url, 'https://claude.ai/new');
+  assert.ok(env.store.usageRefreshAt > 0);
+});
+
+test('USAGE_REFRESH_REQUEST without openIfMissing does not open a tab', async () => {
+  const env = createEnv({ tabs: [] });
+  await env.settle();
+  const res = await env.send({ type: env.MSG.USAGE_REFRESH_REQUEST }, null);
+  assert.equal(res.noTab, true);
+  assert.equal(env.calls.created.length, 0);
+});
+
+test('USAGE_REFRESH_REQUEST with openIfMissing uses existing tab when available', async () => {
+  const snap = { source: 'api', full: false, fetchedAt: Date.now() };
+  const env = createEnv({
+    tabs: [{ id: 7, url: 'https://claude.ai/chat/aaa', windowId: 1 }],
+    contentReply: { snapshot: snap }
+  });
+  await env.settle();
+  const res = await env.send({ type: env.MSG.USAGE_REFRESH_REQUEST, openIfMissing: true }, null);
+  assert.deepEqual(res.snapshot, snap);
+  assert.equal(res.noTab, false);
+  assert.equal(env.calls.created.length, 0);
+});
+
+test('USAGE_REFRESH_REQUEST with openIfMissing focuses a discarded claude.ai tab instead of creating a duplicate', async () => {
+  const env = createEnv({
+    tabs: [{ id: 9, url: 'https://claude.ai/chat/aaa', windowId: 1, discarded: true }]
+  });
+  await env.settle();
+  const res = await env.send({ type: env.MSG.USAGE_REFRESH_REQUEST, openIfMissing: true }, null);
+  assert.equal(res.noTab, false);
+  assert.equal(res.openedTab, true);
+  assert.equal(env.calls.created.length, 0);
+  assert.deepEqual(env.calls.focused, [9]);
+  assert.ok(env.store.usageRefreshAt > 0);
+});
+
+test('USAGE_REFRESH_REQUEST with openIfMissing does not duplicate when a live tab fails to reply', async () => {
+  const env = createEnv({
+    tabs: [{ id: 11, url: 'https://claude.ai/chat/aaa', windowId: 1 }],
+    contentReply: () => {
+      throw new Error('Receiving end does not exist');
+    }
+  });
+  await env.settle();
+  const res = await env.send({ type: env.MSG.USAGE_REFRESH_REQUEST, openIfMissing: true }, null);
+  assert.equal(res.noTab, true);
+  assert.equal(env.calls.created.length, 0);
+});

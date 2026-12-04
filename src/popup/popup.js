@@ -416,7 +416,7 @@
     refreshBtn.addEventListener('click', async () => {
       refreshBtn.disabled = true;
       try {
-        const res = await send(MSG.USAGE_REFRESH_REQUEST);
+        const res = await send(MSG.USAGE_REFRESH_REQUEST, { openIfMissing: true });
         sourceNote = res && res.noTab ? t('usageNeedTab') : '';
         renderUsage();
       } finally {
