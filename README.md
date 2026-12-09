@@ -194,6 +194,8 @@ claude.ai 可能改了內部端點。擴充功能會改用頁面提示文字判�
 
 回報問題時，請在設定頁開啟 debug log、重現問題，再按「複製 log」附上。log 不含訊息內容與檔名。
 
+如果你用的是 ChatGPT，可以看姊妹專案 [ChatGPT Queue](https://github.com/ivantw829/chatgpt-queue)（預覽版，尚未在實際碰到上限時驗證）。
+
 ---
 
 ## 技術文件
