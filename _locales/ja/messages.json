@@ -748,5 +748,17 @@
   },
   "notifyUsageWarnWeekly": {
     "message": "週間使用量の {pct}% を使用しました。{time} にリセットされます。"
+  },
+  "optNotifySent": {
+    "message": "自動送信が完了したら通知"
+  },
+  "optNotifySentDesc": {
+    "message": "オフの場合、自動送信が失敗したときだけ通知します。デスクトップ通知をオンにする必要があります。"
+  },
+  "notifySentTitle": {
+    "message": "キューのメッセージを送信しました"
+  },
+  "notifySentBody": {
+    "message": "{count} 件のメッセージを自動送信しました。クリックすると会話を開きます。"
   }
 }

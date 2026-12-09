@@ -24,6 +24,9 @@ const NOTIFY_AUTO_FAILED_PREFIX = 'cq-auto-failed:';
 const NOTIFY_KEEPALIVE_FAILED = 'cq-keepalive-failed';
 const NOTIFY_UPDATE = 'cq-update';
 const NOTIFY_USAGE_WARN_PREFIX = 'cq-usage-warn:';
+const NOTIFY_SENT = 'cq-sent';
+// 這段時間內連續自動送出的訊息合併成同一則通知（「已自動送出 3 則」）
+const SENT_NOTICE_WINDOW_MS = 10 * 60 * 1000;
 const NEW_CHAT_URL = 'https://claude.ai/new';
 // 自動重設連續失敗幾次後暫停（直到看到工作階段重新開始，或重新開啟設定）
 const KEEPALIVE_MAX_FAILS = 3;
@@ -349,6 +352,10 @@ chrome.notifications.onClicked.addListener(async (id) => {
     const st = await getKeepaliveState();
     await focusOrOpen(st.conversationUrl || NEW_CHAT_URL);
   }
+  else if (id === NOTIFY_SENT) {
+    const st = await getVal(K.SENT_NOTICE, null);
+    await focusOrOpen((st && st.url) || NEW_CHAT_URL);
+  }
   else if (id === NOTIFY_UPDATE) await chrome.tabs.create({ url: CQ.version.UPDATE_GUIDE_URL });
   else if (id.startsWith(NOTIFY_AUTO_FAILED_PREFIX)) {
     const itemId = id.slice(NOTIFY_AUTO_FAILED_PREFIX.length);
@@ -378,6 +385,21 @@ async function checkUsageWarning(snap) {
       })
     );
   }
+}
+
+/** 送出結果通知（選用）：自動送出成功後告訴使用者送了幾則；點通知開啟最後送出的那個對話 */
+async function notifySent(url) {
+  const settings = await CQ.settings.load();
+  if (!settings.notifySent || !settings.notifications) return;
+  const now = Date.now();
+  const state = await locked(async () => {
+    const prev = await getVal(K.SENT_NOTICE, null);
+    const count = prev && now - prev.at < SENT_NOTICE_WINDOW_MS ? prev.count + 1 : 1;
+    const next = { count, at: now, url: url || null };
+    await chrome.storage.local.set({ [K.SENT_NOTICE]: next });
+    return next;
+  });
+  await notify(NOTIFY_SENT, t('notifySentTitle'), t('notifySentBody', { count: state.count }));
 }
 
 /** 自動送出無法完成時的通知（使用者可能不在電腦前） */
@@ -1162,7 +1184,7 @@ const handlers = {
     });
   },
 
-  async [MSG.QUEUE_MARK_SENT]({ id, token, confidence, edited }) {
+  async [MSG.QUEUE_MARK_SENT]({ id, token, confidence, edited, auto }) {
     return locked(async () => {
       const q = await getQueue();
       const it = q.find((i) => i.id === id);
@@ -1179,10 +1201,11 @@ const handlers = {
       await addSentId(id);
       await saveQueue(q.filter((i) => i.id !== id)); // 送出成功才移除
       log.info('marked sent', { id, confidence, edited: !!edited, keepalive: !!(it && it.keepalive) });
-      return { ok: true, keepalive: !!(it && it.keepalive) };
+      return { ok: true, keepalive: !!(it && it.keepalive), url: it ? it.url : null };
     }).then(async (res) => {
       if (res && res.keepalive) await keepaliveSent();
-      return res;
+      else if (res && res.ok && auto) await notifySent(res.url).catch((e) => log.warn('sent notice failed', { error: e.message }));
+      return res && res.ok ? { ok: true, keepalive: res.keepalive } : res;
     });
   },
 

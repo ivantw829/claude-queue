@@ -473,7 +473,8 @@
         id: item.id,
         token: c.token,
         confidence: r.confidence,
-        edited: !CQ.text.sameText(textNow, item.text)
+        edited: !CQ.text.sameText(textNow, item.text),
+        auto: c.mode === 'auto'
       });
       c.token = null;
       log.info('queued message sent', { id: item.id, confidence: r.confidence });

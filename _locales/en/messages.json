@@ -748,5 +748,17 @@
   },
   "notifyUsageWarnWeekly": {
     "message": "Weekly usage is {pct}% used. It resets at {time}."
+  },
+  "optNotifySent": {
+    "message": "Notify me after messages are sent automatically"
+  },
+  "optNotifySentDesc": {
+    "message": "Without this, you are only notified when an automatic send fails. Needs desktop notifications to be on."
+  },
+  "notifySentTitle": {
+    "message": "Queued messages sent"
+  },
+  "notifySentBody": {
+    "message": "{count} message(s) were sent automatically. Click to open the conversation."
   }
 }
