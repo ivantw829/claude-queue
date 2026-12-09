@@ -1,16 +1,14 @@
 # Claude Queue
 
-> 🌐 **說明網頁**：<https://ivantw829.github.io/claude-queue/>
+[說明網頁](https://ivantw829.github.io/claude-queue/) ・ [Discord 討論群組](https://discord.gg/yEpS7vSJtv)
+
+Claude Queue 是 Chrome 擴充功能，claude.ai 用量達上限（5 小時 session 上限或每週上限）時，把你按下送出的訊息先存起來，等額度重置後通知你，並協助把訊息填回原對話、由你確認後送出。
+
+> 這是**非官方**的社群專案，與 Anthropic 沒有隸屬或合作關係，也未經 Anthropic 認可。「Claude」是 Anthropic 的商標，這裡只用來說明本工具適用的網站。
 >
-> 🤖 **本專案完全由 Anthropic 的 Claude Opus 5.5 開發。** 作者提供需求規格，所有程式碼、介面文字、文件與測試都由 Claude Opus 5.5 在 Claude Code 中撰寫完成。詳見[關於這個專案的開發方式](#關於這個專案的開發方式)。
->
-> 💬 **討論群組（Discord）：<https://discord.gg/yEpS7vSJtv>** 有問題、建議或想分享用法都歡迎來聊。
+> **本專案完全由 Anthropic 的 Claude Opus 5.5 開發。** 作者提供需求規格，所有程式碼、介面文字、文件與測試都由 Claude Opus 5.5 在 Claude Code 中撰寫完成。詳見[關於這個專案的開發方式](#關於這個專案的開發方式)。
 
-claude.ai 用量達上限（5 小時 session 上限或每週上限）時，把你按下送出的訊息先存起來，等額度重置後通知你，並協助把訊息填回原對話、由你確認後送出。
-
-> ⚠️ 這是**非官方**的社群專案，與 Anthropic 沒有隸屬或合作關係，也未經 Anthropic 認可。「Claude」是 Anthropic 的商標，這裡只用來說明本工具適用的網站。
-
-### 為什麼需要它？
+## 為什麼需要它？
 
 用量滿的時候，常常是你正想到一個好問題、或剛打完一大段 prompt。這時通常只能：把文字複製到別處、記住要在幾點回來、到時候再找回原本的對話貼上。Claude Queue 把這些步驟自動化：
 
@@ -26,7 +24,7 @@ claude.ai 用量達上限（5 小時 session 上限或每週上限）時，把�
                                           你按「送出」（或開啟自動送出）
 ```
 
-### 特色
+## 功能
 
 - **零干擾**：用量沒滿時完全不攔截，跟沒裝一樣
 - **不會弄丟訊息**：確認存檔成功才清空輸入框；任何一步失敗都會保留在佇列，並提供「複製文字」
@@ -39,15 +37,13 @@ claude.ai 用量達上限（5 小時 session 上限或每週上限）時，把�
 - **改版時好修**：DOM 選擇器與用量解析各自集中在一個檔案，找不到元素會明確提示
 - **繁體中文介面**，已預留 i18n 結構
 
-### 基本原則
+## 基本原則
 
 - Manifest V3、純 JavaScript，**不需要建置**
 - 只在 `https://claude.ai/*` 運作；權限只有 `storage`、`alarms`、`notifications`
 - 沒有自己的伺服器、不上傳任何資料、不載入遠端程式碼；唯一的外部連線是每天讀一次 GitHub 上的版本號（可關閉，商店版不會連）
 - 不重放或偽造 claude.ai 的內部請求：送出一律透過頁面上的輸入框與送出按鈕，跟你自己操作一樣
 - 不會繞過任何用量限制，只是幫你**延後**送出
-
----
 
 ## 安裝
 
@@ -109,8 +105,6 @@ claude.ai 的 5 小時工作階段要等你**送出第一則訊息**才開始倒
 - debug log 開關、檢視／複製／清除 log
 - 模擬「用量已滿」（測試用，見 [TESTING.md](TESTING.md)）
 - 清除所有資料
-
----
 
 ## 運作方式
 
@@ -257,8 +251,6 @@ TESTING.md                   手動測試清單
 新增語系：複製 `_locales/en/messages.json` 到 `_locales/<語系代碼>/messages.json`（例如 `ko`），翻譯 `message` 的值即可。`{name}` 是具名佔位符，請保留；`htmlLang` 填該語言的 BCP 47 代碼（例如 `ko`）。`test/i18n.test.js` 會檢查每個語系的 key 與佔位符是否和英文一致。
 
 新增介面文字時，四個語系的 `messages.json` 都要加同一個 key。
-
----
 
 ## 常見問題
 
