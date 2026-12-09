@@ -1,6 +1,14 @@
 # Chrome Web Store 上架資料
 
-這份文件整理「開發人員主控台」表單需要填的所有文字與數值，照抄貼上即可。最後更新：2026-11-03。
+這份文件整理「開發人員主控台」表單需要填的所有文字與數值，照抄貼上即可。最後更新：2026-12-09。
+
+## 0. 打包上傳檔
+
+```bash
+scripts/build-store.sh        # 語法檢查 + 單元測試 + 檢查 manifest 引用檔案 → dist/claude-queue-<version>.zip
+```
+
+zip 只含 `manifest.json`、`_locales/`、`icons/`、`src/`、`LICENSE`。在主控台「套件」頁上傳這個 zip。之後每次更新商店版都要先提高 `manifest.json` 的 `version`（商店不接受相同或較低的版本號），再重新打包上傳。
 
 ## 1. 基本資訊
 
@@ -8,8 +16,8 @@
 |---|---|
 | 名稱 | Claude Queue |
 | 類別 (Category) | Productivity（生產力工具） |
-| 語言 (Language) | 繁體中文（主要），可另外加 English |
-| 版本 | 0.2.0（照 `manifest.json`） |
+| 語言 (Language) | 介面支援 English、繁體中文、简体中文、日本語（`_locales`），商店說明可分別填入各語言 |
+| 版本 | 0.5.0（照 `manifest.json`） |
 
 ## 2. 單一用途說明（Single purpose）
 
@@ -19,7 +27,11 @@
 >
 > (EN) Saves the message you tried to send when claude.ai's usage limit is reached, and helps you send it once your quota resets.
 
-> ⚠ 2026-11 新增的「自動重設」功能超出上面這句話的範圍（它會在沒有排隊訊息時也自動送出訊息）。送審前要決定：在單一用途說明補上「並可選擇在工作階段結束時自動開始下一個工作階段」，或是在商店版本移除這個功能。審核可能會把它視為第二個用途。
+> ⚠ 2026-11 新增的「自動重設」功能超出上面這句話的範圍（它會在沒有排隊訊息時也自動送出訊息），審核可能會把它視為第二個用途。目前做法：保留功能（預設關閉），單一用途說明改填下面這段把它涵蓋進「管理 claude.ai 用量額度」這個單一用途；若審核仍退件，再考慮在商店版移除。
+>
+> 管理你在 claude.ai 的用量額度：用量達到上限時保存你要送出的訊息並在額度重置後協助送出，也可選擇在工作階段結束時自動開始下一個工作階段。
+>
+> (EN) Helps you manage your claude.ai usage limits: saves the message you tried to send when the limit is reached and helps you send it once your quota resets, and can optionally start your next session automatically when the current one ends.
 
 ## 3. 簡短描述（Short description，上限 132 字元）
 
@@ -57,7 +69,7 @@ Claude Queue 解決一個 claude.ai 重度使用者都遇過的麻煩：訊息�
 - 用量條顯示 5 小時 session 與每週用量百分比、重置倒數
 - 佇列可以直接編輯、刪除，或手動立即嘗試送出
 - 支援多個 claude.ai 分頁協調，避免同一則訊息被送出兩次
-- 介面為繁體中文，程式碼已預留英文介面（開發中）
+- 介面支援繁體中文、简体中文、English、日本語，依瀏覽器語言自動切換
 
 【權限說明】
 - storage／alarms／notifications：用於本機儲存佇列與設定、排程重置檢查、發送提醒通知
