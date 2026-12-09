@@ -163,6 +163,22 @@
       </section>
 
       <section class="card">
+        <h2 data-i18n="optSectionStats"></h2>
+        <p class="muted" data-i18n="optStatsDesc"></p>
+        <p id="statsSummary"></p>
+        <table id="statsTable" class="stats" hidden>
+          <thead>
+            <tr>
+              <th data-i18n="optStatsColEnd"></th>
+              <th data-i18n="optStatsColPeak"></th>
+              <th data-i18n="optStatsColHit"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section class="card">
         <h2 data-i18n="optSectionUpdate"></h2>
         <label class="row">
           <input type="checkbox" id="updateCheck" />
@@ -242,6 +258,7 @@
     <script src="../shared/i18n.js"></script>
     <script src="../shared/settings.js"></script>
     <script src="../shared/logger.js"></script>
+    <script src="../shared/session.js"></script>
     <script src="../shared/version.js"></script>
     <script src="options.js"></script>
   </body>

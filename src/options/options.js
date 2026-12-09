@@ -161,6 +161,40 @@
     if (area === 'local' && changes[K.KEEPALIVE]) renderKeepaliveCheck(changes[K.KEEPALIVE].newValue);
   });
 
+  // ───────────── 用量統計 ─────────────
+
+  function renderStats(stats) {
+    const list = Array.isArray(stats) ? stats : [];
+    const s = CQ.session.summarizeUsage(list, 7);
+    $('statsSummary').textContent = s.sessions
+      ? t('optStatsSummary', { sessions: s.sessions, hits: s.hits, avg: s.avgPeak })
+      : t('optStatsNone');
+    const body = $('statsTable').querySelector('tbody');
+    body.textContent = '';
+    const recent = list.slice(-10).reverse();
+    $('statsTable').hidden = !recent.length;
+    const stamp = (ts) => {
+      const d = new Date(ts);
+      const two = (n) => String(n).padStart(2, '0');
+      return `${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`;
+    };
+    for (const r of recent) {
+      const tr = document.createElement('tr');
+      for (const text of [stamp(r.end), `${r.peak}%`, r.hitAt ? stamp(r.hitAt) : '–']) {
+        const td = document.createElement('td');
+        td.textContent = text;
+        tr.appendChild(td);
+      }
+      if (r.hitAt) tr.classList.add('hit');
+      body.appendChild(tr);
+    }
+  }
+
+  chrome.storage.local.get(K.USAGE_STATS).then((d) => renderStats(d[K.USAGE_STATS]));
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes[K.USAGE_STATS]) renderStats(changes[K.USAGE_STATS].newValue);
+  });
+
   // ───────────── 新版本檢查狀態 ─────────────
 
   async function renderUpdateStatus(st) {

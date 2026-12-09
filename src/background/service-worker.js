@@ -383,6 +383,14 @@ chrome.notifications.onClicked.addListener(async (id) => {
   }
 });
 
+/** 用量統計：每個工作階段記一筆最高用量與碰到上限的時間（只有數字）。有變動才寫入 */
+async function recordUsageStats(snap) {
+  await locked(async () => {
+    const next = CQ.session.recordUsage(await getVal(K.USAGE_STATS, []), snap, Date.now(), LIMITS.MAX_USAGE_STATS);
+    if (next) await chrome.storage.local.set({ [K.USAGE_STATS]: next });
+  });
+}
+
 /** 用量預警：超過門檻時通知一次（同一個重置週期內每個門檻只通知一次） */
 async function checkUsageWarning(snap) {
   const settings = await CQ.settings.load();
@@ -1539,6 +1547,7 @@ const handlers = {
     if (!snapshot || typeof snapshot !== 'object') return { ok: false };
     await chrome.storage.local.set({ [K.USAGE]: snapshot });
     refreshBadge().catch(() => {});
+    await recordUsageStats(snapshot).catch((e) => log.warn('usage stats failed', { error: e.message }));
     await checkUsageWarning(snapshot).catch((e) => log.warn('usage warning failed', { error: e.message }));
     // 輪詢時發現已恢復 → 提早把等待中的項目標為 ready
     const trusted = ['api', 'simulated'].includes(snapshot.source);

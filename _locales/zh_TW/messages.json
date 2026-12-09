@@ -862,5 +862,26 @@
   },
   "optImportFailed": {
     "message": "這個檔案不是 Claude Queue 的備份檔。"
+  },
+  "optSectionStats": {
+    "message": "用量統計"
+  },
+  "optStatsDesc": {
+    "message": "每個 5 小時工作階段看到的最高用量，以及碰到上限的時間。開著 claude.ai 分頁時記在這台電腦上；只有數字，保留約兩週。"
+  },
+  "optStatsSummary": {
+    "message": "最近 7 天：{sessions} 個工作階段，碰到上限 {hits} 次，平均最高用量 {avg}%。"
+  },
+  "optStatsNone": {
+    "message": "還沒有紀錄。"
+  },
+  "optStatsColEnd": {
+    "message": "工作階段結束"
+  },
+  "optStatsColPeak": {
+    "message": "最高用量"
+  },
+  "optStatsColHit": {
+    "message": "碰到上限的時間"
   }
 }
