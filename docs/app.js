@@ -127,8 +127,9 @@
   function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
     if (themeBtn) {
-      themeBtn.setAttribute('aria-label', theme === 'dark' ? T.toLight : T.toDark);
-      themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      const label = theme === 'dark' ? T.toLight : T.toDark;
+      themeBtn.setAttribute('aria-label', label);
+      themeBtn.title = label;
     }
   }
 
@@ -168,33 +169,34 @@
   const simBadge = document.getElementById('sim-badge');
   const simActionBtn = document.getElementById('sim-action-btn');
   const simToastText = document.getElementById('sim-toast-text');
+  const simTbBadge = document.getElementById('sim-tb-badge');
 
   const SIM_TEXT = {
     'zh-TW': {
       full: ['已達上限', '預計 18:30 重置（剩餘 24 分鐘）', '等待重置', '立即嘗試', '<strong>已排入佇列：</strong>確認存檔成功，將於 18:30 重置後通知你。'],
-      ready: ['額度已恢復', '5 小時工作階段已重置，可開始送出', '可送出', '開啟原對話並填回', '<strong>🔔 桌面通知：</strong>Claude 額度已重置！點擊自動填回文字與附件。'],
-      sent: ['運作正常', '新工作階段倒數中（4 小時 59 分後重置）', '已送出', '重新示範', '<strong>✓ 送出完成：</strong>已確認訊息出現在對話中，並清除本機暫存附件。'],
+      ready: ['額度已恢復', '5 小時工作階段已重置，可開始送出', '可送出', '開啟原對話並填回', '<strong>桌面通知：</strong>Claude 額度已重置！點擊自動填回文字與附件。'],
+      sent: ['運作正常', '新工作階段倒數中（4 小時 59 分後重置）', '已送出', '重新示範', '<strong>送出完成：</strong>已確認訊息出現在對話中，並清除本機暫存附件。'],
     },
     'zh-CN': {
       full: ['已达上限', '预计 18:30 重置（剩余 24 分钟）', '等待重置', '立即尝试', '<strong>已排入队列：</strong>确认保存成功，将在 18:30 重置后通知你。'],
-      ready: ['额度已恢复', '5 小时会话已重置，可以开始发送', '可发送', '打开原对话并填回', '<strong>🔔 桌面通知：</strong>Claude 额度已重置！点击自动填回文字与附件。'],
-      sent: ['运行正常', '新会话倒计时中（4 小时 59 分后重置）', '已发送', '重新演示', '<strong>✓ 发送完成：</strong>已确认消息出现在对话中，并清除本地暂存附件。'],
+      ready: ['额度已恢复', '5 小时会话已重置，可以开始发送', '可发送', '打开原对话并填回', '<strong>桌面通知：</strong>Claude 额度已重置！点击自动填回文字与附件。'],
+      sent: ['运行正常', '新会话倒计时中（4 小时 59 分后重置）', '已发送', '重新演示', '<strong>发送完成：</strong>已确认消息出现在对话中，并清除本地暂存附件。'],
     },
     en: {
       full: ['Limit reached', 'Resets at 18:30 (24 min left)', 'Waiting', 'Try now', '<strong>Queued:</strong> saved successfully. You\'ll be notified after the 18:30 reset.'],
-      ready: ['Usage restored', 'The 5-hour session has reset; ready to send', 'Ready', 'Open chat & restore', '<strong>🔔 Desktop notification:</strong> Claude usage has reset! Click to restore the text and attachments.'],
-      sent: ['All good', 'New session counting down (resets in 4h 59m)', 'Sent', 'Replay demo', '<strong>✓ Sent:</strong> the message appeared in the conversation and the local attachment copy was deleted.'],
+      ready: ['Usage restored', 'The 5-hour session has reset; ready to send', 'Ready', 'Open chat & restore', '<strong>Desktop notification:</strong> Claude usage has reset! Click to restore the text and attachments.'],
+      sent: ['All good', 'New session counting down (resets in 4h 59m)', 'Sent', 'Replay demo', '<strong>Sent:</strong> the message appeared in the conversation and the local attachment copy was deleted.'],
     },
     ja: {
       full: ['上限に到達', '18:30 にリセット予定（残り 24 分）', 'リセット待ち', '今すぐ試す', '<strong>キューに追加：</strong>保存を確認しました。18:30 のリセット後にお知らせします。'],
-      ready: ['利用可能', '5 時間セッションがリセットされ、送信できます', '送信可能', '元の会話を開いて復元', '<strong>🔔 デスクトップ通知：</strong>Claude の使用量がリセットされました！クリックでテキストと添付ファイルを復元。'],
-      sent: ['正常に動作中', '新しいセッションのカウントダウン中（4 時間 59 分後にリセット）', '送信済み', 'もう一度デモ', '<strong>✓ 送信完了：</strong>会話にメッセージが表示されたことを確認し、ローカルの一時添付ファイルを削除しました。'],
+      ready: ['利用可能', '5 時間セッションがリセットされ、送信できます', '送信可能', '元の会話を開いて復元', '<strong>デスクトップ通知：</strong>Claude の使用量がリセットされました！クリックでテキストと添付ファイルを復元。'],
+      sent: ['正常に動作中', '新しいセッションのカウントダウン中（4 時間 59 分後にリセット）', '送信済み', 'もう一度デモ', '<strong>送信完了：</strong>会話にメッセージが表示されたことを確認し、ローカルの一時添付ファイルを削除しました。'],
     },
   }[LANG];
   const SIM_STYLE = {
-    full: { pillClass: 'sim-status-pill full', pct: '100%', barWidth: '100%', barClass: 'sim-fill full', itemReady: false, badgeClass: 'sim-badge waiting' },
-    ready: { pillClass: 'sim-status-pill ready', pct: '0%', barWidth: '4%', barClass: 'sim-fill ok', itemReady: true, badgeClass: 'sim-badge ready' },
-    sent: { pillClass: 'sim-status-pill ready', pct: '8%', barWidth: '8%', barClass: 'sim-fill accent', itemReady: false, badgeClass: 'sim-badge sent' },
+    full: { pillClass: 'sim-status-pill full', pct: '100%', barWidth: '100%', barClass: 'sim-fill full', itemReady: false, badgeClass: 'sim-badge waiting', tbClass: 'tb-badge waiting' },
+    ready: { pillClass: 'sim-status-pill ready', pct: '0%', barWidth: '4%', barClass: 'sim-fill ok', itemReady: true, badgeClass: 'sim-badge ready', tbClass: 'tb-badge ready' },
+    sent: { pillClass: 'sim-status-pill ready', pct: '8%', barWidth: '8%', barClass: 'sim-fill accent', itemReady: false, badgeClass: 'sim-badge sent', tbClass: 'tb-badge none' },
   };
   const SIM_STATES = {};
   for (const [key, st] of Object.entries(SIM_STYLE)) {
@@ -227,6 +229,8 @@
         stateKey === 'full' ? 'ready' : stateKey === 'ready' ? 'sent' : 'full';
     }
     if (simToastText) simToastText.innerHTML = s.toast;
+    // 工具列圖示上的數字：等待中橘色、可送出綠色、送完就消失
+    if (simTbBadge) simTbBadge.className = s.tbClass;
   }
 
   simBtns.forEach((btn) => {
@@ -239,22 +243,28 @@
     });
   }
 
-  // 4. Installation Method Tabs
-  const tabBtns = document.querySelectorAll('[data-tab]');
-  const tabPanels = document.querySelectorAll('[data-tab-panel]');
-  tabBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.tab;
-      tabBtns.forEach((b) => {
-        const active = b.dataset.tab === target;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      tabPanels.forEach((p) => {
-        p.classList.toggle('active', p.dataset.tabPanel === target);
-      });
+  // 4. Highlight the nav link of the section in view
+  const spyLinks = new Map();
+  if (navLinks) {
+    navLinks.querySelectorAll('a[href^="#"]').forEach((link) => {
+      const target = document.getElementById(link.getAttribute('href').slice(1));
+      if (target) spyLinks.set(target, link);
     });
-  });
+  }
+  if (spyLinks.size && 'IntersectionObserver' in window) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          spyLinks.forEach((link) => link.classList.remove('active'));
+          spyLinks.get(entry.target).classList.add('active');
+        });
+      },
+      // 區段碰到畫面上方三分之一時才算「目前區段」
+      { rootMargin: '-30% 0px -65% 0px' }
+    );
+    spyLinks.forEach((_, target) => spy.observe(target));
+  }
 
   // 5. Copy-to-Clipboard Buttons
   document.querySelectorAll('[data-copy]').forEach((btn) => {
