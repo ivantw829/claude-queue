@@ -31,6 +31,7 @@
           .getStatus()
           .then((snap) => {
             snapshot = snap;
+            renderChip();
             return CQ.bg
               .send(MSG.USAGE_SNAPSHOT, { snapshot: snap })
               .catch(() => {})
@@ -71,6 +72,23 @@
   let queue = [];
   CQ.queueCache = { get: () => queue };
 
+  // ───────────── 頁面右下角的用量小標（選用） ─────────────
+
+  function renderChip() {
+    if (!CQ.settings.get().pageChip) {
+      CQ.ui.setChip('');
+      return;
+    }
+    const pct = CQ.session.badgeInfo(snapshot, 'percent');
+    const left = CQ.session.badgeInfo(snapshot, 'countdown');
+    const count = queue.filter((i) => i.status !== CQ.STATUS.SENT && !i.keepalive).length;
+    const parts = [];
+    if (pct.text) parts.push(pct.text);
+    if (left.text) parts.push(t('chipReset', { time: left.text }));
+    if (count) parts.push(t('chipQueue', { count }));
+    CQ.ui.setChip(parts.join(' · '), { full: pct.full });
+  }
+
   // ───────────── 初始化 ─────────────
 
   async function init() {
@@ -87,6 +105,7 @@
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local') return;
       if (changes[STORAGE_KEYS.USAGE]) snapshot = changes[STORAGE_KEYS.USAGE].newValue || null;
+      if (changes[STORAGE_KEYS.USAGE] || changes[STORAGE_KEYS.QUEUE]) setTimeout(renderChip, 0);
       if (changes[STORAGE_KEYS.QUEUE]) {
         queue = changes[STORAGE_KEYS.QUEUE].newValue || [];
         // 還原中的項目在別處被刪除 / 送出 → 關閉確認列
@@ -112,6 +131,8 @@
     );
 
     setInterval(pollTick, 15000);
+    setInterval(renderChip, 30000); // 倒數每半分鐘更新一次就夠
+    renderChip();
     if (pendingRefreshAt && Date.now() - pendingRefreshAt < 60000) {
       chrome.storage.local.remove(STORAGE_KEYS.USAGE_REFRESH_AT).catch(() => {});
       CQ.usageState.refresh();
@@ -136,7 +157,10 @@
     for (const delay of CQ.TIMING.RESTORE_CHECK_DELAYS_MS) setTimeout(() => CQ.restore.check(), delay);
 
     // 若設定變更（例如開啟模擬），立刻更新一次
-    CQ.settings.onChange(() => CQ.usageState.refresh());
+    CQ.settings.onChange(() => {
+      renderChip();
+      CQ.usageState.refresh();
+    });
 
     log.info('content script ready');
   }

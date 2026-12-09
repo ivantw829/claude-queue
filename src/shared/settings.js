@@ -23,6 +23,7 @@
     notifySent: false, // 自動送出成功後發一則通知（預設只在失敗時通知）
     usageWarn: true, // 用量預警：用量超過門檻時通知一次
     usageWarnLevels: [80, 95], // 預警門檻（%），最多 3 個
+    pageChip: false, // 在 claude.ai 頁面右下角顯示用量、重置倒數與佇列則數
     badgeMode: 'off', // 佇列是空的時候，工具列徽章顯示什麼：off / percent（工作階段用量）/ countdown（離重置多久）
     updateCheck: true, // 每天檢查一次 GitHub 上有沒有新版本（只有從 GitHub 安裝時才會檢查）
     debugLog: false, // 記錄 debug log
@@ -64,6 +65,7 @@
     s.autoResetWeeklyMax = Math.min(99, Math.max(0, Math.round(Number(s.autoResetWeeklyMax)) || 0));
     const stale = Number(s.staleDays);
     s.staleDays = Number.isFinite(stale) ? Math.min(30, Math.max(0, Math.round(stale))) : DEFAULTS.staleDays;
+    s.pageChip = !!s.pageChip;
     s.restoreModel = !!s.restoreModel;
     s.usageWarn = !!s.usageWarn;
     s.usageWarnLevels = parseLevels(s.usageWarnLevels);

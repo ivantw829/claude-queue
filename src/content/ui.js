@@ -1,5 +1,5 @@
 /*
- * 頁面內 UI：提示（toast）與浮動確認列（bar）。
+ * 頁面內 UI：提示（toast）、浮動確認列（bar）與右下角的用量小標（chip，選用）。
  * 放在 Shadow DOM 裡，樣式不會與 claude.ai 互相影響。
  */
 (function (root) {
@@ -28,11 +28,19 @@
     button.primary { background: #d97757; border-color: #c4643f; color: #fff; }
     button.danger { color: #b3261e; }
     .tag { font-size: 11px; font-weight: 600; color: #d97757; margin-right: 6px; }
+    .chip { position: fixed; z-index: 2147483645; right: 12px; bottom: 10px; pointer-events: none;
+      font: 11px/1.3 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+      font-variant-numeric: tabular-nums; padding: 3px 9px; border-radius: 999px; opacity: .88;
+      color: #6b6760; background: #fffdf8; border: 1px solid #e6dfd3; white-space: nowrap; }
+    .chip.full { color: #b3261e; border-color: #e3a19c; }
+    .chip[hidden] { display: none; }
     @media (prefers-color-scheme: dark) {
       .toast, .bar { background: #2b2a27; color: #f1eee7; border-color: #4a4740; }
       .toast.warn { background: #3a3020; } .toast.error { background: #3d2322; }
       .toast.success { background: #22331f; }
       .bar .sub { color: #b4afa6; }
+      .chip { background: #2b2a27; color: #b4afa6; border-color: #4a4740; }
+      .chip.full { color: #ff8a80; border-color: #7a3b37; }
       button { background: #3a3833; color: #f1eee7; border-color: #57534b; }
       button.danger { color: #ff8a80; }
     }
@@ -43,6 +51,7 @@
   let wrap = null;
   let barEl = null;
   let barResolve = null;
+  let chipEl = null;
 
   function ensureHost() {
     if (host && host.isConnected) return;
@@ -54,7 +63,11 @@
     wrap.className = 'wrap';
     wrap.setAttribute('role', 'status');
     wrap.setAttribute('aria-live', 'polite');
-    shadow.append(style, wrap);
+    chipEl = document.createElement('div');
+    chipEl.className = 'chip';
+    chipEl.hidden = true;
+    chipEl.setAttribute('aria-hidden', 'true'); // 純顯示用，資訊在 popup 裡都有，不打擾螢幕閱讀器
+    shadow.append(style, wrap, chipEl);
     document.documentElement.appendChild(host);
   }
 
@@ -149,5 +162,17 @@
     return !!barEl;
   }
 
-  CQ.ui = { toast, showBar, updateBar, hideBar, isBarOpen };
+  /**
+   * 右下角的用量小標。text 為空字串或 null 就隱藏。
+   * 固定位置、不接收滑鼠事件，不會擋到 claude.ai 的任何按鈕，也不依賴它的 DOM 結構。
+   */
+  function setChip(text, { full = false } = {}) {
+    if (!text && !host) return; // 沒開過就不為了隱藏而建立
+    ensureHost();
+    chipEl.hidden = !text;
+    chipEl.textContent = text || '';
+    chipEl.classList.toggle('full', !!full);
+  }
+
+  CQ.ui = { toast, showBar, updateBar, hideBar, isBarOpen, setChip };
 })(globalThis);
