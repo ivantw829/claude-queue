@@ -862,5 +862,26 @@
   },
   "optImportFailed": {
     "message": "このファイルは Claude Queue のバックアップではありません。"
+  },
+  "optSectionStats": {
+    "message": "使用量の履歴"
+  },
+  "optStatsDesc": {
+    "message": "5 時間セッションごとの最高使用量と、上限に達した時刻です。claude.ai のタブを開いている間、この PC に記録します。数値のみで、約 2 週間分を保持します。"
+  },
+  "optStatsSummary": {
+    "message": "直近 7 日間：セッション {sessions} 回、上限到達 {hits} 回、最高使用量の平均 {avg}%。"
+  },
+  "optStatsNone": {
+    "message": "まだ記録がありません。"
+  },
+  "optStatsColEnd": {
+    "message": "セッション終了"
+  },
+  "optStatsColPeak": {
+    "message": "最高使用量"
+  },
+  "optStatsColHit": {
+    "message": "上限に達した時刻"
   }
 }

@@ -235,5 +235,39 @@
     return since > 0 && now - since > days * 24 * 60 * 60 * 1000;
   }
 
-  CQ.session = { keepaliveOptions, windowState, isStale, warnCheck, hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus, badgeInfo };
+  /**
+   * 用量統計：把這份快照記進「每個工作階段一筆」的紀錄。只記數字，不含任何訊息內容。
+   * stats：[{ end（工作階段結束時間）, peak（看到的最高用量 %）, hitAt（第一次看到 100% 的時間，沒有則 null） }]
+   * 只看 API 的數字；沒有進行中的工作階段時不記。
+   * @returns {object[]|null} 有變動時回傳新的陣列，沒變動回傳 null（不用寫入）
+   */
+  function recordUsage(stats, snap, now = Date.now(), max = 60) {
+    if (!snap || (snap.source !== 'api' && snap.source !== 'api+dom')) return null;
+    const b = snap.session;
+    const end = b ? Number(b.resetsAt) || 0 : 0;
+    if (!b || b.pct == null || end <= now) return null;
+    const list = Array.isArray(stats) ? stats.slice() : [];
+    const pct = Math.max(0, Math.min(100, Math.round(b.pct)));
+    const idx = list.findIndex((r) => Math.abs(r.end - end) < 30 * 60 * 1000);
+    if (idx < 0) {
+      list.push({ end, peak: pct, hitAt: pct >= FULL ? now : null });
+      return list.sort((a, c) => a.end - c.end).slice(-max);
+    }
+    const cur = list[idx];
+    const next = { end: cur.end, peak: Math.max(cur.peak || 0, pct), hitAt: cur.hitAt || (pct >= FULL ? now : null) };
+    if (next.peak === cur.peak && next.hitAt === cur.hitAt) return null;
+    list[idx] = next;
+    return list;
+  }
+
+  /** 最近 days 天的統計摘要 */
+  function summarizeUsage(stats, days = 7, now = Date.now()) {
+    const since = now - days * 24 * 60 * 60 * 1000;
+    const list = (Array.isArray(stats) ? stats : []).filter((r) => r.end >= since);
+    const hits = list.filter((r) => r.hitAt).length;
+    const avg = list.length ? Math.round(list.reduce((n, r) => n + (r.peak || 0), 0) / list.length) : 0;
+    return { sessions: list.length, hits, avgPeak: avg };
+  }
+
+  CQ.session = { recordUsage, summarizeUsage, keepaliveOptions, windowState, isStale, warnCheck, hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus, badgeInfo };
 })(globalThis);

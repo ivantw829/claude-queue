@@ -862,5 +862,26 @@
   },
   "optImportFailed": {
     "message": "This file is not a Claude Queue backup."
+  },
+  "optSectionStats": {
+    "message": "Usage history"
+  },
+  "optStatsDesc": {
+    "message": "Highest usage seen in each 5-hour session and when the limit was reached. Recorded on this computer while a claude.ai tab is open; numbers only, about two weeks are kept."
+  },
+  "optStatsSummary": {
+    "message": "Last 7 days: {sessions} session(s), limit reached {hits} time(s), average peak {avg}%."
+  },
+  "optStatsNone": {
+    "message": "Nothing recorded yet."
+  },
+  "optStatsColEnd": {
+    "message": "Session ended"
+  },
+  "optStatsColPeak": {
+    "message": "Peak usage"
+  },
+  "optStatsColHit": {
+    "message": "Limit reached at"
   }
 }

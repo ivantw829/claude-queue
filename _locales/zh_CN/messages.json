@@ -862,5 +862,26 @@
   },
   "optImportFailed": {
     "message": "这个文件不是 Claude Queue 的备份文件。"
+  },
+  "optSectionStats": {
+    "message": "用量统计"
+  },
+  "optStatsDesc": {
+    "message": "每个 5 小时会话看到的最高用量，以及碰到上限的时间。开着 claude.ai 标签页时记在这台电脑上；只有数字，保留约两周。"
+  },
+  "optStatsSummary": {
+    "message": "最近 7 天：{sessions} 个会话，碰到上限 {hits} 次，平均最高用量 {avg}%。"
+  },
+  "optStatsNone": {
+    "message": "还没有记录。"
+  },
+  "optStatsColEnd": {
+    "message": "会话结束"
+  },
+  "optStatsColPeak": {
+    "message": "最高用量"
+  },
+  "optStatsColHit": {
+    "message": "碰到上限的时间"
   }
 }
