@@ -14,6 +14,8 @@
     autoResetEffort: 'medium', // 自動重設的投入程度：none（不調整）/ low / medium / high / xhigh / max
     notifications: true, // 桌面通知
     pollMinutes: 2, // 用量輪詢頻率（分鐘）
+    usageWarn: true, // 用量預警：用量超過門檻時通知一次
+    usageWarnLevels: [80, 95], // 預警門檻（%），最多 3 個
     badgeMode: 'off', // 佇列是空的時候，工具列徽章顯示什麼：off / percent（工作階段用量）/ countdown（離重置多久）
     updateCheck: true, // 每天檢查一次 GitHub 上有沒有新版本（只有從 GitHub 安裝時才會檢查）
     debugLog: false, // 記錄 debug log
@@ -29,6 +31,13 @@
   let cache = { ...DEFAULTS };
   const listeners = new Set();
 
+  /** 預警門檻：接受陣列或「80, 95」這樣的字串；只留 1–99 的整數，由小到大，最多 3 個 */
+  function parseLevels(v) {
+    const parts = Array.isArray(v) ? v : String(v == null ? '' : v).split(/[^0-9.]+/);
+    const nums = parts.map((x) => Math.round(Number(x))).filter((n) => n >= 1 && n <= 99);
+    return [...new Set(nums)].sort((a, b) => a - b).slice(0, 3);
+  }
+
   function normalize(raw) {
     const s = { ...DEFAULTS, ...(raw || {}) };
     s.pollMinutes = Math.min(30, Math.max(1, Number(s.pollMinutes) || DEFAULTS.pollMinutes));
@@ -37,6 +46,8 @@
     if (!RESET_MODELS.includes(s.autoResetModel)) s.autoResetModel = DEFAULTS.autoResetModel;
     if (!RESET_EFFORTS.includes(s.autoResetEffort)) s.autoResetEffort = DEFAULTS.autoResetEffort;
     if (!BADGE_MODES.includes(s.badgeMode)) s.badgeMode = DEFAULTS.badgeMode;
+    s.usageWarn = !!s.usageWarn;
+    s.usageWarnLevels = parseLevels(s.usageWarnLevels);
     return s;
   }
 

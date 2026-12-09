@@ -733,5 +733,20 @@
   },
   "optBadgeCountdown": {
     "message": "Time until the session resets"
+  },
+  "optUsageWarn": {
+    "message": "Warn me before usage runs out"
+  },
+  "optUsageWarnDesc": {
+    "message": "Sends one notification when session or weekly usage passes each threshold. Up to three thresholds, separated by commas. Needs desktop notifications to be on."
+  },
+  "notifyUsageWarnTitle": {
+    "message": "Claude usage at {pct}%"
+  },
+  "notifyUsageWarnSession": {
+    "message": "The 5-hour session is {pct}% used. It resets at {time}."
+  },
+  "notifyUsageWarnWeekly": {
+    "message": "Weekly usage is {pct}% used. It resets at {time}."
   }
 }

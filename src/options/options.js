@@ -31,6 +31,8 @@
     $('autoResetEffort').value = s.autoResetEffort;
     $('pollMinutes').value = s.pollMinutes;
     $('badgeMode').value = s.badgeMode;
+    $('usageWarn').checked = s.usageWarn;
+    if (document.activeElement !== $('usageWarnLevels')) $('usageWarnLevels').value = s.usageWarnLevels.join(', ');
     $('debugLog').checked = s.debugLog;
     $('debugSimulate').checked = s.debugSimulate;
     $('debugSimulateMinutes').value = s.debugSimulateMinutes;
@@ -76,6 +78,8 @@
   $('notifications').addEventListener('change', (e) => save({ notifications: e.target.checked }));
   $('updateCheck').addEventListener('change', (e) => save({ updateCheck: e.target.checked }));
   $('pollMinutes').addEventListener('change', (e) => save({ pollMinutes: Number(e.target.value) }));
+  $('usageWarn').addEventListener('change', (e) => save({ usageWarn: e.target.checked }));
+  $('usageWarnLevels').addEventListener('change', (e) => save({ usageWarnLevels: e.target.value }));
   $('badgeMode').addEventListener('change', (e) => save({ badgeMode: e.target.value }));
   $('debugLog').addEventListener('change', (e) => save({ debugLog: e.target.checked }));
   $('debugSimulate').addEventListener('change', (e) => {

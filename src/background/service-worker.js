@@ -23,6 +23,7 @@ const NOTIFY_FAILED = 'cq-check-failed';
 const NOTIFY_AUTO_FAILED_PREFIX = 'cq-auto-failed:';
 const NOTIFY_KEEPALIVE_FAILED = 'cq-keepalive-failed';
 const NOTIFY_UPDATE = 'cq-update';
+const NOTIFY_USAGE_WARN_PREFIX = 'cq-usage-warn:';
 const NEW_CHAT_URL = 'https://claude.ai/new';
 // 自動重設連續失敗幾次後暫停（直到看到工作階段重新開始，或重新開啟設定）
 const KEEPALIVE_MAX_FAILS = 3;
@@ -355,6 +356,29 @@ chrome.notifications.onClicked.addListener(async (id) => {
     await focusOrOpen(it ? it.url : 'https://claude.ai/new');
   }
 });
+
+/** 用量預警：超過門檻時通知一次（同一個重置週期內每個門檻只通知一次） */
+async function checkUsageWarning(snap) {
+  const settings = await CQ.settings.load();
+  if (!settings.usageWarn || !settings.notifications || !settings.usageWarnLevels.length) return;
+  const fire = await locked(async () => {
+    const state = await getVal(K.USAGE_WARN, {});
+    const r = CQ.session.warnCheck(snap, state, settings.usageWarnLevels);
+    if (JSON.stringify(r.state) !== JSON.stringify(state)) await chrome.storage.local.set({ [K.USAGE_WARN]: r.state });
+    return r.fire;
+  });
+  for (const f of fire) {
+    log.info('usage warning', { bucket: f.bucket, level: f.level, pct: f.pct });
+    await notify(
+      NOTIFY_USAGE_WARN_PREFIX + f.bucket,
+      t('notifyUsageWarnTitle', { pct: f.pct }),
+      t(f.bucket === 'weekly' ? 'notifyUsageWarnWeekly' : 'notifyUsageWarnSession', {
+        pct: f.pct,
+        time: CQ.i18n.formatClock(f.resetsAt)
+      })
+    );
+  }
+}
 
 /** 自動送出無法完成時的通知（使用者可能不在電腦前） */
 async function notifyAutoFailed(item, reason) {
@@ -1363,6 +1387,7 @@ const handlers = {
     if (!snapshot || typeof snapshot !== 'object') return { ok: false };
     await chrome.storage.local.set({ [K.USAGE]: snapshot });
     refreshBadge().catch(() => {});
+    await checkUsageWarning(snapshot).catch((e) => log.warn('usage warning failed', { error: e.message }));
     // 輪詢時發現已恢復 → 提早把等待中的項目標為 ready
     const trusted = ['api', 'simulated'].includes(snapshot.source);
     if (snapshot.full === false && trusted) {

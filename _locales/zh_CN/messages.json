@@ -733,5 +733,20 @@
   },
   "optBadgeCountdown": {
     "message": "距离会话重置的时间"
+  },
+  "optUsageWarn": {
+    "message": "用量快满时提醒我"
+  },
+  "optUsageWarnDesc": {
+    "message": "会话或每周用量超过每个阈值时，各通知一次。最多三个阈值，用逗号分隔。需要开启桌面通知。"
+  },
+  "notifyUsageWarnTitle": {
+    "message": "Claude 用量已达 {pct}%"
+  },
+  "notifyUsageWarnSession": {
+    "message": "5 小时会话已用 {pct}%，{time} 重置。"
+  },
+  "notifyUsageWarnWeekly": {
+    "message": "每周用量已用 {pct}%，{time} 重置。"
   }
 }
