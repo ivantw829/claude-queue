@@ -1,6 +1,6 @@
 # Claude Queue
 
-[說明網頁](https://ivantw829.github.io/claude-queue/) ・ [Discord 討論群組](https://discord.gg/yEpS7vSJtv)
+[說明網頁](https://ivantw829.github.io/claude-queue/) ・ [版本紀錄](https://github.com/ivantw829/claude-queue/releases) ・ [Discord 討論群組](https://discord.gg/yEpS7vSJtv)
 
 Claude Queue 是 Chrome 擴充功能，claude.ai 用量達上限（5 小時 session 上限或每週上限）時，把你按下送出的訊息先存起來，等額度重置後通知你，並協助把訊息填回原對話、由你確認後送出。
 
