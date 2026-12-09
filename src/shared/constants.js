@@ -75,6 +75,7 @@
     QUEUE_ADD: 'queue:add',
     QUEUE_UPDATE: 'queue:update',
     QUEUE_DELETE: 'queue:delete',
+    QUEUE_MOVE: 'queue:move', // popup：把項目往上或往下移一格
     QUEUE_TRY_NOW: 'queue:tryNow',
     QUEUE_CLAIM: 'queue:claim',
     QUEUE_MARK_SENT: 'queue:markSent',

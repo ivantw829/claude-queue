@@ -87,8 +87,13 @@ async function getQueue() {
   return (await chrome.storage.local.get(K.QUEUE))[K.QUEUE] || [];
 }
 
+/** 顯示與送出的順序：使用者調整過順序的項目有 order，其餘照排入時間（新排入的一律在最後） */
+function sortKey(item) {
+  return typeof item.order === 'number' ? item.order : item.createdAt;
+}
+
 async function saveQueue(queue) {
-  queue.sort((a, b) => a.createdAt - b.createdAt);
+  queue.sort((a, b) => sortKey(a) - sortKey(b) || a.createdAt - b.createdAt);
   await chrome.storage.local.set({ [K.QUEUE]: queue });
   updateBadge(queue);
   await gcFiles(queue);
@@ -1147,6 +1152,26 @@ const handlers = {
     log.info('deleted', { id });
     await scheduleResetAlarm();
     return { ok: true };
+  },
+
+  /** 調整順序：和相鄰的區塊交換位置（新對話群組整組一起移動）。送出中或還原中的項目不能動 */
+  async [MSG.QUEUE_MOVE]({ id, dir }) {
+    if (dir !== 'up' && dir !== 'down') return { ok: false, error: 'bad direction' };
+    return locked(async () => {
+      const q = await getQueue();
+      const now = Date.now();
+      const blocks = CQ.text.queueBlocks(q);
+      const from = blocks.findIndex((b) => b.some((i) => i.id === id));
+      if (from < 0) return { ok: false, error: 'not found' };
+      const to = from + (dir === 'up' ? -1 : 1);
+      if (to < 0 || to >= blocks.length) return { ok: false, error: 'edge' };
+      const busy = (i) => i.claim || (i.restoring && now - i.restoring.at < RESTORING_TTL_MS) || i.awaitRebind;
+      if (blocks[from].some(busy) || blocks[to].some(busy)) return { ok: false, error: 'busy' };
+      [blocks[from], blocks[to]] = [blocks[to], blocks[from]];
+      blocks.flat().forEach((it, idx) => (it.order = idx));
+      await saveQueue(q);
+      return { ok: true };
+    });
   },
 
   async [MSG.QUEUE_TRY_NOW]({ id }) {

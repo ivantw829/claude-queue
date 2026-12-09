@@ -104,7 +104,30 @@
     return v + ' B';
   }
 
+  /**
+   * 把佇列（已依顯示順序排好）切成可以整塊移動的區塊：
+   * 同一個新對話群組的項目是一塊（它們要依序送進同一個對話，不能被拆開），其他項目各自一塊。
+   * 自動重設項目不參與排序。
+   * @returns {object[][]}
+   */
+  function queueBlocks(queue) {
+    const blocks = [];
+    const byGroup = new Map();
+    for (const it of queue || []) {
+      if (it.keepalive) continue;
+      if (it.newChatGroup && byGroup.has(it.newChatGroup)) {
+        byGroup.get(it.newChatGroup).push(it);
+        continue;
+      }
+      const block = [it];
+      if (it.newChatGroup) byGroup.set(it.newChatGroup, block);
+      blocks.push(block);
+    }
+    return blocks;
+  }
+
   CQ.text = {
+    queueBlocks,
     formatBytes,
     normalizeForCompare,
     sameText,
