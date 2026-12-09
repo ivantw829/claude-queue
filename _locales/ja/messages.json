@@ -733,5 +733,20 @@
   },
   "optBadgeCountdown": {
     "message": "セッションのリセットまでの時間"
+  },
+  "optUsageWarn": {
+    "message": "使用量が上限に近づいたら通知"
+  },
+  "optUsageWarnDesc": {
+    "message": "セッションまたは週間の使用量が各しきい値を超えたときに 1 回ずつ通知します。しきい値は最大 3 つ、カンマ区切り。デスクトップ通知をオンにする必要があります。"
+  },
+  "notifyUsageWarnTitle": {
+    "message": "Claude の使用量が {pct}% に達しました"
+  },
+  "notifyUsageWarnSession": {
+    "message": "5 時間セッションの {pct}% を使用しました。{time} にリセットされます。"
+  },
+  "notifyUsageWarnWeekly": {
+    "message": "週間使用量の {pct}% を使用しました。{time} にリセットされます。"
   }
 }

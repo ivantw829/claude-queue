@@ -131,5 +131,43 @@
     return { text, full };
   }
 
-  CQ.session = { hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus, badgeInfo };
+  /**
+   * 用量預警：這份快照有沒有跨過還沒通知過的門檻。
+   * state：{ session: { resetsAt, notified: number[] }, weekly: {...} }（同一個重置週期內每個門檻只通知一次）
+   * 只看 API 的數字（模擬用量、只靠頁面提示的快照都不算）；已經 100% 不通知（那時訊息本來就會排隊）。
+   * @returns {{ state: object, fire: { bucket: 'session'|'weekly', level: number, pct: number, resetsAt: number }[] }}
+   */
+  function warnCheck(snap, state, levels, now = Date.now()) {
+    const prevState = state || {};
+    const fire = [];
+    if (!snap || (snap.source !== 'api' && snap.source !== 'api+dom') || !levels || !levels.length) {
+      return { state: prevState, fire };
+    }
+    const next = {};
+    for (const name of ['session', 'weekly']) {
+      const b = snap[name];
+      const prev = prevState[name] || { resetsAt: 0, notified: [] };
+      if (!b || b.pct == null) {
+        next[name] = prev;
+        continue;
+      }
+      const end = Number(b.resetsAt) || 0;
+      if (!end || end <= now) {
+        next[name] = { resetsAt: 0, notified: [] }; // 已重置 → 下個週期重新算
+        continue;
+      }
+      const same = prev.resetsAt && Math.abs(prev.resetsAt - end) < 30 * 60 * 1000;
+      const notified = same ? (prev.notified || []).slice() : [];
+      const crossed = levels.filter((l) => b.pct >= l && !notified.includes(l));
+      if (crossed.length) {
+        notified.push(...crossed);
+        // 一次跨過好幾個門檻只通知最高的那個
+        if (b.pct < FULL) fire.push({ bucket: name, level: Math.max(...crossed), pct: Math.round(b.pct), resetsAt: end });
+      }
+      next[name] = { resetsAt: end, notified };
+    }
+    return { state: next, fire };
+  }
+
+  CQ.session = { warnCheck, hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus, badgeInfo };
 })(globalThis);

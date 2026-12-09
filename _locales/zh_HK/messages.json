@@ -733,5 +733,20 @@
   },
   "optBadgeCountdown": {
     "message": "離工作階段重置的時間"
+  },
+  "optUsageWarn": {
+    "message": "用量快滿時提醒我"
+  },
+  "optUsageWarnDesc": {
+    "message": "工作階段或每週用量超過每個門檻時，各通知一次。最多三個門檻，用逗號分隔。需要開啟桌面通知。"
+  },
+  "notifyUsageWarnTitle": {
+    "message": "Claude 用量已達 {pct}%"
+  },
+  "notifyUsageWarnSession": {
+    "message": "5 小時工作階段已用 {pct}%，{time} 重置。"
+  },
+  "notifyUsageWarnWeekly": {
+    "message": "每週用量已用 {pct}%，{time} 重置。"
   }
 }
