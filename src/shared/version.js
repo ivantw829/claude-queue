@@ -7,7 +7,18 @@
 (function (root) {
   const CQ = (root.CQ = root.CQ || {});
 
-  const GUIDE_URL = 'https://ivantw829.github.io/claude-queue/';
+  const GUIDE_BASE = 'https://ivantw829.github.io/claude-queue/';
+
+  /** 教學網頁有各語言版本，網址放在 _locales 的 guideUrl；讀不到或不是教學網站時用繁中版 */
+  function localizedGuideUrl() {
+    try {
+      const u = root.chrome && chrome.i18n && chrome.i18n.getMessage('guideUrl');
+      if (u && u.startsWith(GUIDE_BASE)) return u;
+    } catch (_) {}
+    return GUIDE_BASE;
+  }
+
+  const GUIDE_URL = localizedGuideUrl();
 
   /** Chrome 的版本號格式：1–4 段、以點分隔的整數 */
   function parse(v) {
@@ -38,7 +49,7 @@
     isValid,
     compare,
     GUIDE_URL,
-    UPDATE_GUIDE_URL: GUIDE_URL + '#install', // 說明頁「安裝與更新」區塊
+    UPDATE_GUIDE_URL: GUIDE_URL + '#install', // 說明頁「安裝與更新」區塊（每個語言版本都有這個錨點）
     MANIFEST_URL: 'https://raw.githubusercontent.com/ivantw829/claude-queue/main/manifest.json',
     CHANGES_URL: 'https://github.com/ivantw829/claude-queue/commits/main',
     CHECK_INTERVAL_MS: 24 * 60 * 60 * 1000

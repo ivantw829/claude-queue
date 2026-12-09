@@ -8,6 +8,9 @@
   "htmlLang": {
     "message": "ja"
   },
+  "guideUrl": {
+    "message": "https://ivantw829.github.io/claude-queue/ja/"
+  },
   "estimatedSuffix": {
     "message": "（推定時刻）"
   },

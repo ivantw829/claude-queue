@@ -223,6 +223,47 @@ code {
 
 .mobile-menu-btn { display: none; }
 
+/* Language switcher */
+.lang-select {
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.lang-select:hover,
+.lang-select:focus-visible { border-color: var(--accent); }
+
+.lang-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 44px 8px 16px;
+  position: relative;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.lang-banner a { color: var(--accent); font-weight: 600; }
+.lang-banner-close {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -1023,4 +1064,11 @@ td { color: var(--text-secondary); }
   .steps-grid, .features-grid { grid-template-columns: 1fr; }
   .install-box { padding: 24px 20px; }
   .cta-banner { padding: 32px 20px; }
+}
+
+@media (max-width: 560px) {
+  .site-header .version-tag { display: none; }
+  .nav-actions { gap: 6px; }
+  .nav-actions a.icon-btn { display: none; } /* GitHub 連結在頁尾也有 */
+  .lang-select { max-width: 104px; padding: 0 4px; font-size: 13px; }
 }
