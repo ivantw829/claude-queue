@@ -895,5 +895,23 @@
   },
   "chipQueue": {
     "message": "佇列 {count} 則"
+  },
+  "optSentHistory": {
+    "message": "保留已送出的訊息"
+  },
+  "optSentHistoryDesc": {
+    "message": "把最近 50 則送出的排隊訊息文字留在這台電腦上，可以在工具列小視窗複製或重新排隊。預設關閉：訊息送出後就刪除。關掉這個設定會刪除已保留的內容。"
+  },
+  "sentTitle": {
+    "message": "已送出"
+  },
+  "btnSentClear": {
+    "message": "清除已送出紀錄"
+  },
+  "btnRequeue": {
+    "message": "重新排隊"
+  },
+  "sentTruncated": {
+    "message": "這則訊息太長，只保留了前面的部分。"
   }
 }

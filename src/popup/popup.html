@@ -57,6 +57,29 @@
       <p id="queueEmpty" class="muted empty" data-i18n="queueEmpty"></p>
     </section>
 
+    <section id="sentSection" hidden>
+      <details id="sentDetails">
+        <summary><span data-i18n="sentTitle"></span> <span id="sentCount" class="count"></span></summary>
+        <ul id="sentList"></ul>
+        <button id="sentClear" class="danger" data-i18n="btnSentClear"></button>
+      </details>
+    </section>
+
+    <template id="sentTpl">
+      <li class="item sent">
+        <div class="item-head">
+          <a class="conv" target="_blank" rel="noopener"></a>
+          <span class="time muted small"></span>
+        </div>
+        <div class="text"></div>
+        <div class="note small" hidden data-i18n="sentTruncated"></div>
+        <div class="actions">
+          <button class="btn-copy" data-i18n="btnCopyText"></button>
+          <button class="btn-requeue" data-i18n="btnRequeue"></button>
+        </div>
+      </li>
+    </template>
+
     <template id="itemTpl">
       <li class="item">
         <div class="item-head">

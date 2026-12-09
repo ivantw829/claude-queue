@@ -18,6 +18,7 @@
     UPDATE: 'update', // 新版本檢查 { latest, checkedAt, error, notifiedVersion, dismissedVersion, updatedFrom }
     USAGE_WARN: 'usageWarn', // 用量預警：每個上限已經通知過的門檻 { session: { resetsAt, notified: [80] }, weekly: {...} }
     USAGE_STATS: 'usageStats', // 用量統計：每個工作階段一筆 { end, peak, hitAt }，只有數字
+    SENT_LOG: 'sentLog', // 已送出紀錄（選用）：[{ id, text, url, sentAt, model, truncated }]
     SENT_NOTICE: 'sentNotice', // 送出結果通知：最近一輪自動送出的則數 { count, at, url }
     USAGE_REFRESH_AT: 'usageRefreshAt' // 手動重整時新開 claude.ai 分頁的時間戳，讓分頁載入後立刻重抓用量
   });
@@ -65,6 +66,8 @@
     MAX_SENT_IDS: 200,
     PASTE_FALLBACK_MAX_CHARS: 2000, // 過長的貼上會被 claude.ai 轉為附件，故限制
     MAX_USAGE_STATS: 60, // 用量統計保留的工作階段數（約兩週）
+    MAX_SENT_LOG: 50, // 已送出紀錄保留的則數
+    MAX_SENT_LOG_CHARS: 20000, // 每則紀錄保留的文字長度（超過的部分不存，避免占滿儲存空間）
     MAX_IMPORT_ITEMS: 200, // 一次匯入的佇列項目上限
     MAX_RESTORE_RETRIES: 2, // 確定未送出時，重新整理分頁後重試的次數上限
     // 附件（和 claude.ai 自己的上限一致：單檔 30MB、每則 20 個）
@@ -78,6 +81,8 @@
     QUEUE_ADD: 'queue:add',
     QUEUE_UPDATE: 'queue:update',
     QUEUE_DELETE: 'queue:delete',
+    SENT_LOG_REQUEUE: 'sentLog:requeue', // popup：把已送出紀錄裡的一則重新排進佇列（草稿）
+    SENT_LOG_CLEAR: 'sentLog:clear', // popup：清除已送出紀錄
     QUEUE_BULK: 'queue:bulk', // popup：重試全部失敗的／清除全部失敗的／清空佇列
     QUEUE_MOVE: 'queue:move', // popup：把項目往上或往下移一格
     QUEUE_TRY_NOW: 'queue:tryNow',

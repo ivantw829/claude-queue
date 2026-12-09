@@ -20,6 +20,7 @@
     pollMinutes: 2, // 用量輪詢頻率（分鐘）
     restoreModel: true, // 排隊時記下模型，重置後送出前切回那個模型（新對話頁不切換）
     staleDays: 3, // 額度重置後超過這麼多天還沒送出的訊息，不再自動送出（0＝不限制）
+    sentHistory: false, // 保留最近送出的訊息文字（預設不保留，送出後就從這台電腦刪除）
     notifySent: false, // 自動送出成功後發一則通知（預設只在失敗時通知）
     usageWarn: true, // 用量預警：用量超過門檻時通知一次
     usageWarnLevels: [80, 95], // 預警門檻（%），最多 3 個
@@ -65,6 +66,7 @@
     s.autoResetWeeklyMax = Math.min(99, Math.max(0, Math.round(Number(s.autoResetWeeklyMax)) || 0));
     const stale = Number(s.staleDays);
     s.staleDays = Number.isFinite(stale) ? Math.min(30, Math.max(0, Math.round(stale))) : DEFAULTS.staleDays;
+    s.sentHistory = !!s.sentHistory;
     s.pageChip = !!s.pageChip;
     s.restoreModel = !!s.restoreModel;
     s.usageWarn = !!s.usageWarn;

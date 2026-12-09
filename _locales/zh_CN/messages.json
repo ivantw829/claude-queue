@@ -895,5 +895,23 @@
   },
   "chipQueue": {
     "message": "队列 {count} 条"
+  },
+  "optSentHistory": {
+    "message": "保留已发送的消息"
+  },
+  "optSentHistoryDesc": {
+    "message": "把最近 50 条发送的排队消息文字留在这台电脑上，可以在工具栏小窗口复制或重新排队。默认关闭：消息发送后就删除。关掉这个设置会删除已保留的内容。"
+  },
+  "sentTitle": {
+    "message": "已发送"
+  },
+  "btnSentClear": {
+    "message": "清除已发送记录"
+  },
+  "btnRequeue": {
+    "message": "重新排队"
+  },
+  "sentTruncated": {
+    "message": "这条消息太长，只保留了前面的部分。"
   }
 }
