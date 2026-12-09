@@ -883,5 +883,17 @@
   },
   "optStatsColHit": {
     "message": "Limit reached at"
+  },
+  "optPageChip": {
+    "message": "Show usage on the claude.ai page"
+  },
+  "optPageChipDesc": {
+    "message": "A small label in the bottom-right corner with session usage, time until reset and the number of queued messages. It cannot be clicked and never covers a button."
+  },
+  "chipReset": {
+    "message": "resets in {time}"
+  },
+  "chipQueue": {
+    "message": "{count} queued"
   }
 }

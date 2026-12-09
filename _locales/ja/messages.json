@@ -883,5 +883,17 @@
   },
   "optStatsColHit": {
     "message": "上限に達した時刻"
+  },
+  "optPageChip": {
+    "message": "claude.ai のページに使用量を表示"
+  },
+  "optPageChipDesc": {
+    "message": "右下に小さなラベルで、セッション使用量、リセットまでの時間、キューの件数を表示します。クリックできず、ボタンを隠すこともありません。"
+  },
+  "chipReset": {
+    "message": "リセットまで {time}"
+  },
+  "chipQueue": {
+    "message": "キュー {count} 件"
   }
 }

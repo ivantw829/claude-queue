@@ -451,6 +451,24 @@
       const label = pickerBtn.getAttribute('aria-label');
       return { pass: lastMsg() === 'hello world' && !call('keepalive:model') && label === '模型：Opus 5.5 高', label, types: types() };
     },
+    // ── 頁面右下角的用量小標 ──
+    async pageChipShowsUsageAndHides() {
+      await reset('/chat/aaa');
+      const chip = () => document.querySelector('claude-queue-ui').shadowRoot.querySelector('.chip');
+      const before = chip().hidden;
+      window.__api = { session: { pct: 82, resetsAt: Date.now() + 125 * 60000 }, weekly: { pct: 10 }, extras: [] };
+      await CQ.settings.update({ pageChip: true });
+      await CQ.usageState.refresh();
+      await sleep(300);
+      const text = chip().textContent;
+      const shown = !chip().hidden;
+      const noPointer = getComputedStyle(chip()).pointerEvents === 'none';
+      await CQ.settings.update({ pageChip: false });
+      await CQ.usageState.refresh();
+      await sleep(300);
+      const after = chip().hidden;
+      return { pass: before && shown && /82%/.test(text) && /2:0[45]/.test(text) && noPointer && after, text, before, shown, noPointer, after };
+    },
     // ── 記住模型 ──
     async itemModelSwitchedBack() {
       await reset('/chat/aaa');

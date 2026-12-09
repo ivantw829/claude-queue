@@ -883,5 +883,17 @@
   },
   "optStatsColHit": {
     "message": "碰到上限的時間"
+  },
+  "optPageChip": {
+    "message": "在 claude.ai 頁面上顯示用量"
+  },
+  "optPageChipDesc": {
+    "message": "右下角的小標籤，顯示工作階段用量、離重置的時間與佇列則數。它不能點，也不會擋住任何按鈕。"
+  },
+  "chipReset": {
+    "message": "{time} 後重置"
+  },
+  "chipQueue": {
+    "message": "佇列 {count} 則"
   }
 }
