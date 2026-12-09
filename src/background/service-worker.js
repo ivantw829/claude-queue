@@ -52,6 +52,10 @@ const FAIL_REASON_KEYS = {
   'composer-has-attachments': 'reasonComposerHasAttachments'
 };
 
+// 這些失敗原因代表「可能其實已經送出」。批次重試會略過它們，避免一次重複送出好幾則；
+// 使用者仍然可以逐則按「立即嘗試」（還原流程會先檢查對話裡有沒有同一則訊息）。
+const UNCERTAIN_ERRORS = ['uncertain', 'tab-closed-during-send', 'send-interrupted', 'not-detected'];
+
 // ─────────────────────────── mutex ───────────────────────────
 
 let chain = Promise.resolve();
@@ -1172,6 +1176,50 @@ const handlers = {
       await saveQueue(q);
       return { ok: true };
     });
+  },
+
+  /**
+   * 批次操作。送出中的項目與自動重設項目一律不動。
+   *   retryFailed：失敗的項目改回可送出（略過可能已送出的），然後開啟第一則
+   *   deleteFailed：刪除失敗的項目
+   *   clear：清空佇列
+   */
+  async [MSG.QUEUE_BULK]({ action }) {
+    if (!['retryFailed', 'deleteFailed', 'clear'].includes(action)) return { ok: false, error: 'bad action' };
+    const res = await locked(async () => {
+      const q = await getQueue();
+      const mine = (i) => !i.keepalive && !i.claim;
+      let count = 0;
+      let skipped = 0;
+      if (action === 'retryFailed') {
+        for (const it of q) {
+          if (!mine(it) || it.status !== STATUS.FAILED) continue;
+          if (UNCERTAIN_ERRORS.includes(it.lastError)) {
+            skipped++;
+            continue;
+          }
+          it.status = STATUS.READY;
+          it.lastError = null;
+          it.checkGaveUp = false;
+          it.restoring = null;
+          count++;
+        }
+        if (count) await saveQueue(q);
+      } else {
+        const drop = (i) => mine(i) && (action === 'clear' || i.status === STATUS.FAILED);
+        const kept = q.filter((i) => !drop(i));
+        count = q.length - kept.length;
+        if (count) await saveQueue(kept);
+      }
+      return { ok: true, count, skipped };
+    });
+    log.info('bulk', { action, count: res.count, skipped: res.skipped });
+    await scheduleResetAlarm();
+    if (action === 'retryFailed' && res.count) {
+      const settings = await CQ.settings.load();
+      await openNext(settings.autoSend ? 'auto' : 'manual');
+    }
+    return res;
   },
 
   async [MSG.QUEUE_TRY_NOW]({ id }) {

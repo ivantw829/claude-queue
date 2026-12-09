@@ -766,5 +766,17 @@
   },
   "btnMoveDown": {
     "message": "下移（較晚送出）"
+  },
+  "btnBulkRetry": {
+    "message": "重試失敗的（{count}）"
+  },
+  "btnBulkDeleteFailed": {
+    "message": "清除失敗的（{count}）"
+  },
+  "btnBulkClear": {
+    "message": "清空佇列（{count}）"
+  },
+  "bulkRetrySkipped": {
+    "message": "有 {count} 則可能已經送出，沒有一起重試。請先到對話確認，再逐則按「立即嘗試」。"
   }
 }

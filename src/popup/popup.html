@@ -47,6 +47,12 @@
     <section>
       <h2><span data-i18n="queueTitle"></span> <span id="queueCount" class="count"></span></h2>
       <div id="autoSendWarning" class="warn-box small" hidden data-i18n="popupAutoSendOn"></div>
+      <div id="bulkBar" class="bulk-bar" hidden>
+        <button id="bulkRetry" data-bulk="retryFailed" hidden></button>
+        <button id="bulkDeleteFailed" class="danger" data-bulk="deleteFailed" hidden></button>
+        <button id="bulkClear" class="danger" data-bulk="clear" hidden></button>
+      </div>
+      <div id="bulkNote" class="muted small" hidden></div>
       <ul id="queueList"></ul>
       <p id="queueEmpty" class="muted empty" data-i18n="queueEmpty"></p>
     </section>

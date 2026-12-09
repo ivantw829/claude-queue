@@ -71,6 +71,9 @@ ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: col
 .item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
 .item-head { display: flex; align-items: center; gap: 6px; }
 .item-head .time { margin-left: auto; white-space: nowrap; }
+.bulk-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.bulk-bar[hidden], .bulk-bar button[hidden] { display: none; }
+#bulkNote { margin-bottom: 8px; }
 .item-head .move { display: flex; gap: 2px; }
 .item-head .move[hidden] { display: none; }
 button.mini { width: 20px; height: 20px; padding: 0; font-size: 9px; line-height: 1; }

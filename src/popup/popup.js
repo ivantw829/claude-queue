@@ -153,6 +153,8 @@
     document.getElementById('queueCount').textContent = countable.length ? `(${countable.length})` : '';
     document.getElementById('queueEmpty').hidden = active.length > 0;
 
+    renderBulk(countable);
+
     // 保留正在編輯的 textarea 內容
     const drafts = {};
     list.querySelectorAll('.item').forEach((li) => {
@@ -229,6 +231,55 @@
       list.appendChild(li);
     }
   }
+
+  // ───────────── 批次操作 ─────────────
+
+  const BULK_LABELS = { retryFailed: 'btnBulkRetry', deleteFailed: 'btnBulkDeleteFailed', clear: 'btnBulkClear' };
+  const bulkConfirming = new Map(); // action → 還原按鈕文字的計時器（兩段式確認）
+
+  function renderBulk(items) {
+    const idle = items.filter((i) => !i.claim);
+    const failed = idle.filter((i) => i.status === STATUS.FAILED).length;
+    const counts = { retryFailed: failed, deleteFailed: failed, clear: idle.length >= 2 ? idle.length : 0 };
+    let any = false;
+    document.querySelectorAll('#bulkBar button').forEach((btn) => {
+      const action = btn.dataset.bulk;
+      const n = counts[action];
+      btn.hidden = !n;
+      any = any || !!n;
+      if (!bulkConfirming.has(action)) btn.textContent = t(BULK_LABELS[action], { count: n });
+    });
+    document.getElementById('bulkBar').hidden = !any;
+  }
+
+  document.querySelectorAll('#bulkBar button').forEach((btn) => {
+    const action = btn.dataset.bulk;
+    btn.addEventListener('click', async () => {
+      // 刪除類的要按兩次，避免誤刪
+      if (action !== 'retryFailed' && !bulkConfirming.has(action)) {
+        btn.classList.add('confirming');
+        btn.textContent = t('btnDeleteConfirm');
+        bulkConfirming.set(
+          action,
+          setTimeout(() => {
+            bulkConfirming.delete(action);
+            btn.classList.remove('confirming');
+            renderQueue();
+          }, 3000)
+        );
+        return;
+      }
+      clearTimeout(bulkConfirming.get(action));
+      bulkConfirming.delete(action);
+      btn.classList.remove('confirming');
+      const res = await send(MSG.QUEUE_BULK, { action });
+      const note = document.getElementById('bulkNote');
+      note.hidden = !(res && res.skipped);
+      if (res && res.skipped) note.textContent = t('bulkRetrySkipped', { count: res.skipped });
+      if (action === 'retryFailed' && res && res.count) window.close();
+      else renderQueue();
+    });
+  });
 
   function enterEdit(li, item, draft) {
     editing.add(item.id);

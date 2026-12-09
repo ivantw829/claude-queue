@@ -75,6 +75,7 @@
     QUEUE_ADD: 'queue:add',
     QUEUE_UPDATE: 'queue:update',
     QUEUE_DELETE: 'queue:delete',
+    QUEUE_BULK: 'queue:bulk', // popup：重試全部失敗的／清除全部失敗的／清空佇列
     QUEUE_MOVE: 'queue:move', // popup：把項目往上或往下移一格
     QUEUE_TRY_NOW: 'queue:tryNow',
     QUEUE_CLAIM: 'queue:claim',

@@ -766,5 +766,17 @@
   },
   "btnMoveDown": {
     "message": "下へ移動（後で送信）"
+  },
+  "btnBulkRetry": {
+    "message": "失敗分を再試行（{count}）"
+  },
+  "btnBulkDeleteFailed": {
+    "message": "失敗分を削除（{count}）"
+  },
+  "btnBulkClear": {
+    "message": "キューを空にする（{count}）"
+  },
+  "bulkRetrySkipped": {
+    "message": "{count} 件はすでに送信されている可能性があるため、再試行しませんでした。会話を確認してから、1 件ずつ「今すぐ試す」を押してください。"
   }
 }
