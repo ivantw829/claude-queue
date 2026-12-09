@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Claude Queue UI preview</title>
+<!--
+  在一般瀏覽器分頁預覽 popup 或設定頁（它們載入時就會呼叫 chrome.*，不能直接開）。
+    python3 -m http.server 8765
+    http://localhost:8765/test/harness/preview.html?page=popup&lang=zh_TW
+  page：popup（預設）或 options；lang：_locales 底下的資料夾名稱；empty=1：空的佇列。
+  chrome API 由 chrome-stub.js 以記憶體資料代替，送給 service worker 的訊息記在 window.__sent。
+-->
+<script>
+  (async () => {
+    const params = new URLSearchParams(location.search);
+    const page = params.get('page') === 'options' ? 'options' : 'popup';
+    const lang = (params.get('lang') || 'zh_TW').replace(/[^\w]/g, '');
+    const msgs = await (await fetch(`/_locales/${lang}/messages.json`)).json();
+    const html = await (await fetch(`/src/${page}/${page}.html`)).text();
+    const boot =
+      `<base href="/src/${page}/">` +
+      `<script>window.__msgs=${JSON.stringify(msgs).replace(/</g, '\\u003c')};window.__empty=${params.get('empty') === '1'};<\/script>` +
+      `<script src="/test/harness/chrome-stub.js"><\/script>`;
+    document.open();
+    document.write(html.replace('<head>', '<head>' + boot));
+    document.close();
+  })();
+</script>
