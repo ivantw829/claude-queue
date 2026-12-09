@@ -451,6 +451,59 @@
       const label = pickerBtn.getAttribute('aria-label');
       return { pass: lastMsg() === 'hello world' && !call('keepalive:model') && label === '模型：Opus 5.5 高', label, types: types() };
     },
+    // ── 記住模型 ──
+    async itemModelSwitchedBack() {
+      await reset('/chat/aaa');
+      fake.picker = defaultPicker();
+      syncPicker();
+      CQ.restore.start(item({ model: 'sonnet' }), 'auto');
+      await waitIdle();
+      const label = pickerBtn.getAttribute('aria-label');
+      return {
+        pass: lastMsg() === 'hello world' && !!call('queue:markSent') && /Sonnet 5\.5/.test(label) && !document.querySelector('[role=menu]'),
+        label, types: types()
+      };
+    },
+    async itemModelSameDoesNothing() {
+      await reset('/chat/aaa');
+      fake.picker = defaultPicker();
+      syncPicker();
+      CQ.restore.start(item({ model: 'opus' }), 'auto');
+      await waitIdle();
+      const label = pickerBtn.getAttribute('aria-label');
+      return { pass: lastMsg() === 'hello world' && label === '模型：Opus 5.5 高', label, types: types() };
+    },
+    async itemModelNewChatDoesNotSwitch() {
+      await reset('/new');
+      fake.picker = defaultPicker();
+      syncPicker();
+      CQ.restore.start(item({ model: 'haiku', url: origin + '/new' }), 'auto');
+      await waitIdle();
+      const label = pickerBtn.getAttribute('aria-label');
+      return { pass: lastMsg() === 'hello world' && label === '模型：Opus 5.5 高', label, types: types() };
+    },
+    async itemModelMissingStillSends() {
+      await reset('/chat/aaa');
+      fake.picker = { ...defaultPicker(), models: ['Opus 5.5', 'Sonnet 5.5'] };
+      syncPicker();
+      CQ.restore.start(item({ model: 'haiku' }), 'auto');
+      await waitIdle();
+      const label = pickerBtn.getAttribute('aria-label');
+      return {
+        pass: lastMsg() === 'hello world' && !!call('queue:markSent') && label === '模型：Opus 5.5 高' && !document.querySelector('[role=menu]'),
+        label, types: types()
+      };
+    },
+    async interceptRecordsModel() {
+      await reset('/chat/aaa', { draft: 'queue me', banner: true });
+      window.__api = { session: { pct: 100, resetsAt: Date.now() + 3600e3 }, weekly: { pct: 10 }, extras: [] };
+      fake.picker = { ...defaultPicker(), model: 'Sonnet 5.5', efforts: { 'Sonnet 5.5': 1 } };
+      syncPicker();
+      CQ.interceptor._handleSendAttempt(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }), 'enter');
+      await sleep(1500);
+      const add = call('queue:add');
+      return { pass: !!add && add.item.model === 'sonnet' && add.item.text === 'queue me', model: add && add.item.model, types: types() };
+    },
     // ── 附件 ──
     async collectMatchesTracked() {
       await reset('/chat/aaa');

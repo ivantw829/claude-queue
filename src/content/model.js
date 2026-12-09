@@ -216,5 +216,15 @@
     return { ok: true, changed };
   }
 
-  CQ.model = { ensure, label, MODELS, EFFORTS };
+  /**
+   * 目前選單按鈕顯示的模型：'haiku' / 'sonnet' / 'opus'；讀不到或是其他模型（例如 Fable）回傳 null。
+   * 只記模型，不記投入程度：claude.ai 會替每個模型各自記住投入程度，切回模型時就會帶回來；
+   * 而按鈕上的投入程度是翻譯過的文字，無法可靠地對應回等級。
+   */
+  function current() {
+    const text = label();
+    return Object.keys(MODELS).find((k) => new RegExp('\\b' + MODELS[k] + '\\b', 'i').test(text)) || null;
+  }
+
+  CQ.model = { ensure, label, current, MODELS, EFFORTS };
 })(globalThis);

@@ -182,6 +182,13 @@
       conv.textContent = convLabel(item.url);
       conv.href = item.url;
       conv.title = item.url;
+      const MODEL_NAMES = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' };
+      if (MODEL_NAMES[item.model]) {
+        const modelEl = li.querySelector('.model');
+        modelEl.hidden = false;
+        modelEl.textContent = MODEL_NAMES[item.model];
+        modelEl.title = t('popupModelTitle', { model: MODEL_NAMES[item.model] });
+      }
       li.querySelector('.time').textContent = formatClock(item.createdAt);
       li.querySelector('.text').textContent = item.text;
 

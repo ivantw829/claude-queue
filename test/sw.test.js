@@ -358,3 +358,14 @@ test('USAGE_REFRESH_REQUEST with openIfMissing does not duplicate when a live ta
   assert.equal(res.noTab, true);
   assert.equal(env.calls.created.length, 0);
 });
+
+test('QUEUE_ADD keeps a known model name and drops anything else', async () => {
+  const env = createEnv({ autoSend: false });
+  await env.settle();
+  const add = (model) =>
+    env.send({ type: env.MSG.QUEUE_ADD, item: { text: 'hi', url: 'https://claude.ai/chat/aaa', resetAt: Date.now() + 60000, model } });
+  assert.equal((await add('sonnet')).item.model, 'sonnet');
+  assert.equal((await add('fable')).item.model, null);
+  assert.equal((await add({ evil: 1 })).item.model, null);
+  assert.equal((await add(undefined)).item.model, null);
+});

@@ -178,7 +178,9 @@
         resetEstimated: !!estimated,
         reasons: d.reasons || [],
         newChatGroup: currentNewChatGroup(),
-        attachments: stageIds
+        attachments: stageIds,
+        // 排隊當下選的模型（讀不到就不記）；還原時切回去
+        model: CQ.settings.get().restoreModel ? CQ.model.current() : null
       }
     });
     if (!res || !res.ok || !res.item) {

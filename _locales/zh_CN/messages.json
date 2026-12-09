@@ -829,5 +829,20 @@
   },
   "kaResultOutsideWindow": {
     "message": "不在设定的时段，不发送"
+  },
+  "optRestoreModel": {
+    "message": "记住排队时选的模型"
+  },
+  "optRestoreModelDesc": {
+    "message": "排队的消息发送前，会把对话切回你排队当时选的模型（Haiku、Sonnet 或 Opus）。新对话页不切换，因为在那里切换会改到你的默认模型。"
+  },
+  "toastModelNewChat": {
+    "message": "这条消息排队时用的是 {model}。新对话不会自动切换模型，需要的话请在发送前自己切换。"
+  },
+  "toastModelFailed": {
+    "message": "无法切回 {model}，发送前请确认模型。"
+  },
+  "popupModelTitle": {
+    "message": "排队时用的模型：{model}"
   }
 }

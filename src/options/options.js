@@ -35,6 +35,7 @@
     $('autoResetWeeklyMax').value = s.autoResetWeeklyMax;
     $('pollMinutes').value = s.pollMinutes;
     $('badgeMode').value = s.badgeMode;
+    $('restoreModel').checked = s.restoreModel;
     $('staleDays').value = s.staleDays;
     $('notifySent').checked = s.notifySent;
     $('usageWarn').checked = s.usageWarn;
@@ -88,6 +89,7 @@
   $('notifications').addEventListener('change', (e) => save({ notifications: e.target.checked }));
   $('updateCheck').addEventListener('change', (e) => save({ updateCheck: e.target.checked }));
   $('pollMinutes').addEventListener('change', (e) => save({ pollMinutes: Number(e.target.value) }));
+  $('restoreModel').addEventListener('change', (e) => save({ restoreModel: e.target.checked }));
   $('staleDays').addEventListener('change', (e) => save({ staleDays: e.target.value === '' ? 0 : Number(e.target.value) }));
   $('notifySent').addEventListener('change', (e) => save({ notifySent: e.target.checked }));
   $('usageWarn').addEventListener('change', (e) => save({ usageWarn: e.target.checked }));
