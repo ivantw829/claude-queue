@@ -9,6 +9,7 @@
   <meta name="title" content="Claude Queue — Queue claude.ai messages at the usage limit and get notified when it resets">
   <meta name="description" content="When claude.ai hits the 5-hour or weekly usage limit, Claude Queue saves your message and image/PDF attachments to a local queue, notifies you when the limit resets and restores them into the original conversation. Optional auto-send and overnight auto reset. 100% local, free and open source.">
   <meta name="keywords" content="Claude Queue, claude.ai, Chrome extension, Claude usage limit, message queue, usage reset notification, auto reset, Anthropic Claude, open source">
+  <meta name="application-name" content="Claude Queue">
   <meta name="author" content="ivantw829">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://ivantw829.github.io/claude-queue/en/">
@@ -37,8 +38,8 @@
   <meta property="og:locale:alternate" content="ja_JP">
   <meta property="og:title" content="Claude Queue — Hit the claude.ai limit? Queue it and send after the reset">
   <meta property="og:description" content="When claude.ai hits the 5-hour or weekly limit, your message and attachments are saved to a local queue. You're notified when usage is back and they're restored into the original conversation. Overnight auto reset, free, open source, 100% local.">
-  <meta property="og:image" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
-  <meta property="og:image:secure_url" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
+  <meta property="og:image" content="https://ivantw829.github.io/claude-queue/assets/og-image-en.png">
+  <meta property="og:image:secure_url" content="https://ivantw829.github.io/claude-queue/assets/og-image-en.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -49,7 +50,7 @@
   <meta name="twitter:url" content="https://ivantw829.github.io/claude-queue/en/">
   <meta name="twitter:title" content="Claude Queue — Hit the claude.ai limit? Queue it and send after the reset">
   <meta name="twitter:description" content="Saves your message and attachments when claude.ai hits the limit, then notifies you and restores them into the original conversation. A free, open-source Chrome extension with 100% local storage.">
-  <meta name="twitter:image" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
+  <meta name="twitter:image" content="https://ivantw829.github.io/claude-queue/assets/og-image-en.png">
   <meta name="twitter:image:alt" content="Claude Queue Chrome extension preview">
 
   <!-- Stylesheet -->
@@ -70,18 +71,64 @@
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebSite",
+        "@id": "https://ivantw829.github.io/claude-queue/#website",
+        "url": "https://ivantw829.github.io/claude-queue/",
+        "name": "Claude Queue",
+        "alternateName": "Claude Queue guide",
+        "inLanguage": [
+          "zh-TW",
+          "zh-CN",
+          "en",
+          "ja"
+        ],
+        "publisher": {
+          "@id": "https://ivantw829.github.io/claude-queue/#author"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://ivantw829.github.io/claude-queue/en/#webpage",
+        "url": "https://ivantw829.github.io/claude-queue/en/",
+        "name": "Claude Queue — Queue claude.ai messages at the usage limit and get notified when it resets",
+        "description": "When claude.ai hits the 5-hour or weekly usage limit, Claude Queue saves your message and image/PDF attachments to a local queue, notifies you when the limit resets and restores them into the original conversation. Optional auto-send and overnight auto reset. 100% local, free and open source.",
+        "inLanguage": "en",
+        "isPartOf": {
+          "@id": "https://ivantw829.github.io/claude-queue/#website"
+        },
+        "about": {
+          "@id": "https://ivantw829.github.io/claude-queue/#app"
+        },
+        "mainEntity": {
+          "@id": "https://ivantw829.github.io/claude-queue/#app"
+        },
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://ivantw829.github.io/claude-queue/assets/og-image-en.png",
+          "width": 1200,
+          "height": 630
+        },
+        "datePublished": "2026-11-25",
+        "dateModified": "2026-12-09",
+        "author": {
+          "@id": "https://ivantw829.github.io/claude-queue/#author"
+        }
+      },
+      {
         "@type": "SoftwareApplication",
+        "@id": "https://ivantw829.github.io/claude-queue/#app",
         "name": "Claude Queue",
         "alternateName": "Claude Queue Chrome Extension",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "Chrome 116+ (macOS, Windows, Linux)",
-        "softwareVersion": "0.5.2",
+        "softwareVersion": "0.8.0",
         "inLanguage": "en",
         "url": "https://ivantw829.github.io/claude-queue/en/",
-        "downloadUrl": "https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb",
+        "downloadUrl": "https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld",
+        "installUrl": "https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld",
         "codeRepository": "https://github.com/ivantw829/claude-queue",
         "license": "https://opensource.org/licenses/MIT",
-        "image": "https://ivantw829.github.io/claude-queue/assets/og-image.png",
+        "image": "https://ivantw829.github.io/claude-queue/assets/og-image-en.png",
         "description": "When claude.ai hits the usage limit (the 5-hour session limit or the weekly limit), Claude Queue saves the message you were sending and its local attachments to a queue, then notifies you after the reset and helps you send it in the original conversation.",
         "offers": {
           "@type": "Offer",
@@ -95,6 +142,23 @@
           "Optional auto-send after reset (with a 3-second cancel countdown)",
           "Optional overnight auto reset of the 5-hour session",
           "100% local storage, nothing uploaded"
+        ],
+        "screenshot": "https://ivantw829.github.io/claude-queue/assets/og-image-en.png",
+        "author": {
+          "@type": "Person",
+          "@id": "https://ivantw829.github.io/claude-queue/#author",
+          "name": "ivantw829",
+          "url": "https://github.com/ivantw829"
+        },
+        "publisher": {
+          "@id": "https://ivantw829.github.io/claude-queue/#author"
+        },
+        "datePublished": "2026-11-25",
+        "dateModified": "2026-12-09",
+        "isAccessibleForFree": true,
+        "sameAs": [
+          "https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld",
+          "https://github.com/ivantw829/claude-queue"
         ]
       },
       {
@@ -113,10 +177,12 @@
             "name": "Pin the icon and refresh claude.ai",
             "text": "Pin Claude Queue to the toolbar and refresh any claude.ai tabs that are already open."
           }
-        ]
+        ],
+        "@id": "https://ivantw829.github.io/claude-queue/en/#install"
       },
       {
         "@type": "FAQPage",
+        "@id": "https://ivantw829.github.io/claude-queue/en/#faq",
         "mainEntity": [
           {
             "@type": "Question",
@@ -128,10 +194,10 @@
           },
           {
             "@type": "Question",
-            "name": "Where do my messages go?",
+            "name": "Where do my messages and attachments go?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Nowhere. The queue only lives in your own Chrome's chrome.storage.local (attachments in the extension's IndexedDB), and after the reset it is sent through the claude.ai page itself. There is no external server and nothing is uploaded."
+              "text": "Nowhere. Queued text only lives in your Chrome's chrome.storage.local and attachments in the extension's own IndexedDB; after the reset they're sent through the claude.ai page itself. The developer never receives any of your data."
             }
           },
           {
@@ -139,7 +205,7 @@
             "name": "Can I send files or images?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. When usage is full, files you add from your computer (file picker, drag and drop, pasted images) are queued together with the text. After the reset they are added back to the input area and the message is only sent once they finish uploading. Connected attachments such as Google Drive and long pastes turned into attachments can't be saved."
+              "text": "Yes. Everything works normally while you have usage left. When usage is full, files you add from your computer (file picker, drag and drop, pasted images) are queued with the text; after the reset they're added back to the input area and the message is sent once the upload finishes. Connected attachments such as Google Drive can't be saved; those are handled normally and you'll see a notice."
             }
           },
           {
@@ -147,7 +213,31 @@
             "name": "What happens when the computer sleeps or Chrome is closed?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No notification can be shown while Chrome is closed. The next time Chrome starts, the extension rebuilds its schedule from the queue; if the reset time has already passed, it checks right away and notifies you. Schedules missed while the computer was asleep fire after it wakes."
+              "text": "No notification can be shown while Chrome is closed. The next time Chrome starts, the extension rebuilds its schedule from the queue; if the reset time has already passed, it checks right away and notifies you. Schedules missed while the computer was asleep fire automatically after it wakes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is \"Auto-send\" safe to turn on?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Auto-send is off by default and asks for confirmation before it turns on. Once on, it opens the tab and fills in the text at reset time, and there's still a 3-second countdown to cancel before sending. If the original conversation was deleted or the input box already has a draft, it protects the draft or stops and notifies you."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work in Edge, Brave or Arc?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Brave, Arc and other Chromium-based browsers can install it straight from the Chrome Web Store; in Edge, first turn on \"Allow extensions from other stores\" on the extensions page. Development and testing happen mainly on Google Chrome 116+, so let us know how it goes on Discord!"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I change the interface language?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The extension follows Chrome's display language: English, Traditional Chinese, Simplified Chinese and Japanese are available, and any other language shows English. Change it at chrome://settings/languages and restart Chrome."
             }
           },
           {
@@ -173,7 +263,7 @@
       <a href="#" class="brand" aria-label="Claude Queue home">
         <img src="../assets/favicon.svg" alt="" class="brand-icon" width="32" height="32">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.5.2</span>
+        <span class="version-tag">v0.8.0</span>
       </a>
 
       <nav aria-label="Main navigation">
@@ -220,7 +310,7 @@
           </p>
 
           <div class="hero-cta">
-            <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Install free in Chrome</a>
+            <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Install free in Chrome</a>
             <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
             <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Discord community</a>
           </div>
@@ -247,7 +337,7 @@
               <div class="popup-sim-title">
                 <img src="../assets/favicon.svg" alt="" width="20" height="20" style="border-radius:5px">
                 <span>Claude Queue</span>
-                <span class="version-tag">v0.5.2</span>
+                <span class="version-tag">v0.8.0</span>
               </div>
               <span id="sim-status-pill" class="sim-status-pill full">Limit reached</span>
             </div>
@@ -388,6 +478,24 @@
             <h3>Controllable send mode and update notices</h3>
             <p>Defaults to "desktop notification + manual confirm bar". Auto-send must be turned on manually and comes with a 3-second cancel countdown. GitHub installs check for a new version once a day (can be turned off).</p>
           </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">📊</div>
+            <h3>A warning before you run out</h3>
+            <p>Get one notification when session or weekly usage passes a threshold (80% and 95% by default). The toolbar badge and a small label on the claude.ai page can also show usage and the time until reset; both are off by default.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🗂️</div>
+            <h3>Queue tidying and backup</h3>
+            <p>Reorder messages with ▲▼, retry or clear all failed ones at once, or mark a single message "Ask me first". Settings and queued text can be exported to a backup file, and imported messages always come back as drafts.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">⏰</div>
+            <h3>Send at a set time, with the same model</h3>
+            <p>Even when you still have quota, a message you have typed can be queued for a time you pick. The model selected when you queued it (Haiku, Sonnet or Opus) is remembered and switched back before sending, except on the new-chat page.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -408,7 +516,7 @@
                 <span class="install-step-badge">1</span>
                 <div class="install-step-body">
                   <strong>Go to the Chrome Web Store</strong>
-                  <p>Open the <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb" target="_blank" rel="noopener noreferrer">Claude Queue Web Store page</a>, click <strong>Add to Chrome</strong>, then confirm with "Add extension" (Chrome 116 or later).</p>
+                  <p>Open the <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld" target="_blank" rel="noopener noreferrer">Claude Queue Web Store page</a>, click <strong>Add to Chrome</strong>, then confirm with "Add extension" (Chrome 116 or later).</p>
                 </div>
               </li>
               <li>
@@ -449,6 +557,7 @@
           <article class="info-card">
             <h3>🎛️ The popup and status colors</h3>
             <p>Click the toolbar icon anytime to see the 5-hour session and weekly usage percentages, countdowns and the queue. Every queued message can be <strong>edited directly</strong>, <strong>tried right away</strong>, or deleted with a two-step confirmation.</p>
+            <p>Above the queue you can <strong>send at a set time</strong> the message you have typed, and retry or clear all failed items at once. Turn on "Keep the text of sent messages" in settings and the popup adds a "Sent" section with the last 50 messages, which you can copy or queue again.</p>
             <p>The toolbar icon shows the queue status with a number and a color:</p>
             <div class="status-legend">
               <span class="legend-item"><span class="dot-badge orange"></span>Orange: waiting for the reset</span>
@@ -468,6 +577,7 @@
               <li>The computer must not sleep (on macOS you can run <code>caffeinate -i</code> in Terminal)</li>
               <li>It won't trigger again if you already sent a message from your phone or the queue is auto-sending</li>
               <li>After 3 failures in a row it pauses and notifies you</li>
+              <li>You can limit it to certain hours (for example 06:00 to 23:00) and pause it once weekly usage reaches a percentage you set</li>
             </ul>
             <div class="code-copy" style="margin-top:14px">
               <span>caffeinate -i</span>
@@ -492,7 +602,7 @@
             <div class="privacy-icon" aria-hidden="true">🔒</div>
             <div>
               <h3>All data stays in your browser</h3>
-              <p>Queued text, usage snapshots and settings are stored in <code>chrome.storage.local</code>; attachments in the extension's own IndexedDB. They're deleted when the message is sent or removed.</p>
+              <p>Queued text, usage snapshots and settings are stored in <code>chrome.storage.local</code>; attachments in the extension's own IndexedDB. They're deleted when the message is sent or removed. Sent messages are not kept by default; only if you turn on "Keep the text of sent messages" are the last 50 kept on your device.</p>
             </div>
           </article>
 
@@ -619,7 +729,7 @@
           <details class="faq-item">
             <summary>Does it work in Edge, Brave or Arc?</summary>
             <div class="faq-body">
-              <p>These Chromium-based browsers should all be able to install it with "Load unpacked", but development and testing happen mainly on Google Chrome 116+. Let us know how it goes on Discord!</p>
+              <p>Brave, Arc and other Chromium-based browsers can install it straight from the Chrome Web Store; in Edge, first turn on "Allow extensions from other stores" on the extensions page. Development and testing happen mainly on Google Chrome 116+, so let us know how it goes on Discord!</p>
             </div>
           </details>
 
@@ -627,6 +737,12 @@
             <summary>How do I change the interface language?</summary>
             <div class="faq-body">
               <p>The extension follows Chrome's display language: English, Traditional Chinese, Simplified Chinese and Japanese are available, and any other language shows English. Change it at <code>chrome://settings/languages</code> and restart Chrome.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Does it work with the Claude desktop app, mobile, or Claude Code?</summary>
+            <div class="faq-body">
+              <p>No, only the claude.ai website (including Projects). It supports Google Chrome 116 and later; Chromium-based browsers such as Edge, Brave and Arc should also work.</p>
             </div>
           </details>
         </div>
