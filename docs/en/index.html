@@ -261,7 +261,7 @@
   <header class="site-header">
     <div class="container nav-inner">
       <a href="#" class="brand" aria-label="Claude Queue home">
-        <img src="../assets/favicon.svg" alt="" class="brand-icon" width="32" height="32">
+        <img src="../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
         <span>Claude Queue</span>
         <span class="version-tag">v0.8.0</span>
       </a>
@@ -289,8 +289,8 @@
             <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
           </svg>
         </a>
-        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle light/dark theme" title="Toggle theme">🌙</button>
-        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle light/dark theme" title="Toggle theme"><span class="ico ico-theme" aria-hidden="true"></span></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span class="ico ico-menu" aria-hidden="true"></span></button>
       </div>
     </div>
   </header>
@@ -299,11 +299,11 @@
     <!-- Hero Section -->
     <section class="hero">
       <div class="container hero-grid">
-        <div>
-          <div class="hero-badge">
+        <div class="hero-copy">
+          <p class="hero-badge">
             <span class="pulse-dot" aria-hidden="true"></span>
             <span>Unofficial community open source · Manifest V3 · Zero dependencies</span>
-          </div>
+          </p>
           <h1>Hit the claude.ai limit?<br><span class="highlight">Queue it</span>, get reminded to send after the reset</h1>
           <p class="hero-lead">
             Just finished a long prompt and ran into the 5-hour or weekly limit? Claude Queue safely saves your message and local attachments to a queue, notifies you the moment usage resets and restores them into the original conversation, so nothing gets lost.
@@ -316,73 +316,84 @@
           </div>
 
           <div class="hero-meta">
-            <span>✓ 100% local storage</span>
-            <span>✓ Image and PDF attachments</span>
-            <span>✓ MIT license</span>
-            <span>✓ Chrome 116+</span>
-            <span>✓ English, 日本語, 繁中, 简中</span>
+            <span>100% local storage</span>
+            <span>Image and PDF attachments</span>
+            <span>MIT license</span>
+            <span>Chrome 116+</span>
+            <span>English, 日本語, 繁中, 简中</span>
           </div>
         </div>
 
-        <!-- Interactive Live Preview Mockup -->
+        <!-- Interactive Live Preview Mockup: browser toolbar + extension popup -->
         <div class="mockup-wrapper" aria-label="Claude Queue interactive preview">
+          <div class="browser-bar" aria-hidden="true">
+            <span class="bb-dots"><i></i><i></i><i></i></span>
+            <span class="bb-url">claude.ai</span>
+            <span class="tb-icon">
+              <img src="../assets/favicon.svg" alt="" width="20" height="20">
+              <span id="sim-tb-badge" class="tb-badge waiting">1</span>
+            </span>
+          </div>
+
+          <div class="browser-page">
+            <div class="popup-sim">
+              <div class="popup-sim-head">
+                <div class="popup-sim-title">
+                  <img src="../assets/favicon.svg" alt="" width="20" height="20">
+                  <span>Claude Queue</span>
+                  <span class="version-tag">v0.8.0</span>
+                </div>
+                <span id="sim-status-pill" class="sim-status-pill full">Limit reached</span>
+              </div>
+
+              <div class="sim-card">
+                <div class="sim-meter-head">
+                  <span>Session (5 hours)</span>
+                <span id="sim-session-pct">100%</span>
+                </div>
+                <div class="sim-bar">
+                  <div id="sim-session-bar" class="sim-fill full" style="width:100%"></div>
+                </div>
+                <div id="sim-session-sub" class="sim-sub">Resets at 18:30 (24 min left)</div>
+
+                <div class="sim-meter-head">
+                  <span>Weekly</span>
+                <span>64%</span>
+                </div>
+                <div class="sim-bar">
+                  <div class="sim-fill accent" style="width:64%"></div>
+                </div>
+                <div class="sim-sub">Resets Thu 14:00 · Source: usage endpoint</div>
+              </div>
+
+              <div class="sim-q-label">
+                <span>Queue</span>
+              <span>1 message</span>
+              </div>
+
+              <div id="sim-queue-item" class="sim-q-item">
+                <div class="sim-q-head">
+                  <span id="sim-badge" class="sim-badge waiting">Waiting</span>
+                <span class="sim-q-conv">API refactor discussion</span>
+                <span class="sim-q-time">18:06</span>
+                </div>
+                <p class="sim-q-text">Please turn this spec into TypeScript interfaces and list every error case and edge condition…</p>
+                <div class="sim-q-footer">
+                  <span class="sim-file"><span class="ico ico-clip" aria-hidden="true"></span>spec-v2.pdf (1.4 MB)</span>
+                  <button type="button" id="sim-action-btn" class="btn btn-secondary btn-sm" data-next-state="ready">Try now</button>
+                </div>
+              </div>
+
+              <div class="sim-toast">
+                <span id="sim-toast-text"><strong>Queued:</strong> saved successfully. You'll be notified after the 18:30 reset.</span>
+              </div>
+            </div>
+          </div>
+
           <div class="mockup-controls" role="group" aria-label="Switch demo state">
             <button type="button" class="sim-btn active" data-sim-state="full">1. Limit hit, queued</button>
             <button type="button" class="sim-btn" data-sim-state="ready">2. Usage reset</button>
             <button type="button" class="sim-btn" data-sim-state="sent">3. Sent</button>
-          </div>
-
-          <div class="popup-sim">
-            <div class="popup-sim-head">
-              <div class="popup-sim-title">
-                <img src="../assets/favicon.svg" alt="" width="20" height="20" style="border-radius:5px">
-                <span>Claude Queue</span>
-                <span class="version-tag">v0.8.0</span>
-              </div>
-              <span id="sim-status-pill" class="sim-status-pill full">Limit reached</span>
-            </div>
-
-            <div class="sim-card">
-              <div class="sim-meter-head">
-                <span>Session (5 hours)</span>
-                <span id="sim-session-pct">100%</span>
-              </div>
-              <div class="sim-bar">
-                <div id="sim-session-bar" class="sim-fill full" style="width:100%"></div>
-              </div>
-              <div id="sim-session-sub" class="sim-sub" style="margin-bottom:10px">Resets at 18:30 (24 min left)</div>
-
-              <div class="sim-meter-head">
-                <span>Weekly</span>
-                <span>64%</span>
-              </div>
-              <div class="sim-bar">
-                <div class="sim-fill accent" style="width:64%"></div>
-              </div>
-              <div class="sim-sub">Resets Thu 14:00 · Source: usage endpoint</div>
-            </div>
-
-            <div class="sim-q-label">
-              <span>Queue</span>
-              <span>1 message</span>
-            </div>
-
-            <div id="sim-queue-item" class="sim-q-item">
-              <div class="sim-q-head">
-                <span id="sim-badge" class="sim-badge waiting">Waiting</span>
-                <span class="sim-q-conv">API refactor discussion</span>
-                <span class="sim-q-time">18:06</span>
-              </div>
-              <p class="sim-q-text">Please turn this spec into TypeScript interfaces and list every error case and edge condition…</p>
-              <div class="sim-q-footer">
-                <span class="sim-file">📎 spec-v2.pdf (1.4 MB)</span>
-                <button type="button" id="sim-action-btn" class="btn btn-secondary btn-sm" data-next-state="ready">Try now</button>
-              </div>
-            </div>
-
-            <div class="sim-toast">
-              <span id="sim-toast-text"><strong>Queued:</strong> saved successfully. You'll be notified after the 18:30 reset.</span>
-            </div>
           </div>
         </div>
       </div>
@@ -391,13 +402,13 @@
     <!-- Unofficial Notice Strip -->
     <div class="disclaimer-strip">
       <div class="container disclaimer-inner">
-        <span>⚠️ This is an <strong>unofficial</strong> community open-source project, not affiliated with, partnered with or endorsed by Anthropic. "Claude" is a trademark of Anthropic, used only to describe the site it works with.</span>
-        <span>🤖 The author wrote the spec; the code and tests were written together with Claude Opus 5.5.</span>
+        <span>This is an <strong>unofficial</strong> community open-source project, not affiliated with, partnered with or endorsed by Anthropic. "Claude" is a trademark of Anthropic, used only to describe the site it works with.</span>
+        <span>The author wrote the spec; the code and tests were written together with Claude Opus 5.5.</span>
       </div>
     </div>
 
-    <!-- How It Works -->
-    <section id="how-it-works" class="section">
+    <!-- How It Works: a timeline using the same clock times as the hero mockup -->
+    <section id="how-it-works" class="section band">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">How It Works</span>
@@ -405,36 +416,36 @@
           <p>It does nothing while you have usage left. It only steps in when you hit the limit, and it never loses the prompt you worked hard on.</p>
         </div>
 
-        <div class="steps-grid">
-          <article class="step-card">
-            <div class="step-num">01</div>
+        <ol class="timeline">
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:06</span>
             <h3>Type and send as usual</h3>
             <p>No new habits. While you have usage left, nothing is intercepted; the check only runs when you press Enter or the send button (IME composition is fully supported).</p>
-          </article>
+          </li>
 
-          <article class="step-card">
-            <div class="step-num">02</div>
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:06</span>
             <h3>Saved to a local queue</h3>
             <p>Once the limit is confirmed, the text, local attachments and the conversation URL are saved to Chrome's local storage, and <strong>the input box is only cleared after the save succeeds</strong>.</p>
-          </article>
+          </li>
 
-          <article class="step-card">
-            <div class="step-num">03</div>
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:30<small>:30</small></span>
             <h3>Reset check and desktop notification</h3>
             <p>At the expected reset time (+30 s buffer) it checks whether usage is really back; if not, it retries every 2 minutes and sends a desktop notification as soon as it is.</p>
-          </article>
+          </li>
 
-          <article class="step-card">
-            <div class="step-num">04</div>
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:31</span>
             <h3>Restore with one click, or auto-send</h3>
             <p>Click the notification to open the original conversation; the text and attachments are restored and you just press "Send" on the confirm bar. You can also turn on "Auto-send" in settings.</p>
-          </article>
-        </div>
+          </li>
+        </ol>
       </div>
     </section>
 
     <!-- Features Grid -->
-    <section id="features" class="section section-alt">
+    <section id="features" class="section">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Features</span>
@@ -444,55 +455,55 @@
 
         <div class="features-grid">
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">📎</div>
+            <span class="ico ico-clip" aria-hidden="true"></span>
             <h3>Text and local attachments, queued together</h3>
             <p>Images and PDFs you pick, drag in or paste are stored in the extension's own IndexedDB. After the reset they're added back to the input area and the message waits for the upload before sending; the stored copy is deleted once sent.</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">⏱️</div>
+            <span class="ico ico-clock" aria-hidden="true"></span>
             <h3>Accurate reset time detection</h3>
             <p>Reads claude.ai's usage endpoint first for the exact percentage and reset time. If the endpoint fails, it falls back to parsing the page's limit notice and clearly marks the time as "estimated".</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🌙</div>
+            <span class="ico ico-moon" aria-hidden="true"></span>
             <h3>Overnight auto reset (optional)</h3>
             <p>When a 5-hour session ends, a short message is sent with <strong>Haiku / Medium</strong> in a dedicated conversation so the next session starts counting down right away. Wake up and use two sessions back to back.</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🛡️</div>
+            <span class="ico ico-shield" aria-hidden="true"></span>
             <h3>Strict duplicate-send protection</h3>
             <p>The service worker serializes queue operations with a promise mutex, combined with per-tab claim tokens and conversation message checks, so nothing is sent twice even with several tabs open or after you sent it manually.</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">✍️</div>
+            <span class="ico ico-pen" aria-hidden="true"></span>
             <h3>Native-quality input restore</h3>
             <p>Designed for claude.ai's ProseMirror editor, with multi-line, blank-line and long-text support. Even if a future redesign breaks filling, the message stays safe and can be copied with one click.</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🔔</div>
+            <span class="ico ico-bell" aria-hidden="true"></span>
             <h3>Controllable send mode and update notices</h3>
             <p>Defaults to "desktop notification + manual confirm bar". Auto-send must be turned on manually and comes with a 3-second cancel countdown. GitHub installs check for a new version once a day (can be turned off).</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">📊</div>
+            <span class="ico ico-chart" aria-hidden="true"></span>
             <h3>A warning before you run out</h3>
             <p>Get one notification when session or weekly usage passes a threshold (80% and 95% by default). The toolbar badge and a small label on the claude.ai page can also show usage and the time until reset; both are off by default.</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🗂️</div>
+            <span class="ico ico-list" aria-hidden="true"></span>
             <h3>Queue tidying and backup</h3>
             <p>Reorder messages with ▲▼, retry or clear all failed ones at once, or mark a single message "Ask me first". Settings and queued text can be exported to a backup file, and imported messages always come back as drafts.</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">⏰</div>
+            <span class="ico ico-alarm" aria-hidden="true"></span>
             <h3>Send at a set time, with the same model</h3>
             <p>Even when you still have quota, a message you have typed can be queued for a time you pick. The model selected when you queued it (Haiku, Sonnet or Opus) is remembered and switched back before sending, except on the new-chat page.</p>
           </article>
@@ -501,43 +512,42 @@
     </section>
 
     <!-- Installation Guide -->
-    <section id="install" class="section">
-      <div class="container">
+    <section id="install" class="section section-alt">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">Installation</span>
           <h2>Install from the Chrome Web Store</h2>
           <p>Add it to Chrome in one click; the Web Store keeps it updated for you.</p>
+          <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Install free in Chrome</a>
         </div>
 
-        <div class="install-box">
-          <div class="tab-panel active" role="tabpanel">
-            <ol class="install-steps">
-              <li>
-                <span class="install-step-badge">1</span>
-                <div class="install-step-body">
-                  <strong>Go to the Chrome Web Store</strong>
+        <div class="section-body">
+          <ol class="install-steps">
+            <li>
+              <span class="install-step-badge" aria-hidden="true">1</span>
+              <div class="install-step-body">
+                <strong>Go to the Chrome Web Store</strong>
                   <p>Open the <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld" target="_blank" rel="noopener noreferrer">Claude Queue Web Store page</a>, click <strong>Add to Chrome</strong>, then confirm with "Add extension" (Chrome 116 or later).</p>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">2</span>
-                <div class="install-step-body">
-                  <strong>Pin the icon and refresh claude.ai</strong>
+              </div>
+            </li>
+            <li>
+              <span class="install-step-badge" aria-hidden="true">2</span>
+              <div class="install-step-body">
+                <strong>Pin the icon and refresh claude.ai</strong>
                   <p>Click the puzzle icon 🧩 at the top right of Chrome and pin 📌 Claude Queue, then <strong>refresh any claude.ai tabs that are already open</strong> (<code>⌘R</code> / <code>Ctrl+R</code>). If the toolbar icon shows your usage percentage, it works!</p>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">3</span>
-                <div class="install-step-body">
-                  <strong>Updates</strong>
+              </div>
+            </li>
+            <li>
+              <span class="install-step-badge" aria-hidden="true">3</span>
+              <div class="install-step-body">
+                <strong>Updates</strong>
                   <p>The Chrome Web Store updates it automatically; there is nothing to download.</p>
-                </div>
-              </li>
-            </ol>
-          </div>
+              </div>
+            </li>
+          </ol>
 
           <div class="callout">
-            <strong>🔔 Reminder: allow desktop notifications</strong><br>
+            <strong>Reminder: allow desktop notifications</strong><br>
             On macOS, go to System Settings → Notifications → Google Chrome and allow notifications (the "Alerts" style is recommended). On Windows, check that Google Chrome is on under Settings → System → Notifications. The interface language follows Chrome's language setting. A step-by-step illustrated guide is available in <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">GUIDE.md</a> (Traditional Chinese).
           </div>
         </div>
@@ -545,7 +555,7 @@
     </section>
 
     <!-- Advanced Features & Status Legend -->
-    <section id="advanced" class="section section-alt">
+    <section id="advanced" class="section">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Workflow &amp; Advanced</span>
@@ -555,23 +565,46 @@
 
         <div class="two-col">
           <article class="info-card">
-            <h3>🎛️ The popup and status colors</h3>
+            <h3>The popup and status colors</h3>
             <p>Click the toolbar icon anytime to see the 5-hour session and weekly usage percentages, countdowns and the queue. Every queued message can be <strong>edited directly</strong>, <strong>tried right away</strong>, or deleted with a two-step confirmation.</p>
             <p>Above the queue you can <strong>send at a set time</strong> the message you have typed, and retry or clear all failed items at once. Turn on "Keep the text of sent messages" in settings and the popup adds a "Sent" section with the last 50 messages, which you can copy or queue again.</p>
             <p>The toolbar icon shows the queue status with a number and a color:</p>
-            <div class="status-legend">
-              <span class="legend-item"><span class="dot-badge orange"></span>Orange: waiting for the reset</span>
-              <span class="legend-item"><span class="dot-badge green"></span>Green: usage is back, ready to send</span>
-              <span class="legend-item"><span class="dot-badge red"></span>Red: a failed item needs your attention</span>
-            </div>
-            <p style="margin-top:16px;font-size:14px;color:var(--muted)">
-              💡 When several messages are queued for the same conversation, each one waits for Claude's reply to finish before the next is restored, in order.
-            </p>
+            <ul class="status-legend">
+              <li class="legend-item">
+                <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge waiting">2</span></span>
+                <span>Orange: waiting for the reset</span>
+              </li>
+              <li class="legend-item">
+                <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge ready">1</span></span>
+                <span>Green: usage is back, ready to send</span>
+              </li>
+              <li class="legend-item">
+                <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge failed">!</span></span>
+                <span>Red: a failed item needs your attention</span>
+              </li>
+            </ul>
+            <p class="note">When several messages are queued for the same conversation, each one waits for Claude's reply to finish before the next is restored, in order.</p>
           </article>
 
           <article class="info-card">
-            <h3>🌙 Overnight auto reset (optional, off by default)</h3>
+            <h3>Overnight auto reset (optional, off by default)</h3>
             <p>claude.ai's 5-hour session only starts counting down when you send your first message. With "Auto reset" on, when a session ends (+90 s buffer) a short message (default <code>Hello World!</code>, switched to the cheapest <strong>Haiku / Medium</strong>) is sent in a dedicated conversation so the next cycle starts right away.</p>
+
+            <figure class="session-fig">
+              <div class="sf-rows">
+                <div class="sf-row">
+                  <span>Off</span>
+                  <div class="sf-track"><span class="sf-seg sf-old" style="--s:-1;--e:1"></span><span class="sf-seg" style="--s:8;--e:13"></span></div>
+                </div>
+                <div class="sf-row">
+                  <span>On</span>
+                  <div class="sf-track"><span class="sf-seg sf-old" style="--s:-1;--e:1"></span><span class="sf-seg" style="--s:1;--e:6"></span><span class="sf-seg" style="--s:6;--e:11"></span><span class="sf-seg" style="--s:11;--e:16"></span></div>
+                </div>
+              </div>
+              <div class="sf-axis" aria-hidden="true"><span style="--s:1">01:00</span><span style="--s:6">06:00</span><span class="sf-wake" style="--s:8">08:00</span><span style="--s:11">11:00</span><span style="--s:13">13:00</span></div>
+              <figcaption>Example: the previous session ends at 01:00 and you start working at 08:00. With auto reset off, the next reset comes at 13:00; with it on, at 11:00.</figcaption>
+            </figure>
+
             <ul class="check-list">
               <li>Chrome must stay open and you must stay signed in to claude.ai</li>
               <li>The computer must not sleep (on macOS you can run <code>caffeinate -i</code> in Terminal)</li>
@@ -579,7 +612,7 @@
               <li>After 3 failures in a row it pauses and notifies you</li>
               <li>You can limit it to certain hours (for example 06:00 to 23:00) and pause it once weekly usage reaches a percentage you set</li>
             </ul>
-            <div class="code-copy" style="margin-top:14px">
+            <div class="code-copy">
               <span>caffeinate -i</span>
               <button type="button" class="copy-btn" data-copy="caffeinate -i">Copy</button>
             </div>
@@ -589,65 +622,80 @@
     </section>
 
     <!-- Privacy & Security -->
-    <section id="privacy" class="section">
-      <div class="container">
+    <section id="privacy" class="section section-alt">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">Privacy &amp; Architecture</span>
           <h2>100% local, transparent and verifiable</h2>
           <p>The plain JavaScript source is fully public. No backend server, no tracking, and none of your conversations are uploaded.</p>
+
+          <figure class="manifest">
+            <figcaption>manifest.json</figcaption>
+            <pre><code><span class="k">"permissions"</span>: [
+  <span class="s">"storage"</span>,
+  <span class="s">"alarms"</span>,
+  <span class="s">"notifications"</span>
+],
+<span class="k">"host_permissions"</span>: [
+  <span class="s">"https://claude.ai/*"</span>
+]</code></pre>
+          </figure>
         </div>
 
-        <div class="privacy-grid">
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">🔒</div>
-            <div>
-              <h3>All data stays in your browser</h3>
+        <div class="section-body">
+          <div class="privacy-grid">
+            <article class="privacy-card">
+              <span class="ico ico-lock" aria-hidden="true"></span>
+              <div>
+                <h3>All data stays in your browser</h3>
               <p>Queued text, usage snapshots and settings are stored in <code>chrome.storage.local</code>; attachments in the extension's own IndexedDB. They're deleted when the message is sent or removed. Sent messages are not kept by default; only if you turn on "Keep the text of sent messages" are the last 50 kept on your device.</p>
-            </div>
-          </article>
+              </div>
+            </article>
 
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">🧩</div>
-            <div>
-              <h3>Minimal permissions</h3>
+            <article class="privacy-card">
+              <span class="ico ico-key" aria-hidden="true"></span>
+              <div>
+                <h3>Minimal permissions</h3>
               <p>Only the <code>storage</code>, <code>alarms</code> and <code>notifications</code> permissions, and it only runs on <code>https://claude.ai/*</code> — no other site is touched.</p>
-            </div>
-          </article>
+              </div>
+            </article>
 
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">🧭</div>
-            <div>
-              <h3>No forged requests, no bypassing limits</h3>
+            <article class="privacy-card">
+              <span class="ico ico-cursor" aria-hidden="true"></span>
+              <div>
+                <h3>No forged requests, no bypassing limits</h3>
               <p>Sending always goes through the page's input box and send button, exactly like clicking it yourself. It never calls or replays claude.ai's chat API.</p>
-            </div>
-          </article>
+              </div>
+            </article>
 
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">📝</div>
-            <div>
-              <h3>De-identified debug log</h3>
+            <article class="privacy-card">
+              <span class="ico ico-doc" aria-hidden="true"></span>
+              <div>
+                <h3>De-identified debug log</h3>
               <p>The debug log only records event types, IDs, text lengths and attachment sizes — <strong>never message content or file names</strong>. Network requests are limited to the same-origin usage GET and the optional GitHub version check.</p>
-            </div>
-          </article>
-        </div>
+              </div>
+            </article>
+          </div>
 
-        <p style="text-align:center;margin-top:26px;font-size:14.5px;color:var(--muted)">
-          Want the full details? See the <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md privacy policy</a> and the <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md checklist</a>.
-        </p>
+          <p class="section-foot">
+            Want the full details? See the <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md privacy policy</a> and the <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md checklist</a>.
+          </p>
+        </div>
       </div>
     </section>
 
     <!-- Known Limitations & Maintenance -->
-    <section id="limitations" class="section section-alt">
-      <div class="container">
+    <section id="limitations" class="section">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">Transparency</span>
           <h2>Known limitations and maintenance</h2>
           <p>Open source should be honest: please be aware of these cases. When claude.ai changes its layout, they also help pinpoint the fix quickly.</p>
         </div>
 
-        <div class="table-wrap">
-          <table>
+        <div class="section-body">
+          <div class="table-wrap">
+            <table>
             <thead>
               <tr>
                 <th>Topic</th>
@@ -677,13 +725,14 @@
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- FAQ Section -->
-    <section id="faq" class="section">
-      <div class="container">
+    <section id="faq" class="section section-alt">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">FAQ</span>
           <h2>Frequently asked questions</h2>
@@ -750,7 +799,7 @@
     </section>
 
     <!-- Community & Open Source CTA -->
-    <section class="section section-alt">
+    <section class="section band">
       <div class="container">
         <div class="cta-banner">
           <h2>Join the community and help make Claude Queue better</h2>
@@ -759,7 +808,7 @@
           </p>
           <div class="cta-actions">
             <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Join the Discord</a>
-            <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">⭐ Star on GitHub</a>
+            <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
             <a href="https://github.com/ivantw829/claude-queue/issues" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Report a bug / suggest</a>
           </div>
         </div>
@@ -772,17 +821,17 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a href="#" class="brand" style="margin-bottom:8px">
+          <a href="#" class="brand">
             <img src="../assets/favicon.svg" alt="" class="brand-icon" width="26" height="26">
             <span>Claude Queue</span>
           </a>
-          <div style="margin-top:6px">Queue claude.ai messages at the usage limit and get notified when it resets</div>
+          <div class="footer-tagline">Queue claude.ai messages at the usage limit and get notified when it resets</div>
         </div>
 
         <div class="footer-links">
           <a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://github.com/ivantw829/claude-queue/releases" target="_blank" rel="noopener noreferrer">Release notes</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">Beginner's guide (中文)</a>
+          <a href="https://github.com/ivantw829/claude-queue/releases" target="_blank" rel="noopener noreferrer">Release notes</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy policy</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">Test checklist</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>

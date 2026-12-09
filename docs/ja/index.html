@@ -261,7 +261,7 @@
   <header class="site-header">
     <div class="container nav-inner">
       <a href="#" class="brand" aria-label="Claude Queue ホーム">
-        <img src="../assets/favicon.svg" alt="" class="brand-icon" width="32" height="32">
+        <img src="../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
         <span>Claude Queue</span>
         <span class="version-tag">v0.8.0</span>
       </a>
@@ -289,8 +289,8 @@
             <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
           </svg>
         </a>
-        <button type="button" id="theme-toggle" class="icon-btn" aria-label="ライト／ダークテーマを切り替え" title="テーマを切り替え">🌙</button>
-        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="メニューを開く" aria-expanded="false" aria-controls="nav-links">☰</button>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="ライト／ダークテーマを切り替え" title="テーマを切り替え"><span class="ico ico-theme" aria-hidden="true"></span></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="メニューを開く" aria-expanded="false" aria-controls="nav-links"><span class="ico ico-menu" aria-hidden="true"></span></button>
       </div>
     </div>
   </header>
@@ -299,11 +299,11 @@
     <!-- Hero Section -->
     <section class="hero">
       <div class="container hero-grid">
-        <div>
-          <div class="hero-badge">
+        <div class="hero-copy">
+          <p class="hero-badge">
             <span class="pulse-dot" aria-hidden="true"></span>
             <span>非公式コミュニティのオープンソース · Manifest V3 · 依存ゼロ</span>
-          </div>
+          </p>
           <h1>claude.ai が上限に？<br><span class="highlight">まずキューへ</span>、リセット後に送信をお知らせ</h1>
           <p class="hero-lead">
             長いプロンプトを書き終えたのに 5 時間や週間の上限に当たってしまった？Claude Queue がメッセージとローカルの添付ファイルを安全にキューへ保存し、リセットされた瞬間に通知して元の会話へ復元します。せっかくのアイデアを失いません。
@@ -316,73 +316,84 @@
           </div>
 
           <div class="hero-meta">
-            <span>✓ 100% ローカル保存</span>
-            <span>✓ 画像と PDF の添付に対応</span>
-            <span>✓ MIT ライセンス</span>
-            <span>✓ Chrome 116 以降</span>
-            <span>✓ 日本語・English・繁中・简中</span>
+            <span>100% ローカル保存</span>
+            <span>画像と PDF の添付に対応</span>
+            <span>MIT ライセンス</span>
+            <span>Chrome 116 以降</span>
+            <span>日本語・English・繁中・简中</span>
           </div>
         </div>
 
-        <!-- Interactive Live Preview Mockup -->
+        <!-- Interactive Live Preview Mockup: browser toolbar + extension popup -->
         <div class="mockup-wrapper" aria-label="Claude Queue のインタラクティブなプレビュー">
+          <div class="browser-bar" aria-hidden="true">
+            <span class="bb-dots"><i></i><i></i><i></i></span>
+            <span class="bb-url">claude.ai</span>
+            <span class="tb-icon">
+              <img src="../assets/favicon.svg" alt="" width="20" height="20">
+              <span id="sim-tb-badge" class="tb-badge waiting">1</span>
+            </span>
+          </div>
+
+          <div class="browser-page">
+            <div class="popup-sim">
+              <div class="popup-sim-head">
+                <div class="popup-sim-title">
+                  <img src="../assets/favicon.svg" alt="" width="20" height="20">
+                  <span>Claude Queue</span>
+                  <span class="version-tag">v0.8.0</span>
+                </div>
+                <span id="sim-status-pill" class="sim-status-pill full">上限に到達</span>
+              </div>
+
+              <div class="sim-card">
+                <div class="sim-meter-head">
+                  <span>セッション（5 時間）</span>
+                <span id="sim-session-pct">100%</span>
+                </div>
+                <div class="sim-bar">
+                  <div id="sim-session-bar" class="sim-fill full" style="width:100%"></div>
+                </div>
+                <div id="sim-session-sub" class="sim-sub">18:30 にリセット予定（残り 24 分）</div>
+
+                <div class="sim-meter-head">
+                  <span>週間</span>
+                <span>64%</span>
+                </div>
+                <div class="sim-bar">
+                  <div class="sim-fill accent" style="width:64%"></div>
+                </div>
+                <div class="sim-sub">木曜 14:00 にリセット · 取得元：使用量エンドポイント</div>
+              </div>
+
+              <div class="sim-q-label">
+                <span>キュー</span>
+              <span>1 件</span>
+              </div>
+
+              <div id="sim-queue-item" class="sim-q-item">
+                <div class="sim-q-head">
+                  <span id="sim-badge" class="sim-badge waiting">リセット待ち</span>
+                <span class="sim-q-conv">API 設計の見直し</span>
+                <span class="sim-q-time">18:06</span>
+                </div>
+                <p class="sim-q-text">この仕様書を TypeScript のインターフェースにまとめて、エラー処理と境界条件をすべて挙げてください…</p>
+                <div class="sim-q-footer">
+                  <span class="sim-file"><span class="ico ico-clip" aria-hidden="true"></span>spec-v2.pdf (1.4 MB)</span>
+                  <button type="button" id="sim-action-btn" class="btn btn-secondary btn-sm" data-next-state="ready">今すぐ試す</button>
+                </div>
+              </div>
+
+              <div class="sim-toast">
+                <span id="sim-toast-text"><strong>キューに追加：</strong>保存を確認しました。18:30 のリセット後にお知らせします。</span>
+              </div>
+            </div>
+          </div>
+
           <div class="mockup-controls" role="group" aria-label="デモの状態を切り替え">
             <button type="button" class="sim-btn active" data-sim-state="full">1. 上限でキューへ</button>
             <button type="button" class="sim-btn" data-sim-state="ready">2. リセット完了</button>
             <button type="button" class="sim-btn" data-sim-state="sent">3. 送信</button>
-          </div>
-
-          <div class="popup-sim">
-            <div class="popup-sim-head">
-              <div class="popup-sim-title">
-                <img src="../assets/favicon.svg" alt="" width="20" height="20" style="border-radius:5px">
-                <span>Claude Queue</span>
-                <span class="version-tag">v0.8.0</span>
-              </div>
-              <span id="sim-status-pill" class="sim-status-pill full">上限に到達</span>
-            </div>
-
-            <div class="sim-card">
-              <div class="sim-meter-head">
-                <span>セッション（5 時間）</span>
-                <span id="sim-session-pct">100%</span>
-              </div>
-              <div class="sim-bar">
-                <div id="sim-session-bar" class="sim-fill full" style="width:100%"></div>
-              </div>
-              <div id="sim-session-sub" class="sim-sub" style="margin-bottom:10px">18:30 にリセット予定（残り 24 分）</div>
-
-              <div class="sim-meter-head">
-                <span>週間</span>
-                <span>64%</span>
-              </div>
-              <div class="sim-bar">
-                <div class="sim-fill accent" style="width:64%"></div>
-              </div>
-              <div class="sim-sub">木曜 14:00 にリセット · 取得元：使用量エンドポイント</div>
-            </div>
-
-            <div class="sim-q-label">
-              <span>キュー</span>
-              <span>1 件</span>
-            </div>
-
-            <div id="sim-queue-item" class="sim-q-item">
-              <div class="sim-q-head">
-                <span id="sim-badge" class="sim-badge waiting">リセット待ち</span>
-                <span class="sim-q-conv">API 設計の見直し</span>
-                <span class="sim-q-time">18:06</span>
-              </div>
-              <p class="sim-q-text">この仕様書を TypeScript のインターフェースにまとめて、エラー処理と境界条件をすべて挙げてください…</p>
-              <div class="sim-q-footer">
-                <span class="sim-file">📎 spec-v2.pdf (1.4 MB)</span>
-                <button type="button" id="sim-action-btn" class="btn btn-secondary btn-sm" data-next-state="ready">今すぐ試す</button>
-              </div>
-            </div>
-
-            <div class="sim-toast">
-              <span id="sim-toast-text"><strong>キューに追加：</strong>保存を確認しました。18:30 のリセット後にお知らせします。</span>
-            </div>
           </div>
         </div>
       </div>
@@ -391,13 +402,13 @@
     <!-- Unofficial Notice Strip -->
     <div class="disclaimer-strip">
       <div class="container disclaimer-inner">
-        <span>⚠️ このツールは<strong>非公式</strong>のコミュニティによるオープンソースプロジェクトで、Anthropic とは提携・協力・承認の関係にありません。「Claude」は Anthropic の商標で、対応サイトの説明にのみ使用しています。</span>
-        <span>🤖 仕様は作者が考え、コードとテストは Claude Opus 5.5 との共同作業で作られました。</span>
+        <span>このツールは<strong>非公式</strong>のコミュニティによるオープンソースプロジェクトで、Anthropic とは提携・協力・承認の関係にありません。「Claude」は Anthropic の商標で、対応サイトの説明にのみ使用しています。</span>
+        <span>仕様は作者が考え、コードとテストは Claude Opus 5.5 との共同作業で作られました。</span>
       </div>
     </div>
 
-    <!-- How It Works -->
-    <section id="how-it-works" class="section">
+    <!-- How It Works: a timeline using the same clock times as the hero mockup -->
+    <section id="how-it-works" class="section band">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">How It Works</span>
@@ -405,36 +416,36 @@
           <p>使用量に余裕があるときは一切干渉せず、上限に達したときだけ引き継ぎます。苦労して書いたプロンプトを失うことはありません。</p>
         </div>
 
-        <div class="steps-grid">
-          <article class="step-card">
-            <div class="step-num">01</div>
+        <ol class="timeline">
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:06</span>
             <h3>いつもどおり入力して送信</h3>
             <p>使い方を変える必要はありません。使用量に余裕があるときは何も止めず、Enter か送信ボタンを押したときだけ確認します（日本語入力の変換中も問題ありません）。</p>
-          </article>
+          </li>
 
-          <article class="step-card">
-            <div class="step-num">02</div>
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:06</span>
             <h3>ローカルのキューに安全に保存</h3>
             <p>上限を確認すると、テキスト、ローカルの添付ファイル、元の会話の URL を Chrome のローカルストレージに保存し、<strong>保存の成功を確認してから入力欄を空にします</strong>。</p>
-          </article>
+          </li>
 
-          <article class="step-card">
-            <div class="step-num">03</div>
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:30<small>:30</small></span>
             <h3>リセットの確認とデスクトップ通知</h3>
             <p>リセット予定時刻（＋30 秒の余裕）になると、本当に使用量が戻ったかを自動で確認します。まだなら 2 分ごとに再試行し、戻ったらすぐデスクトップ通知を出します。</p>
-          </article>
+          </li>
 
-          <article class="step-card">
-            <div class="step-num">04</div>
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:31</span>
             <h3>ワンクリックで復元、または自動送信</h3>
             <p>通知をクリックすると元の会話が開き、テキストと添付ファイルが自動で戻ります。確認バーの「送信」を押すだけです。設定ページで「自動送信」をオンにすることもできます。</p>
-          </article>
-        </div>
+          </li>
+        </ol>
       </div>
     </section>
 
     <!-- Features Grid -->
-    <section id="features" class="section section-alt">
+    <section id="features" class="section">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Features</span>
@@ -444,55 +455,55 @@
 
         <div class="features-grid">
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">📎</div>
+            <span class="ico ico-clip" aria-hidden="true"></span>
             <h3>テキストとローカル添付ファイルをまとめてキューへ</h3>
             <p>パソコンから選択・ドラッグ・貼り付けした画像や PDF は拡張機能専用の IndexedDB に保存されます。リセット後に入力欄へ戻し、アップロード完了を待ってから送信。送信後は一時保存を削除します。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">⏱️</div>
+            <span class="ico ico-clock" aria-hidden="true"></span>
             <h3>正確なリセット時刻の検出</h3>
             <p>まず claude.ai の使用量エンドポイントから正確な割合とリセット時刻を読み取ります。失敗した場合はページの表示テキストの解析に切り替え、「推定」時刻であることをはっきり示します。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🌙</div>
+            <span class="ico ico-moon" aria-hidden="true"></span>
             <h3>就寝中の自動リセット（任意）</h3>
             <p>5 時間セッションが終わると、専用の会話で <strong>Haiku／中</strong> を使って短いメッセージを自動送信し、次のセッションのカウントダウンをすぐ始めます。朝起きたら 2 つのセッションを続けて使えます。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🛡️</div>
+            <span class="ico ico-shield" aria-hidden="true"></span>
             <h3>厳密な重複送信の防止</h3>
             <p>Service Worker が promise mutex でキュー操作を直列化し、タブごとの Claim ロックと会話内メッセージの照合を組み合わせます。複数のタブを開いていても、手動で送信済みでも、二重送信はしません。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">✍️</div>
+            <span class="ico ico-pen" aria-hidden="true"></span>
             <h3>ネイティブ並みの入力欄復元</h3>
             <p>claude.ai の ProseMirror エディタ向けに設計し、複数行・空行・長文の復元に対応。将来の画面変更で入力に失敗しても、メッセージは安全に残り、ワンクリックでコピーできます。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🔔</div>
+            <span class="ico ico-bell" aria-hidden="true"></span>
             <h3>選べる送信モードと更新通知</h3>
             <p>初期設定は「デスクトップ通知＋手動の確認バー」。自動送信は手動でオンにする必要があり、3 秒のキャンセル用カウントダウン付きです。GitHub からインストールした場合は 1 日 1 回新しいバージョンを確認します（オフにできます）。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">📊</div>
+            <span class="ico ico-chart" aria-hidden="true"></span>
             <h3>上限に近づいたら通知</h3>
             <p>セッションまたは週間の使用量がしきい値（初期値 80%、95%）を超えると 1 回通知します。ツールバーのバッジと claude.ai ページ右下のラベルにも使用量とリセットまでの時間を表示できます（どちらも初期設定はオフ）。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🗂️</div>
+            <span class="ico ico-list" aria-hidden="true"></span>
             <h3>キューの整理とバックアップ</h3>
             <p>▲▼ で送信順を入れ替え、失敗したメッセージをまとめて再試行または削除できます。1 件だけ「これは確認する」にすることもできます。設定とキューのテキストはバックアップとして書き出せ、読み込んだメッセージは必ず下書きになります。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">⏰</div>
+            <span class="ico ico-alarm" aria-hidden="true"></span>
             <h3>時刻指定の送信とモデルの記憶</h3>
             <p>使用量に余裕があるときでも、入力したメッセージを指定した時刻に送信するようキューに入れられます。キューに入れたときのモデル（Haiku、Sonnet、Opus）を記憶し、送信前に切り替えます（新しい会話のページでは切り替えません）。</p>
           </article>
@@ -501,43 +512,42 @@
     </section>
 
     <!-- Installation Guide -->
-    <section id="install" class="section">
-      <div class="container">
+    <section id="install" class="section section-alt">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">Installation</span>
           <h2>Chrome ウェブストアからインストール</h2>
           <p>ワンクリックで Chrome に追加でき、更新はウェブストアが自動で行います。</p>
+          <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Chrome に無料でインストール</a>
         </div>
 
-        <div class="install-box">
-          <div class="tab-panel active" role="tabpanel">
-            <ol class="install-steps">
-              <li>
-                <span class="install-step-badge">1</span>
-                <div class="install-step-body">
-                  <strong>Chrome ウェブストアを開く</strong>
+        <div class="section-body">
+          <ol class="install-steps">
+            <li>
+              <span class="install-step-badge" aria-hidden="true">1</span>
+              <div class="install-step-body">
+                <strong>Chrome ウェブストアを開く</strong>
                   <p><a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld" target="_blank" rel="noopener noreferrer">Claude Queue のストアページ</a>を開き、<strong>Chrome に追加</strong>をクリックして「拡張機能を追加」で確定します（Chrome 116 以降）。</p>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">2</span>
-                <div class="install-step-body">
-                  <strong>アイコンを固定して claude.ai を再読み込み</strong>
+              </div>
+            </li>
+            <li>
+              <span class="install-step-badge" aria-hidden="true">2</span>
+              <div class="install-step-body">
+                <strong>アイコンを固定して claude.ai を再読み込み</strong>
                   <p>Chrome 右上のパズルアイコン 🧩 から Claude Queue を固定 📌 し、<strong>すでに開いている claude.ai のタブを再読み込み</strong>（<code>⌘R</code> / <code>Ctrl+R</code>）します。ツールバーのアイコンに使用率が表示されれば成功です！</p>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">3</span>
-                <div class="install-step-body">
-                  <strong>以降の更新</strong>
+              </div>
+            </li>
+            <li>
+              <span class="install-step-badge" aria-hidden="true">3</span>
+              <div class="install-step-body">
+                <strong>以降の更新</strong>
                   <p>Chrome ウェブストアが自動で更新するため、手動でダウンロードする必要はありません。</p>
-                </div>
-              </li>
-            </ol>
-          </div>
+              </div>
+            </li>
+          </ol>
 
           <div class="callout">
-            <strong>🔔 デスクトップ通知を許可してください</strong><br>
+            <strong>デスクトップ通知を許可してください</strong><br>
             macOS は「システム設定 → 通知 → Google Chrome」で通知を許可します（スタイルは「通知パネル」がおすすめ）。Windows は「設定 → システム → 通知」で Google Chrome がオンになっているか確認してください。画面の言語は Chrome の言語設定に合わせて切り替わります。図解付きの詳しい手順は <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">GUIDE.md</a>（繁体字中国語）をご覧ください。
           </div>
         </div>
@@ -545,7 +555,7 @@
     </section>
 
     <!-- Advanced Features & Status Legend -->
-    <section id="advanced" class="section section-alt">
+    <section id="advanced" class="section">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Workflow &amp; Advanced</span>
@@ -555,23 +565,46 @@
 
         <div class="two-col">
           <article class="info-card">
-            <h3>🎛️ ポップアップと状態の色</h3>
+            <h3>ポップアップと状態の色</h3>
             <p>ツールバーのアイコンをクリックすれば、5 時間セッションと週間の使用量、カウントダウン、キューの一覧をいつでも確認できます。キューの各メッセージは<strong>テキストを直接編集</strong>、<strong>今すぐ送信を試す</strong>、2 段階の確認で削除ができます。</p>
             <p>キューの上では、入力したメッセージを<strong>時刻を指定して送信</strong>したり、失敗した項目をまとめて再試行または削除したりできます。設定で「送信済みメッセージの本文を保持」をオンにすると、ポップアップに「送信済み」の欄が加わり、直近 50 件をコピーしたりキューに入れ直したりできます。</p>
             <p>ツールバーのアイコンは数字と色でキューの状態を表示します：</p>
-            <div class="status-legend">
-              <span class="legend-item"><span class="dot-badge orange"></span>オレンジ：リセット待ち</span>
-              <span class="legend-item"><span class="dot-badge green"></span>緑：使用量が戻り送信可能</span>
-              <span class="legend-item"><span class="dot-badge red"></span>赤：失敗した項目の確認が必要</span>
-            </div>
-            <p style="margin-top:16px;font-size:14px;color:var(--muted)">
-              💡 同じ会話に複数のメッセージがキューに入っている場合は、Claude の応答が終わるのを待ってから順番に次を復元します。
-            </p>
+            <ul class="status-legend">
+              <li class="legend-item">
+                <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge waiting">2</span></span>
+                <span>オレンジ：リセット待ち</span>
+              </li>
+              <li class="legend-item">
+                <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge ready">1</span></span>
+                <span>緑：使用量が戻り送信可能</span>
+              </li>
+              <li class="legend-item">
+                <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge failed">!</span></span>
+                <span>赤：失敗した項目の確認が必要</span>
+              </li>
+            </ul>
+            <p class="note">同じ会話に複数のメッセージがキューに入っている場合は、Claude の応答が終わるのを待ってから順番に次を復元します。</p>
           </article>
 
           <article class="info-card">
-            <h3>🌙 就寝中の自動リセット（任意、初期設定はオフ）</h3>
+            <h3>就寝中の自動リセット（任意、初期設定はオフ）</h3>
             <p>claude.ai の 5 時間セッションは、最初のメッセージを送ったときにカウントダウンが始まります。「自動リセット」をオンにすると、セッション終了時（＋90 秒の余裕）に専用の会話で短いメッセージ（初期値 <code>Hello World!</code>、最も使用量の少ない <strong>Haiku／中</strong> に切り替え）を自動送信し、新しいサイクルをすぐ始めます。</p>
+
+            <figure class="session-fig">
+              <div class="sf-rows">
+                <div class="sf-row">
+                  <span>オフ</span>
+                  <div class="sf-track"><span class="sf-seg sf-old" style="--s:-1;--e:1"></span><span class="sf-seg" style="--s:8;--e:13"></span></div>
+                </div>
+                <div class="sf-row">
+                  <span>オン</span>
+                  <div class="sf-track"><span class="sf-seg sf-old" style="--s:-1;--e:1"></span><span class="sf-seg" style="--s:1;--e:6"></span><span class="sf-seg" style="--s:6;--e:11"></span><span class="sf-seg" style="--s:11;--e:16"></span></div>
+                </div>
+              </div>
+              <div class="sf-axis" aria-hidden="true"><span style="--s:1">01:00</span><span style="--s:6">06:00</span><span class="sf-wake" style="--s:8">08:00</span><span style="--s:11">11:00</span><span style="--s:13">13:00</span></div>
+              <figcaption>例：前のセッションが 01:00 に終わり、08:00 から使い始める場合。オフだと次のリセットは 13:00、オンなら 11:00 です。</figcaption>
+            </figure>
+
             <ul class="check-list">
               <li>Chrome を開いたままにし、claude.ai にログインしたままにする</li>
               <li>パソコンをスリープさせない（macOS はターミナルで <code>caffeinate -i</code> を実行）</li>
@@ -579,7 +612,7 @@
               <li>3 回続けて失敗すると一時停止して通知</li>
               <li>送信する時間帯を限定でき（例：06:00〜23:00）、週間使用量が設定した割合に達すると一時停止</li>
             </ul>
-            <div class="code-copy" style="margin-top:14px">
+            <div class="code-copy">
               <span>caffeinate -i</span>
               <button type="button" class="copy-btn" data-copy="caffeinate -i">コピー</button>
             </div>
@@ -589,65 +622,80 @@
     </section>
 
     <!-- Privacy & Security -->
-    <section id="privacy" class="section">
-      <div class="container">
+    <section id="privacy" class="section section-alt">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">Privacy &amp; Architecture</span>
           <h2>100% ローカル動作、透明で検証可能</h2>
           <p>JavaScript のソースコードはすべて公開。バックエンドサーバーなし、トラッキングなし、会話内容のアップロードもありません。</p>
+
+          <figure class="manifest">
+            <figcaption>manifest.json</figcaption>
+            <pre><code><span class="k">"permissions"</span>: [
+  <span class="s">"storage"</span>,
+  <span class="s">"alarms"</span>,
+  <span class="s">"notifications"</span>
+],
+<span class="k">"host_permissions"</span>: [
+  <span class="s">"https://claude.ai/*"</span>
+]</code></pre>
+          </figure>
         </div>
 
-        <div class="privacy-grid">
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">🔒</div>
-            <div>
-              <h3>データはすべてブラウザ内に</h3>
+        <div class="section-body">
+          <div class="privacy-grid">
+            <article class="privacy-card">
+              <span class="ico ico-lock" aria-hidden="true"></span>
+              <div>
+                <h3>データはすべてブラウザ内に</h3>
               <p>キューのテキスト、使用量のスナップショット、設定は <code>chrome.storage.local</code> に、添付ファイルは拡張機能専用の IndexedDB に保存されます。送信または削除と同時に消去されます。送信済みメッセージは初期設定では保持されず、「送信済みメッセージの本文を保持」をオンにした場合だけ直近 50 件が端末に残ります。</p>
-            </div>
-          </article>
+              </div>
+            </article>
 
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">🧩</div>
-            <div>
-              <h3>必要最小限の権限</h3>
+            <article class="privacy-card">
+              <span class="ico ico-key" aria-hidden="true"></span>
+              <div>
+                <h3>必要最小限の権限</h3>
               <p>要求する権限は <code>storage</code>、<code>alarms</code>、<code>notifications</code> の 3 つだけ。動作するのは <code>https://claude.ai/*</code> のみで、ほかのサイトには触れません。</p>
-            </div>
-          </article>
+              </div>
+            </article>
 
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">🧭</div>
-            <div>
-              <h3>リクエストの偽装も制限の回避もしない</h3>
+            <article class="privacy-card">
+              <span class="ico ico-cursor" aria-hidden="true"></span>
+              <div>
+                <h3>リクエストの偽装も制限の回避もしない</h3>
               <p>送信は必ずページ上の入力欄と送信ボタンを通して行い、自分でクリックするのとまったく同じです。claude.ai のチャット API を呼び出したり再送したりしません。</p>
-            </div>
-          </article>
+              </div>
+            </article>
 
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">📝</div>
-            <div>
-              <h3>匿名化されたデバッグログ</h3>
+            <article class="privacy-card">
+              <span class="ico ico-doc" aria-hidden="true"></span>
+              <div>
+                <h3>匿名化されたデバッグログ</h3>
               <p>デバッグログにはイベントの種類、ID、文字数、添付ファイルのサイズだけを記録し、<strong>メッセージの内容やファイル名は記録しません</strong>。ネットワークリクエストは同一オリジンの使用量 GET と、任意の GitHub バージョン確認だけです。</p>
-            </div>
-          </article>
-        </div>
+              </div>
+            </article>
+          </div>
 
-        <p style="text-align:center;margin-top:26px;font-size:14.5px;color:var(--muted)">
-          詳しくは <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md プライバシーポリシー</a>と <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md テストチェックリスト</a>をご覧ください。
-        </p>
+          <p class="section-foot">
+            詳しくは <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md プライバシーポリシー</a>と <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md テストチェックリスト</a>をご覧ください。
+          </p>
+        </div>
       </div>
     </section>
 
     <!-- Known Limitations & Maintenance -->
-    <section id="limitations" class="section section-alt">
-      <div class="container">
+    <section id="limitations" class="section">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">Transparency</span>
           <h2>既知の制限とメンテナンス</h2>
           <p>オープンソースは正直であるべき。以下のケースを事前にご確認ください。claude.ai の画面が変わったときにも、修正箇所をすぐ特定できます。</p>
         </div>
 
-        <div class="table-wrap">
-          <table>
+        <div class="section-body">
+          <div class="table-wrap">
+            <table>
             <thead>
               <tr>
                 <th>項目</th>
@@ -677,13 +725,14 @@
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- FAQ Section -->
-    <section id="faq" class="section">
-      <div class="container">
+    <section id="faq" class="section section-alt">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">FAQ</span>
           <h2>よくある質問</h2>
@@ -750,7 +799,7 @@
     </section>
 
     <!-- Community & Open Source CTA -->
-    <section class="section section-alt">
+    <section class="section band">
       <div class="container">
         <div class="cta-banner">
           <h2>コミュニティに参加して、Claude Queue をもっと良くしよう</h2>
@@ -759,7 +808,7 @@
           </p>
           <div class="cta-actions">
             <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Discord に参加</a>
-            <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">⭐ Star on GitHub</a>
+            <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
             <a href="https://github.com/ivantw829/claude-queue/issues" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">問題の報告・提案</a>
           </div>
         </div>
@@ -772,17 +821,17 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a href="#" class="brand" style="margin-bottom:8px">
+          <a href="#" class="brand">
             <img src="../assets/favicon.svg" alt="" class="brand-icon" width="26" height="26">
             <span>Claude Queue</span>
           </a>
-          <div style="margin-top:6px">claude.ai の使用量上限でメッセージを自動キューし、リセットをお知らせするツール</div>
+          <div class="footer-tagline">claude.ai の使用量上限でメッセージを自動キューし、リセットをお知らせするツール</div>
         </div>
 
         <div class="footer-links">
           <a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://github.com/ivantw829/claude-queue/releases" target="_blank" rel="noopener noreferrer">リリースノート</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">初心者ガイド（中国語）</a>
+          <a href="https://github.com/ivantw829/claude-queue/releases" target="_blank" rel="noopener noreferrer">リリースノート</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">テストチェックリスト</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT ライセンス</a>

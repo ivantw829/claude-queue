@@ -261,7 +261,7 @@
   <header class="site-header">
     <div class="container nav-inner">
       <a href="#" class="brand" aria-label="Claude Queue 首页">
-        <img src="../assets/favicon.svg" alt="" class="brand-icon" width="32" height="32">
+        <img src="../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
         <span>Claude Queue</span>
         <span class="version-tag">v0.8.0</span>
       </a>
@@ -289,8 +289,8 @@
             <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
           </svg>
         </a>
-        <button type="button" id="theme-toggle" class="icon-btn" aria-label="切换深浅色主题" title="切换主题">🌙</button>
-        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">☰</button>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="切换深浅色主题" title="切换主题"><span class="ico ico-theme" aria-hidden="true"></span></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links"><span class="ico ico-menu" aria-hidden="true"></span></button>
       </div>
     </div>
   </header>
@@ -299,11 +299,11 @@
     <!-- Hero Section -->
     <section class="hero">
       <div class="container hero-grid">
-        <div>
-          <div class="hero-badge">
+        <div class="hero-copy">
+          <p class="hero-badge">
             <span class="pulse-dot" aria-hidden="true"></span>
             <span>非官方社区开源工具 · Manifest V3 · 零依赖</span>
-          </div>
+          </p>
           <h1>claude.ai 用量满了？<br><span class="highlight">先排队</span>，重置后自动提醒发送</h1>
           <p class="hero-lead">
             刚写完一大段 prompt 却遇到 5 小时或每周额度上限？Claude Queue 会把你的消息与本地附件安全存进队列，等额度重置时立刻通知你并自动填回原对话，不再遗失灵感。
@@ -316,73 +316,84 @@
           </div>
 
           <div class="hero-meta">
-            <span>✓ 100% 本地存储</span>
-            <span>✓ 支持图片与 PDF 附件</span>
-            <span>✓ MIT 开源授权</span>
-            <span>✓ 适用 Chrome 116+</span>
-            <span>✓ 界面支持繁中、简中、English、日本語</span>
+            <span>100% 本地存储</span>
+            <span>支持图片与 PDF 附件</span>
+            <span>MIT 开源授权</span>
+            <span>适用 Chrome 116+</span>
+            <span>界面支持繁中、简中、English、日本語</span>
           </div>
         </div>
 
-        <!-- Interactive Live Preview Mockup -->
+        <!-- Interactive Live Preview Mockup: browser toolbar + extension popup -->
         <div class="mockup-wrapper" aria-label="Claude Queue 交互界面预览">
+          <div class="browser-bar" aria-hidden="true">
+            <span class="bb-dots"><i></i><i></i><i></i></span>
+            <span class="bb-url">claude.ai</span>
+            <span class="tb-icon">
+              <img src="../assets/favicon.svg" alt="" width="20" height="20">
+              <span id="sim-tb-badge" class="tb-badge waiting">1</span>
+            </span>
+          </div>
+
+          <div class="browser-page">
+            <div class="popup-sim">
+              <div class="popup-sim-head">
+                <div class="popup-sim-title">
+                  <img src="../assets/favicon.svg" alt="" width="20" height="20">
+                  <span>Claude Queue</span>
+                  <span class="version-tag">v0.8.0</span>
+                </div>
+                <span id="sim-status-pill" class="sim-status-pill full">已达上限</span>
+              </div>
+
+              <div class="sim-card">
+                <div class="sim-meter-head">
+                  <span>Session（5 小时）</span>
+                <span id="sim-session-pct">100%</span>
+                </div>
+                <div class="sim-bar">
+                  <div id="sim-session-bar" class="sim-fill full" style="width:100%"></div>
+                </div>
+                <div id="sim-session-sub" class="sim-sub">预计 18:30 重置（剩余 24 分钟）</div>
+
+                <div class="sim-meter-head">
+                  <span>每周用量</span>
+                <span>64%</span>
+                </div>
+                <div class="sim-bar">
+                  <div class="sim-fill accent" style="width:64%"></div>
+                </div>
+                <div class="sim-sub">周四 14:00 重置 · 来源：用量端点</div>
+              </div>
+
+              <div class="sim-q-label">
+                <span>排队队列</span>
+              <span>1 条消息</span>
+              </div>
+
+              <div id="sim-queue-item" class="sim-q-item">
+                <div class="sim-q-head">
+                  <span id="sim-badge" class="sim-badge waiting">等待重置</span>
+                <span class="sim-q-conv">重构 API 架构讨论</span>
+                <span class="sim-q-time">18:06</span>
+                </div>
+                <p class="sim-q-text">请帮我把这份规格书整理成 TypeScript 接口，并列出所有错误处理与边界条件…</p>
+                <div class="sim-q-footer">
+                  <span class="sim-file"><span class="ico ico-clip" aria-hidden="true"></span>spec-v2.pdf (1.4 MB)</span>
+                  <button type="button" id="sim-action-btn" class="btn btn-secondary btn-sm" data-next-state="ready">立即尝试</button>
+                </div>
+              </div>
+
+              <div class="sim-toast">
+                <span id="sim-toast-text"><strong>已排入队列：</strong>确认保存成功，将于 18:30 重置后通知你。</span>
+              </div>
+            </div>
+          </div>
+
           <div class="mockup-controls" role="group" aria-label="切换模拟状态">
             <button type="button" class="sim-btn active" data-sim-state="full">1. 用量已满排队</button>
             <button type="button" class="sim-btn" data-sim-state="ready">2. 额度已重置</button>
             <button type="button" class="sim-btn" data-sim-state="sent">3. 确认发送</button>
-          </div>
-
-          <div class="popup-sim">
-            <div class="popup-sim-head">
-              <div class="popup-sim-title">
-                <img src="../assets/favicon.svg" alt="" width="20" height="20" style="border-radius:5px">
-                <span>Claude Queue</span>
-                <span class="version-tag">v0.8.0</span>
-              </div>
-              <span id="sim-status-pill" class="sim-status-pill full">已达上限</span>
-            </div>
-
-            <div class="sim-card">
-              <div class="sim-meter-head">
-                <span>Session（5 小时）</span>
-                <span id="sim-session-pct">100%</span>
-              </div>
-              <div class="sim-bar">
-                <div id="sim-session-bar" class="sim-fill full" style="width:100%"></div>
-              </div>
-              <div id="sim-session-sub" class="sim-sub" style="margin-bottom:10px">预计 18:30 重置（剩余 24 分钟）</div>
-
-              <div class="sim-meter-head">
-                <span>每周用量</span>
-                <span>64%</span>
-              </div>
-              <div class="sim-bar">
-                <div class="sim-fill accent" style="width:64%"></div>
-              </div>
-              <div class="sim-sub">周四 14:00 重置 · 来源：用量端点</div>
-            </div>
-
-            <div class="sim-q-label">
-              <span>排队队列</span>
-              <span>1 条消息</span>
-            </div>
-
-            <div id="sim-queue-item" class="sim-q-item">
-              <div class="sim-q-head">
-                <span id="sim-badge" class="sim-badge waiting">等待重置</span>
-                <span class="sim-q-conv">重构 API 架构讨论</span>
-                <span class="sim-q-time">18:06</span>
-              </div>
-              <p class="sim-q-text">请帮我把这份规格书整理成 TypeScript 接口，并列出所有错误处理与边界条件…</p>
-              <div class="sim-q-footer">
-                <span class="sim-file">📎 spec-v2.pdf (1.4 MB)</span>
-                <button type="button" id="sim-action-btn" class="btn btn-secondary btn-sm" data-next-state="ready">立即尝试</button>
-              </div>
-            </div>
-
-            <div class="sim-toast">
-              <span id="sim-toast-text"><strong>已排入队列：</strong>确认保存成功，将于 18:30 重置后通知你。</span>
-            </div>
           </div>
         </div>
       </div>
@@ -391,13 +402,13 @@
     <!-- Unofficial Notice Strip -->
     <div class="disclaimer-strip">
       <div class="container disclaimer-inner">
-        <span>⚠️ 本工具为<strong>非官方</strong>社区开源项目，与 Anthropic 无隶属、合作或背书关系。“Claude”为 Anthropic 商标，仅用于说明适用网站。</span>
-        <span>🤖 本项目由作者提出规格，代码与测试由 Claude Opus 5.5 协作完成。</span>
+        <span>本工具为<strong>非官方</strong>社区开源项目，与 Anthropic 无隶属、合作或背书关系。“Claude”为 Anthropic 商标，仅用于说明适用网站。</span>
+        <span>本项目由作者提出规格，代码与测试由 Claude Opus 5.5 协作完成。</span>
       </div>
     </div>
 
-    <!-- How It Works -->
-    <section id="how-it-works" class="section">
+    <!-- How It Works: a timeline using the same clock times as the hero mockup -->
+    <section id="how-it-works" class="section band">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">How It Works</span>
@@ -405,36 +416,36 @@
           <p>用量未满时完全零打扰；只有在达到上限时才接手，绝不弄丢你辛苦写好的 prompt。</p>
         </div>
 
-        <div class="steps-grid">
-          <article class="step-card">
-            <div class="step-num">01</div>
+        <ol class="timeline">
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:06</span>
             <h3>照常输入并发送</h3>
             <p>不需要改变任何使用习惯。用量未满时扩展程序完全不拦截；按 Enter 或发送按钮才会触发检查（完整兼容中文输入法组字）。</p>
-          </article>
+          </li>
 
-          <article class="step-card">
-            <div class="step-num">02</div>
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:06</span>
             <h3>安全存入本地队列</h3>
             <p>确认用量已满后，将文字、本地附件与原对话网址存入 Chrome 本地存储空间，<strong>确认保存成功后才清空输入框</strong>。</p>
-          </article>
+          </li>
 
-          <article class="step-card">
-            <div class="step-num">03</div>
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:30<small>:30</small></span>
             <h3>重置确认与桌面通知</h3>
             <p>到了预计重置时间（＋30 秒缓冲）自动确认额度是否真的恢复；若尚未重置会每 2 分钟重试，恢复后立刻发送桌面通知。</p>
-          </article>
+          </li>
 
-          <article class="step-card">
-            <div class="step-num">04</div>
+          <li class="tl-step">
+            <span class="tl-time" aria-hidden="true">18:31</span>
             <h3>一键填回或自动发送</h3>
             <p>点击通知打开原对话、自动填回文字与上传附件，按下确认栏的“发送”即可。也可按需在设置页开启“自动发送”。</p>
-          </article>
-        </div>
+          </li>
+        </ol>
       </div>
     </section>
 
     <!-- Features Grid -->
-    <section id="features" class="section section-alt">
+    <section id="features" class="section">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Features</span>
@@ -444,55 +455,55 @@
 
         <div class="features-grid">
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">📎</div>
+            <span class="ico ico-clip" aria-hidden="true"></span>
             <h3>文字与本地附件一起排队</h3>
             <p>从电脑选择文件、拖放或粘贴的图片与 PDF 会存进扩展程序专属 IndexedDB，重置后自动加回输入区并等上传完成才发送，发送后即删除临时文件。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">⏱️</div>
+            <span class="ico ico-clock" aria-hidden="true"></span>
             <h3>精准的重置时间检测</h3>
             <p>优先读取 claude.ai 用量端点取得精确百分比与重置时间；若端点失败自动切换至页面提示文字解析，并清楚标示是否为“估计”时间。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🌙</div>
+            <span class="ico ico-moon" aria-hidden="true"></span>
             <h3>睡前自动重设（可选）</h3>
             <p>5 小时会话归零时，自动在专用对话用 <strong>Haiku／中</strong> 发送一条短消息让下个会话立即开始倒数，早上起床即可连续使用两个会话。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🛡️</div>
+            <span class="ico ico-shield" aria-hidden="true"></span>
             <h3>严谨的防重复发送机制</h3>
             <p>Service Worker 以 promise mutex 串行化队列操作，搭配标签页 Claim 锁定与对话消息比对，即使开多个标签页或手动已发送也不会重复发送。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">✍️</div>
+            <span class="ico ico-pen" aria-hidden="true"></span>
             <h3>原生级输入框还原</h3>
             <p>专为 claude.ai 的 ProseMirror 编辑器设计，支持多行、空行与长文还原；即使未来界面改版导致填入失败，消息仍安全保留并提供一键复制。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🔔</div>
+            <span class="ico ico-bell" aria-hidden="true"></span>
             <h3>可控的发送模式与更新通知</h3>
             <p>默认为“桌面通知＋手动确认栏”，自动发送需手动开启且附带 3 秒取消倒数。从 GitHub 安装时每日自动检查一次新版本（可关闭）。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">📊</div>
+            <span class="ico ico-chart" aria-hidden="true"></span>
             <h3>用量快满先提醒</h3>
             <p>会话或每周用量超过阈值（默认 80%、95%）时通知一次。工具栏图标与 claude.ai 页面右下角也能显示用量和距离重置的时间，这两项默认关闭。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🗂️</div>
+            <span class="ico ico-list" aria-hidden="true"></span>
             <h3>队列整理与备份</h3>
             <p>用 ▲▼ 调整发送顺序，一次重试或清除失败的消息，也能把单条消息标成“这条要我确认”。设置与队列文字可以导出成备份文件，导入的消息一律是草稿。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">⏰</div>
+            <span class="ico ico-alarm" aria-hidden="true"></span>
             <h3>定时发送与记住模型</h3>
             <p>用量没满时，也能把写好的消息排到指定时间发送。排队时选的模型（Haiku、Sonnet、Opus）会记下来，发送前切回去，新对话页不切换。</p>
           </article>
@@ -501,43 +512,42 @@
     </section>
 
     <!-- Installation Guide -->
-    <section id="install" class="section">
-      <div class="container">
+    <section id="install" class="section section-alt">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">Installation</span>
           <h2>从 Chrome 应用商店安装</h2>
           <p>一键添加到 Chrome，之后由应用商店自动帮你更新。</p>
+          <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld" class="btn btn-primary" target="_blank" rel="noopener noreferrer">免费安装到 Chrome</a>
         </div>
 
-        <div class="install-box">
-          <div class="tab-panel active" role="tabpanel">
-            <ol class="install-steps">
-              <li>
-                <span class="install-step-badge">1</span>
-                <div class="install-step-body">
-                  <strong>前往 Chrome 应用商店</strong>
+        <div class="section-body">
+          <ol class="install-steps">
+            <li>
+              <span class="install-step-badge" aria-hidden="true">1</span>
+              <div class="install-step-body">
+                <strong>前往 Chrome 应用商店</strong>
                   <p>打开 <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld" target="_blank" rel="noopener noreferrer">Claude Queue 的商店页面</a>，点击 <strong>添加至 Chrome</strong>，再在弹出的窗口点“添加扩展程序”（需要 Chrome 116 以上）。</p>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">2</span>
-                <div class="install-step-body">
-                  <strong>固定图标并刷新 claude.ai</strong>
+              </div>
+            </li>
+            <li>
+              <span class="install-step-badge" aria-hidden="true">2</span>
+              <div class="install-step-body">
+                <strong>固定图标并刷新 claude.ai</strong>
                   <p>点 Chrome 右上角拼图图标 🧩 将 Claude Queue 固定 📌 到工具栏，然后<strong>刷新已经打开的 claude.ai 标签页</strong>（<code>⌘R</code> / <code>Ctrl+R</code>），点工具栏图标看到用量百分比即安装成功！</p>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">3</span>
-                <div class="install-step-body">
-                  <strong>之后的更新</strong>
+              </div>
+            </li>
+            <li>
+              <span class="install-step-badge" aria-hidden="true">3</span>
+              <div class="install-step-body">
+                <strong>之后的更新</strong>
                   <p>由 Chrome 应用商店自动更新，不需要手动下载。</p>
-                </div>
-              </li>
-            </ol>
-          </div>
+              </div>
+            </li>
+          </ol>
 
           <div class="callout">
-            <strong>🔔 提醒：开启系统桌面通知</strong><br>
+            <strong>提醒：开启系统桌面通知</strong><br>
             macOS 请至“系统设置 → 通知 → Google Chrome”开启允许通知（建议将样式设为“提示”）；Windows 请至“设置 → 系统 → 通知”确认 Google Chrome 已开启。完整图文步骤与试用教程请参考 <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">GUIDE.md 新手教程（繁体中文）</a>。
           </div>
         </div>
@@ -545,7 +555,7 @@
     </section>
 
     <!-- Advanced Features & Status Legend -->
-    <section id="advanced" class="section section-alt">
+    <section id="advanced" class="section">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Workflow &amp; Advanced</span>
@@ -555,23 +565,46 @@
 
         <div class="two-col">
           <article class="info-card">
-            <h3>🎛️ 弹出窗口与状态指示灯</h3>
+            <h3>弹出窗口与状态指示灯</h3>
             <p>点击工具栏图标即可随时查看 5 小时 Session 与每周用量百分比、倒数时间与队列列表。每条排队消息都支持<strong>直接编辑文字</strong>、<strong>立即尝试发送</strong>或两段式确认删除。</p>
             <p>队列上方可以<strong>定时发送</strong>当前写好的消息，也可以一次重试或清除失败的项目。在设置页开启“保留已发送的消息”后，弹窗会多一个“已发送”区域，列出最近 50 条，可以复制或重新排队。</p>
             <p>工具栏图标会以数字与颜色实时反映队列状态：</p>
-            <div class="status-legend">
-              <span class="legend-item"><span class="dot-badge orange"></span>橙色：等待重置中</span>
-              <span class="legend-item"><span class="dot-badge green"></span>绿色：额度已恢复可发送</span>
-              <span class="legend-item"><span class="dot-badge red"></span>红色：有失败项目需确认</span>
-            </div>
-            <p style="margin-top:16px;font-size:14px;color:var(--muted)">
-              💡 同一对话排入多条消息时，会按顺序等待 Claude 回复完成后再依次还原下一条。
-            </p>
+            <ul class="status-legend">
+              <li class="legend-item">
+                <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge waiting">2</span></span>
+                <span>橙色：等待重置中</span>
+              </li>
+              <li class="legend-item">
+                <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge ready">1</span></span>
+                <span>绿色：额度已恢复可发送</span>
+              </li>
+              <li class="legend-item">
+                <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge failed">!</span></span>
+                <span>红色：有失败项目需确认</span>
+              </li>
+            </ul>
+            <p class="note">同一对话排入多条消息时，会按顺序等待 Claude 回复完成后再依次还原下一条。</p>
           </article>
 
           <article class="info-card">
-            <h3>🌙 睡前自动重设（可选，默认关闭）</h3>
+            <h3>睡前自动重设（可选，默认关闭）</h3>
             <p>claude.ai 的 5 小时会话需等你发送第一条消息才开始倒数。开启“自动重设”后，会话归零（＋90 秒缓冲）时会在专用对话自动发送一条短消息（默认 <code>Hello World!</code>，并切换为最省额度的 <strong>Haiku／中</strong>），让新周期马上开始倒数。</p>
+
+            <figure class="session-fig">
+              <div class="sf-rows">
+                <div class="sf-row">
+                  <span>关闭</span>
+                  <div class="sf-track"><span class="sf-seg sf-old" style="--s:-1;--e:1"></span><span class="sf-seg" style="--s:8;--e:13"></span></div>
+                </div>
+                <div class="sf-row">
+                  <span>开启</span>
+                  <div class="sf-track"><span class="sf-seg sf-old" style="--s:-1;--e:1"></span><span class="sf-seg" style="--s:1;--e:6"></span><span class="sf-seg" style="--s:6;--e:11"></span><span class="sf-seg" style="--s:11;--e:16"></span></div>
+                </div>
+              </div>
+              <div class="sf-axis" aria-hidden="true"><span style="--s:1">01:00</span><span style="--s:6">06:00</span><span class="sf-wake" style="--s:8">08:00</span><span style="--s:11">11:00</span><span style="--s:13">13:00</span></div>
+              <figcaption>示意：上一个会话 01:00 结束，你 08:00 起床开始用。关闭时要等到 13:00 才重置；开启后 11:00 就重置。</figcaption>
+            </figure>
+
             <ul class="check-list">
               <li>Chrome 需保持打开且 claude.ai 维持登录</li>
               <li>电脑不可进入睡眠（macOS 可在终端运行 <code>caffeinate -i</code>）</li>
@@ -579,7 +612,7 @@
               <li>连续失败 3 次自动暂停并通知，保护账号安全</li>
               <li>可以限定只在某个时段发送（例如 06:00 到 23:00），每周用量达到设定的百分比就暂停</li>
             </ul>
-            <div class="code-copy" style="margin-top:14px">
+            <div class="code-copy">
               <span>caffeinate -i</span>
               <button type="button" class="copy-btn" data-copy="caffeinate -i">复制</button>
             </div>
@@ -589,65 +622,80 @@
     </section>
 
     <!-- Privacy & Security -->
-    <section id="privacy" class="section">
-      <div class="container">
+    <section id="privacy" class="section section-alt">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">Privacy &amp; Architecture</span>
           <h2>100% 本地运行，隐私透明可检验</h2>
           <p>纯 JavaScript 源代码完全公开，没有后端服务器、不追踪、不上传任何你的对话内容。</p>
+
+          <figure class="manifest">
+            <figcaption>manifest.json</figcaption>
+            <pre><code><span class="k">"permissions"</span>: [
+  <span class="s">"storage"</span>,
+  <span class="s">"alarms"</span>,
+  <span class="s">"notifications"</span>
+],
+<span class="k">"host_permissions"</span>: [
+  <span class="s">"https://claude.ai/*"</span>
+]</code></pre>
+          </figure>
         </div>
 
-        <div class="privacy-grid">
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">🔒</div>
-            <div>
-              <h3>全部数据留在本地浏览器</h3>
+        <div class="section-body">
+          <div class="privacy-grid">
+            <article class="privacy-card">
+              <span class="ico ico-lock" aria-hidden="true"></span>
+              <div>
+                <h3>全部数据留在本地浏览器</h3>
               <p>队列文字、用量快照与设置存于 <code>chrome.storage.local</code>，附件存于扩展程序专属 IndexedDB。发送或删除时同步清除。已发送的消息默认不保留，开启“保留已发送的消息”后才会把最近 50 条留在本机。</p>
-            </div>
-          </article>
+              </div>
+            </article>
 
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">🧩</div>
-            <div>
-              <h3>最小必要权限原则</h3>
+            <article class="privacy-card">
+              <span class="ico ico-key" aria-hidden="true"></span>
+              <div>
+                <h3>最小必要权限原则</h3>
               <p>仅要求 <code>storage</code>、<code>alarms</code>、<code>notifications</code> 三项权限，且只在 <code>https://claude.ai/*</code> 运行，不触碰任何其他网站。</p>
-            </div>
-          </article>
+              </div>
+            </article>
 
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">🧭</div>
-            <div>
-              <h3>不伪造请求、不绕过限制</h3>
+            <article class="privacy-card">
+              <span class="ico ico-cursor" aria-hidden="true"></span>
+              <div>
+                <h3>不伪造请求、不绕过限制</h3>
               <p>发送一律通过页面上的输入框与发送按钮操作，跟你亲手点击完全一样；不会调用或重放 claude.ai 聊天 API。</p>
-            </div>
-          </article>
+              </div>
+            </article>
 
-          <article class="privacy-card">
-            <div class="privacy-icon" aria-hidden="true">📝</div>
-            <div>
-              <h3>匿名化 Debug Log</h3>
+            <article class="privacy-card">
+              <span class="ico ico-doc" aria-hidden="true"></span>
+              <div>
+                <h3>匿名化 Debug Log</h3>
               <p>调试日志只记录事件类型、ID、字数与附件大小，<strong>绝不记录消息内容与文件名</strong>。网络请求仅同源 GET 用量与可选的 GitHub 版本号检查。</p>
-            </div>
-          </article>
-        </div>
+              </div>
+            </article>
+          </div>
 
-        <p style="text-align:center;margin-top:26px;font-size:14.5px;color:var(--muted)">
-          想了解完整细节？请参阅 <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md 隐私政策</a> 与 <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md 测试清单</a>。
-        </p>
+          <p class="section-foot">
+            想了解完整细节？请参阅 <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md 隐私政策</a> 与 <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md 测试清单</a>。
+          </p>
+        </div>
       </div>
     </section>
 
     <!-- Known Limitations & Maintenance -->
-    <section id="limitations" class="section section-alt">
-      <div class="container">
+    <section id="limitations" class="section">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">Transparency</span>
           <h2>已知限制与维护说明</h2>
           <p>开源工具讲求诚实透明——以下情况请先了解，遇到 claude.ai 改版时也能快速定位修正。</p>
         </div>
 
-        <div class="table-wrap">
-          <table>
+        <div class="section-body">
+          <div class="table-wrap">
+            <table>
             <thead>
               <tr>
                 <th>项目</th>
@@ -677,13 +725,14 @@
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- FAQ Section -->
-    <section id="faq" class="section">
-      <div class="container">
+    <section id="faq" class="section section-alt">
+      <div class="container section-grid">
         <div class="section-header">
           <span class="section-kicker">FAQ</span>
           <h2>常见问题</h2>
@@ -749,7 +798,7 @@
     </section>
 
     <!-- Community & Open Source CTA -->
-    <section class="section section-alt">
+    <section class="section band">
       <div class="container">
         <div class="cta-banner">
           <h2>加入社区，或一起让 Claude Queue 更好</h2>
@@ -758,7 +807,7 @@
           </p>
           <div class="cta-actions">
             <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-primary" target="_blank" rel="noopener noreferrer">加入 Discord 交流群</a>
-            <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">⭐ Star on GitHub</a>
+            <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
             <a href="https://github.com/ivantw829/claude-queue/issues" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">反馈问题 / 提建议</a>
           </div>
         </div>
@@ -771,17 +820,17 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a href="#" class="brand" style="margin-bottom:8px">
+          <a href="#" class="brand">
             <img src="../assets/favicon.svg" alt="" class="brand-icon" width="26" height="26">
             <span>Claude Queue</span>
           </a>
-          <div style="margin-top:6px">claude.ai 用量上限自动排队与额度重置提醒工具</div>
+          <div class="footer-tagline">claude.ai 用量上限自动排队与额度重置提醒工具</div>
         </div>
 
         <div class="footer-links">
           <a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://github.com/ivantw829/claude-queue/releases" target="_blank" rel="noopener noreferrer">版本记录</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">新手教程（繁体中文）</a>
+          <a href="https://github.com/ivantw829/claude-queue/releases" target="_blank" rel="noopener noreferrer">版本记录</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">隐私政策</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">测试清单</a>
           <a href="https://github.com/ivantw829/claude-queue/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT 授权</a>
