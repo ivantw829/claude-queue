@@ -226,6 +226,48 @@
     loadLogs();
   });
 
+  // ───────────── 備份與還原 ─────────────
+
+  $('exportData').addEventListener('click', async () => {
+    const data = await chrome.storage.local.get([K.QUEUE, K.SETTINGS]);
+    const backup = {
+      app: 'claude-queue',
+      version: chrome.runtime.getManifest().version,
+      exportedAt: new Date().toISOString(),
+      settings: CQ.settings.normalize(data[K.SETTINGS]),
+      // 只匯出文字、對話網址與模型；附件不含在內
+      queue: (data[K.QUEUE] || [])
+        .filter((i) => !i.keepalive && i.status !== 'sent')
+        .map((i) => ({ text: i.text, url: i.url, createdAt: i.createdAt, model: i.model || null }))
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `claude-queue-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    flashSaved(t('optExported', { count: backup.queue.length }));
+  });
+  $('importData').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    let data = null;
+    try {
+      data = JSON.parse(await file.text());
+    } catch (_) {}
+    const res = data ? await chrome.runtime.sendMessage({ type: MSG.DATA_IMPORT, data }) : null;
+    if (!res || !res.ok) {
+      alert(t('optImportFailed'));
+      return;
+    }
+    render(await CQ.settings.load());
+    alert(t('optImported', { items: res.items }));
+  });
+
   $('clearAll').addEventListener('click', async () => {
     if (!confirm(t('optClearAllConfirm'))) return;
     await chrome.runtime.sendMessage({ type: MSG.CLEAR_ALL });

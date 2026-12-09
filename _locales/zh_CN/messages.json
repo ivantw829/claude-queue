@@ -844,5 +844,23 @@
   },
   "popupModelTitle": {
     "message": "排队时用的模型：{model}"
+  },
+  "optBackupDesc": {
+    "message": "把设置与队列里的消息文字存成这台电脑上的文件，或从文件载回来。附件不含在内。导入的消息一律是草稿，不会自动发送；“自动发送”与“自动重设”维持目前的设置。"
+  },
+  "btnExport": {
+    "message": "导出备份"
+  },
+  "btnImport": {
+    "message": "导入备份"
+  },
+  "optExported": {
+    "message": "已导出（{count} 条消息）"
+  },
+  "optImported": {
+    "message": "导入完成，{items} 条消息已加入队列（草稿）。"
+  },
+  "optImportFailed": {
+    "message": "这个文件不是 Claude Queue 的备份文件。"
   }
 }

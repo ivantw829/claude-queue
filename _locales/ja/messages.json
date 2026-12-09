@@ -844,5 +844,23 @@
   },
   "popupModelTitle": {
     "message": "キューに入れたときのモデル：{model}"
+  },
+  "optBackupDesc": {
+    "message": "設定とキュー内のメッセージ本文をこの PC のファイルに保存、またはファイルから読み込みます。添付ファイルは含まれません。読み込んだメッセージは下書きになり、自動送信されません。自動送信と自動リセットは現在の設定のままです。"
+  },
+  "btnExport": {
+    "message": "バックアップを書き出す"
+  },
+  "btnImport": {
+    "message": "バックアップを読み込む"
+  },
+  "optExported": {
+    "message": "書き出しました（メッセージ {count} 件）"
+  },
+  "optImported": {
+    "message": "読み込みが完了しました。{items} 件のメッセージを下書きとしてキューに追加しました。"
+  },
+  "optImportFailed": {
+    "message": "このファイルは Claude Queue のバックアップではありません。"
   }
 }
