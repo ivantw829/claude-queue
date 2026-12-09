@@ -718,5 +718,20 @@
   },
   "planLine": {
     "message": "Plan: {plan}"
+  },
+  "optBadgeMode": {
+    "message": "Toolbar badge when the queue is empty"
+  },
+  "optBadgeModeDesc": {
+    "message": "While messages are queued, the badge always shows how many."
+  },
+  "optBadgeOff": {
+    "message": "Nothing"
+  },
+  "optBadgePercent": {
+    "message": "Session usage (%)"
+  },
+  "optBadgeCountdown": {
+    "message": "Time until the session resets"
   }
 }

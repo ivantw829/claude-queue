@@ -30,7 +30,8 @@
   CQ.ALARMS = Object.freeze({
     RESET_CHECK: 'cq-reset-check',
     KEEPALIVE: 'cq-keepalive', // 自動重設：工作階段結束後檢查並送出訊息
-    UPDATE_CHECK: 'cq-update-check' // 每天檢查一次 GitHub 上有沒有新版本
+    UPDATE_CHECK: 'cq-update-check', // 每天檢查一次 GitHub 上有沒有新版本
+    BADGE: 'cq-badge' // 徽章顯示倒數時，每分鐘更新一次
   });
 
   CQ.TIMING = Object.freeze({

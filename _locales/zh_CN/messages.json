@@ -718,5 +718,20 @@
   },
   "planLine": {
     "message": "方案：{plan}"
+  },
+  "optBadgeMode": {
+    "message": "队列为空时，工具栏图标显示"
+  },
+  "optBadgeModeDesc": {
+    "message": "队列里有消息时，一律显示条数。"
+  },
+  "optBadgeOff": {
+    "message": "不显示"
+  },
+  "optBadgePercent": {
+    "message": "会话用量（%）"
+  },
+  "optBadgeCountdown": {
+    "message": "距离会话重置的时间"
   }
 }

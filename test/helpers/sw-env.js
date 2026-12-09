@@ -13,6 +13,7 @@ const zh = JSON.parse(fs.readFileSync(path.join(ROOT, '_locales/zh_TW/messages.j
 function createEnv({
   tabs = [],
   autoSend = true,
+  settings = {},
   contentReply = { ok: true },
   version = '0.3.0',
   installType = 'development',
@@ -22,7 +23,7 @@ function createEnv({
 } = {}) {
   const store = {};
   const listeners = {};
-  const calls = { created: [], reloaded: [], sent: [], notified: [], focused: [] };
+  const calls = { created: [], reloaded: [], sent: [], notified: [], focused: [], badge: {} };
   let nextTabId = 100;
   const on = (name) => ({ addListener: (fn) => ((listeners[name] = listeners[name] || []).push(fn)) });
   const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
@@ -61,7 +62,8 @@ function createEnv({
     alarms: {
       _a: {},
       async create(name, o) {
-        this._a[name] = { name, scheduledTime: o.when, periodInMinutes: o.periodInMinutes };
+        const when = o.when || Date.now() + (o.delayInMinutes || 0) * 60000;
+        this._a[name] = { name, scheduledTime: when, periodInMinutes: o.periodInMinutes };
       },
       async get(name) {
         return this._a[name];
@@ -81,7 +83,14 @@ function createEnv({
       async clear() {},
       onClicked: on('notifClick')
     },
-    action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {} },
+    action: {
+      setBadgeText: async ({ text }) => {
+        calls.badge.text = text;
+      },
+      setBadgeBackgroundColor: async ({ color }) => {
+        calls.badge.color = color;
+      }
+    },
     tabs: {
       async query() {
         return clone(tabs);
@@ -125,7 +134,7 @@ function createEnv({
     for (const f of files) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   };
   vm.createContext(ctx);
-  store.settings = { autoSend, notifications: true, pollMinutes: 2 };
+  store.settings = { autoSend, notifications: true, pollMinutes: 2, ...settings };
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/background/service-worker.js'), 'utf8'), ctx, {
     filename: 'service-worker.js'
   });

@@ -718,5 +718,20 @@
   },
   "planLine": {
     "message": "方案：{plan}"
+  },
+  "optBadgeMode": {
+    "message": "佇列是空的時候，工具列圖示顯示"
+  },
+  "optBadgeModeDesc": {
+    "message": "佇列有訊息時，一律顯示則數。"
+  },
+  "optBadgeOff": {
+    "message": "不顯示"
+  },
+  "optBadgePercent": {
+    "message": "工作階段用量（%）"
+  },
+  "optBadgeCountdown": {
+    "message": "離工作階段重置的時間"
   }
 }
