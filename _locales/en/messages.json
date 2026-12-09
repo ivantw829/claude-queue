@@ -913,5 +913,35 @@
   },
   "sentTruncated": {
     "message": "Only the first part of this long message was kept."
+  },
+  "scheduleTitle": {
+    "message": "Send at a set time"
+  },
+  "scheduleDesc": {
+    "message": "Type your message in the claude.ai tab you are looking at, then pick a time here. The message is moved into the queue. At that time usage is checked as usual: with auto-send on it is sent, otherwise you get a notification."
+  },
+  "btnSchedule": {
+    "message": "Schedule"
+  },
+  "scheduleBadTime": {
+    "message": "Pick a time in the future, within 30 days."
+  },
+  "scheduleNoTab": {
+    "message": "Switch to a claude.ai tab first, type the message there, then open this popup again."
+  },
+  "scheduleNotReady": {
+    "message": "The claude.ai tab is not ready. Reload it and try again."
+  },
+  "scheduleEmpty": {
+    "message": "The message box is empty. Type the message first."
+  },
+  "scheduleDone": {
+    "message": "Scheduled for {time}."
+  },
+  "toastScheduled": {
+    "message": "Message scheduled for {time} and moved to the queue"
+  },
+  "metaScheduledAt": {
+    "message": "Scheduled for {time} ({countdown} left)"
   }
 }

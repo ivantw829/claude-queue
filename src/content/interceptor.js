@@ -155,6 +155,23 @@
       estimated = true;
     }
 
+    const saved = await saveAndClear(text, files, { resetAt, resetEstimated: !!estimated, reasons: d.reasons || [] });
+    if (!saved) return;
+    const clock = CQ.i18n.formatClock(saved.resetAt);
+    CQ.ui.toast(
+      (files.length
+        ? t('toastQueuedWithFiles', { time: clock, count: files.length })
+        : t('toastQueued', { time: clock })) + (saved.resetEstimated ? t('estimatedSuffix') : ''),
+      { kind: 'info', duration: 8000 }
+    );
+  }
+
+  /**
+   * 把文字（與附件）存進佇列，確認存檔成功後才清空輸入框。失敗時自己顯示提示並回傳 null。
+   * fields：QUEUE_ADD 的其他欄位（resetAt、reasons、scheduledAt…）
+   * @returns {Promise<object|null>} 存好的佇列項目
+   */
+  async function saveAndClear(text, files, fields) {
     // 附件先交給 SW 暫存（失敗就不排隊，輸入框與附件都保持原樣）
     let stageIds = [];
     if (files.length) {
@@ -165,7 +182,7 @@
           kind: 'error',
           duration: 8000
         });
-        return;
+        return null;
       }
       stageIds = staged.ids;
     }
@@ -174,18 +191,16 @@
       item: {
         text,
         url: location.href,
-        resetAt,
-        resetEstimated: !!estimated,
-        reasons: d.reasons || [],
         newChatGroup: currentNewChatGroup(),
         attachments: stageIds,
         // 排隊當下選的模型（讀不到就不記）；還原時切回去
-        model: CQ.settings.get().restoreModel ? CQ.model.current() : null
+        model: CQ.settings.get().restoreModel ? CQ.model.current() : null,
+        ...fields
       }
     });
     if (!res || !res.ok || !res.item) {
       CQ.ui.toast(t('toastSaveFailed'), { kind: 'error' });
-      return;
+      return null;
     }
 
     // 已確認存檔成功，才清空輸入框；若等待期間內容被改過，就不清空
@@ -200,14 +215,42 @@
       const removed = CQ.attachments.count() === files.length && (await CQ.attachments.removeAll());
       if (!removed) CQ.ui.toast(t('toastAttachmentsNotRemoved'), { kind: 'warn', duration: 8000 });
     }
+    return res.item;
+  }
 
-    const clock = CQ.i18n.formatClock(res.item.resetAt);
-    CQ.ui.toast(
-      (files.length
-        ? t('toastQueuedWithFiles', { time: clock, count: files.length })
-        : t('toastQueued', { time: clock })) + (res.item.resetEstimated ? t('estimatedSuffix') : ''),
-      { kind: 'info', duration: 8000 }
-    );
+  /**
+   * 定時送出（由 popup 觸發）：把輸入框裡的訊息排到指定時間，用量沒滿也可以用。
+   * 到時間後走的流程和額度重置後一樣（再確認用量 → 確認列或自動送出），不會提早送，也不會繞過上限。
+   * @returns {Promise<{ok: boolean, error?: 'busy'|'empty'|'attachments'|'save-failed', resetAt?: number}>}
+   */
+  async function scheduleFromEditor(at) {
+    if (handling) return { ok: false, error: 'busy' };
+    const text = CQ.editor.getText();
+    if (!text) return { ok: false, error: 'empty' };
+    let files = [];
+    if (CQ.editor.hasAttachments()) {
+      const got = CQ.attachments.collect();
+      if (!got.ok || !got.files.length) return { ok: false, error: 'attachments' };
+      files = got.files;
+    }
+    handling = true;
+    try {
+      const saved = await saveAndClear(text, files, {
+        scheduledAt: Number(at),
+        resetAt: Number(at),
+        resetEstimated: false,
+        reasons: ['scheduled']
+      });
+      if (!saved) return { ok: false, error: 'save-failed' };
+      log.info('scheduled', { length: text.length, files: files.length });
+      CQ.ui.toast(t('toastScheduled', { time: CQ.i18n.formatClock(saved.resetAt) }), { kind: 'info', duration: 8000 });
+      return { ok: true, resetAt: saved.resetAt };
+    } catch (err) {
+      log.error('schedule failed', err);
+      return { ok: false, error: 'save-failed' };
+    } finally {
+      handling = false;
+    }
   }
 
   /** 你在額度可用時手動送出了與佇列中相同的內容 → 確認送出後將該項目標記為已送出 */
@@ -243,5 +286,5 @@
   }
 
   // _handleSendAttempt：測試頁用（合成的鍵盤事件不是 isTrusted）
-  CQ.interceptor = { install, allowNextSend, decideSync, onNavigate, _handleSendAttempt: handleSendAttempt };
+  CQ.interceptor = { install, allowNextSend, decideSync, onNavigate, scheduleFromEditor, _handleSendAttempt: handleSendAttempt };
 })(globalThis);

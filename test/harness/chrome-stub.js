@@ -92,6 +92,13 @@
       onChanged: { addListener: (fn) => changed.push(fn) }
     },
     alarms: { get: async () => undefined },
+    tabs: {
+      query: async () => [{ id: 1, url: 'https://claude.ai/chat/preview' }],
+      sendMessage: async (id, msg) => {
+        window.__sent.push(msg);
+        return { ok: true, resetAt: msg.at };
+      }
+    },
     management: { getSelf: async () => ({ installType: 'development' }) }
   };
 })();

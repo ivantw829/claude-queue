@@ -171,6 +171,11 @@
       CQ.usageState.refresh({ timeout: 10000 }).then((snap) => sendResponse({ snapshot: snap }));
       return true;
     }
+    if (msg.type === MSG.SCHEDULE_FROM_EDITOR) {
+      if (sender.id !== chrome.runtime.id) return false;
+      CQ.interceptor.scheduleFromEditor(msg.at).then(sendResponse, () => sendResponse({ ok: false, error: 'save-failed' }));
+      return true;
+    }
     if (msg.type === MSG.RESTORE_START) {
       // 忙碌時回 ok:false，SW 會保留工作，這個分頁處理完目前這則後再來領取
       const accepted = CQ.restore.start(msg.item, msg.mode, msg.attempt || {});
