@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Primary SEO Meta Tags -->
+  <title>Claude Queue — Queue claude.ai messages at the usage limit and get notified when it resets</title>
+  <meta name="title" content="Claude Queue — Queue claude.ai messages at the usage limit and get notified when it resets">
+  <meta name="description" content="When claude.ai hits the 5-hour or weekly usage limit, Claude Queue saves your message and image/PDF attachments to a local queue, notifies you when the limit resets and restores them into the original conversation. Optional auto-send and overnight auto reset. 100% local, free and open source.">
+  <meta name="keywords" content="Claude Queue, claude.ai, Chrome extension, Claude usage limit, message queue, usage reset notification, auto reset, Anthropic Claude, open source">
+  <meta name="author" content="ivantw829">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://ivantw829.github.io/claude-queue/en/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://ivantw829.github.io/claude-queue/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://ivantw829.github.io/claude-queue/zh-CN/">
+  <link rel="alternate" hreflang="en" href="https://ivantw829.github.io/claude-queue/en/">
+  <link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/claude-queue/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://ivantw829.github.io/claude-queue/en/">
+
+  <!-- Theme Color -->
+  <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/icon128.png">
+  <link rel="apple-touch-icon" href="../assets/icon128.png">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ivantw829.github.io/claude-queue/en/">
+  <meta property="og:site_name" content="Claude Queue">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:title" content="Claude Queue — Hit the claude.ai limit? Queue it and send after the reset">
+  <meta property="og:description" content="When claude.ai hits the 5-hour or weekly limit, your message and attachments are saved to a local queue. You're notified when usage is back and they're restored into the original conversation. Overnight auto reset, free, open source, 100% local.">
+  <meta property="og:image" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
+  <meta property="og:image:secure_url" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Claude Queue Chrome extension preview: 5-hour and weekly usage bars, a queued message waiting for the reset and a PDF attachment card">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://ivantw829.github.io/claude-queue/en/">
+  <meta name="twitter:title" content="Claude Queue — Hit the claude.ai limit? Queue it and send after the reset">
+  <meta name="twitter:description" content="Saves your message and attachments when claude.ai hits the limit, then notifies you and restores them into the original conversation. A free, open-source Chrome extension with 100% local storage.">
+  <meta name="twitter:image" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Claude Queue Chrome extension preview">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="../styles.css">
+
+  <!-- Prevent flash of wrong theme -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('claude-queue-docs-theme');
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+
+  <!-- JSON-LD Structured Data: SoftwareApplication + FAQPage + HowTo -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Claude Queue",
+        "alternateName": "Claude Queue Chrome Extension",
+        "applicationCategory": "BrowserApplication",
+        "operatingSystem": "Chrome 116+ (macOS, Windows, Linux)",
+        "softwareVersion": "0.5.0",
+        "inLanguage": "en",
+        "url": "https://ivantw829.github.io/claude-queue/en/",
+        "downloadUrl": "https://github.com/ivantw829/claude-queue",
+        "codeRepository": "https://github.com/ivantw829/claude-queue",
+        "license": "https://opensource.org/licenses/MIT",
+        "image": "https://ivantw829.github.io/claude-queue/assets/og-image.png",
+        "description": "When claude.ai hits the usage limit (the 5-hour session limit or the weekly limit), Claude Queue saves the message you were sending and its local attachments to a queue, then notifies you after the reset and helps you send it in the original conversation.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Stays out of the way while you have usage left",
+          "Queues text plus local image/PDF attachments",
+          "Desktop notification on reset and restore into the original conversation",
+          "Optional auto-send after reset (with a 3-second cancel countdown)",
+          "Optional overnight auto reset of the 5-hour session",
+          "100% local storage, nothing uploaded"
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to install Claude Queue in Google Chrome",
+        "description": "Install Claude Queue in under 5 minutes with Chrome's developer mode and Load unpacked.",
+        "totalTime": "PT5M",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Download the source",
+            "text": "Download the ZIP from the GitHub project page and extract it to a permanent folder, or use git clone."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Open Chrome's extensions page",
+            "text": "Enter chrome://extensions in Chrome's address bar and turn on Developer mode in the top-right corner."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Load unpacked",
+            "text": "Click Load unpacked and select the project folder that contains manifest.json."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Pin the icon and refresh claude.ai",
+            "text": "Pin Claude Queue to the toolbar and refresh any claude.ai tabs that are already open."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does it give me more usage or get around the limit?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. It only saves your message when you're blocked and sends it through the page's own send button after usage is back — exactly like coming back later and pasting it yourself. It never calls claude.ai's chat API and never replays any request."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where do my messages go?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nowhere. The queue only lives in your own Chrome's chrome.storage.local (attachments in the extension's IndexedDB), and after the reset it is sent through the claude.ai page itself. There is no external server and nothing is uploaded."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I send files or images?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. When usage is full, files you add from your computer (file picker, drag and drop, pasted images) are queued together with the text. After the reset they are added back to the input area and the message is only sent once they finish uploading. Connected attachments such as Google Drive and long pastes turned into attachments can't be saved."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens when the computer sleeps or Chrome is closed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No notification can be shown while Chrome is closed. The next time Chrome starts, the extension rebuilds its schedule from the queue; if the reset time has already passed, it checks right away and notifies you. Schedules missed while the computer was asleep fire after it wakes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work with the Claude desktop app, mobile, or Claude Code?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No, only the claude.ai website (including Projects). It supports Google Chrome 116 and later; Chromium-based browsers such as Edge, Brave and Arc should also work."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand" aria-label="Claude Queue home">
+        <img src="../assets/favicon.svg" alt="" class="brand-icon" width="32" height="32">
+        <span>Claude Queue</span>
+        <span class="version-tag">v0.5.0</span>
+      </a>
+
+      <nav aria-label="Main navigation">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#advanced">Advanced</a></li>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="../" data-lang="zh-TW" lang="zh-Hant">繁體中文</option>
+          <option value="../zh-CN/" data-lang="zh-CN" lang="zh-Hans">简体中文</option>
+          <option value="../en/" data-lang="en" lang="en" selected>English</option>
+          <option value="../ja/" data-lang="ja" lang="ja">日本語</option>
+        </select>
+        <a href="https://github.com/ivantw829/claude-queue" class="icon-btn" target="_blank" rel="noopener noreferrer" aria-label="GitHub project page" title="GitHub">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+        </a>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle light/dark theme" title="Toggle theme">🌙</button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Unofficial community open source · Manifest V3 · Zero dependencies</span>
+          </div>
+          <h1>Hit the claude.ai limit?<br><span class="highlight">Queue it</span>, get reminded to send after the reset</h1>
+          <p class="hero-lead">
+            Just finished a long prompt and ran into the 5-hour or weekly limit? Claude Queue safely saves your message and local attachments to a queue, notifies you the moment usage resets and restores them into the original conversation, so nothing gets lost.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#install" class="btn btn-primary">Install free in Chrome</a>
+            <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+            <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Discord community</a>
+          </div>
+
+          <div class="hero-meta">
+            <span>✓ 100% local storage</span>
+            <span>✓ Image and PDF attachments</span>
+            <span>✓ MIT license</span>
+            <span>✓ Chrome 116+</span>
+            <span>✓ English, 日本語, 繁中, 简中</span>
+          </div>
+        </div>
+
+        <!-- Interactive Live Preview Mockup -->
+        <div class="mockup-wrapper" aria-label="Claude Queue interactive preview">
+          <div class="mockup-controls" role="group" aria-label="Switch demo state">
+            <button type="button" class="sim-btn active" data-sim-state="full">1. Limit hit, queued</button>
+            <button type="button" class="sim-btn" data-sim-state="ready">2. Usage reset</button>
+            <button type="button" class="sim-btn" data-sim-state="sent">3. Sent</button>
+          </div>
+
+          <div class="popup-sim">
+            <div class="popup-sim-head">
+              <div class="popup-sim-title">
+                <img src="../assets/favicon.svg" alt="" width="20" height="20" style="border-radius:5px">
+                <span>Claude Queue</span>
+                <span class="version-tag">v0.5.0</span>
+              </div>
+              <span id="sim-status-pill" class="sim-status-pill full">Limit reached</span>
+            </div>
+
+            <div class="sim-card">
+              <div class="sim-meter-head">
+                <span>Session (5 hours)</span>
+                <span id="sim-session-pct">100%</span>
+              </div>
+              <div class="sim-bar">
+                <div id="sim-session-bar" class="sim-fill full" style="width:100%"></div>
+              </div>
+              <div id="sim-session-sub" class="sim-sub" style="margin-bottom:10px">Resets at 18:30 (24 min left)</div>
+
+              <div class="sim-meter-head">
+                <span>Weekly</span>
+                <span>64%</span>
+              </div>
+              <div class="sim-bar">
+                <div class="sim-fill accent" style="width:64%"></div>
+              </div>
+              <div class="sim-sub">Resets Thu 14:00 · Source: usage endpoint</div>
+            </div>
+
+            <div class="sim-q-label">
+              <span>Queue</span>
+              <span>1 message</span>
+            </div>
+
+            <div id="sim-queue-item" class="sim-q-item">
+              <div class="sim-q-head">
+                <span id="sim-badge" class="sim-badge waiting">Waiting</span>
+                <span class="sim-q-conv">API refactor discussion</span>
+                <span class="sim-q-time">18:06</span>
+              </div>
+              <p class="sim-q-text">Please turn this spec into TypeScript interfaces and list every error case and edge condition…</p>
+              <div class="sim-q-footer">
+                <span class="sim-file">📎 spec-v2.pdf (1.4 MB)</span>
+                <button type="button" id="sim-action-btn" class="btn btn-secondary btn-sm" data-next-state="ready">Try now</button>
+              </div>
+            </div>
+
+            <div class="sim-toast">
+              <span id="sim-toast-text"><strong>Queued:</strong> saved successfully. You'll be notified after the 18:30 reset.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unofficial Notice Strip -->
+    <div class="disclaimer-strip">
+      <div class="container disclaimer-inner">
+        <span>⚠️ This is an <strong>unofficial</strong> community open-source project, not affiliated with, partnered with or endorsed by Anthropic. "Claude" is a trademark of Anthropic, used only to describe the site it works with.</span>
+        <span>🤖 The author wrote the spec; the code and tests were written together with Claude Opus 5.5.</span>
+      </div>
+    </div>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">How It Works</span>
+          <h2>Four steps to handle the usage limit automatically</h2>
+          <p>It does nothing while you have usage left. It only steps in when you hit the limit, and it never loses the prompt you worked hard on.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num">01</div>
+            <h3>Type and send as usual</h3>
+            <p>No new habits. While you have usage left, nothing is intercepted; the check only runs when you press Enter or the send button (IME composition is fully supported).</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num">02</div>
+            <h3>Saved to a local queue</h3>
+            <p>Once the limit is confirmed, the text, local attachments and the conversation URL are saved to Chrome's local storage, and <strong>the input box is only cleared after the save succeeds</strong>.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num">03</div>
+            <h3>Reset check and desktop notification</h3>
+            <p>At the expected reset time (+30 s buffer) it checks whether usage is really back; if not, it retries every 2 minutes and sends a desktop notification as soon as it is.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num">04</div>
+            <h3>Restore with one click, or auto-send</h3>
+            <p>Click the notification to open the original conversation; the text and attachments are restored and you just press "Send" on the confirm bar. You can also turn on "Auto-send" in settings.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section id="features" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Features</span>
+          <h2>Built with care for heavy claude.ai users</h2>
+          <p>From restoring into the ProseMirror rich-text editor to locking against duplicate sends across tabs, every edge case is handled.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">📎</div>
+            <h3>Text and local attachments, queued together</h3>
+            <p>Images and PDFs you pick, drag in or paste are stored in the extension's own IndexedDB. After the reset they're added back to the input area and the message waits for the upload before sending; the stored copy is deleted once sent.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">⏱️</div>
+            <h3>Accurate reset time detection</h3>
+            <p>Reads claude.ai's usage endpoint first for the exact percentage and reset time. If the endpoint fails, it falls back to parsing the page's limit notice and clearly marks the time as "estimated".</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🌙</div>
+            <h3>Overnight auto reset (optional)</h3>
+            <p>When a 5-hour session ends, a short message is sent with <strong>Haiku / Medium</strong> in a dedicated conversation so the next session starts counting down right away. Wake up and use two sessions back to back.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🛡️</div>
+            <h3>Strict duplicate-send protection</h3>
+            <p>The service worker serializes queue operations with a promise mutex, combined with per-tab claim tokens and conversation message checks, so nothing is sent twice even with several tabs open or after you sent it manually.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">✍️</div>
+            <h3>Native-quality input restore</h3>
+            <p>Designed for claude.ai's ProseMirror editor, with multi-line, blank-line and long-text support. Even if a future redesign breaks filling, the message stays safe and can be copied with one click.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🔔</div>
+            <h3>Controllable send mode and update notices</h3>
+            <p>Defaults to "desktop notification + manual confirm bar". Auto-send must be turned on manually and comes with a 3-second cancel countdown. GitHub installs check for a new version once a day (can be turned off).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation Guide -->
+    <section id="install" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Installation</span>
+          <h2>Installed in 5 minutes, no build step</h2>
+          <p>Plain JavaScript, no Node.js or bundler needed. Load it into Chrome and it's ready.</p>
+        </div>
+
+        <div class="install-box">
+          <div class="tabs" role="tablist" aria-label="Choose a download method">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="zip">Option A: Download ZIP (recommended)</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="git">Option B: Git clone (developers)</button>
+          </div>
+
+          <div class="tab-panel active" data-tab-panel="zip" role="tabpanel">
+            <ol class="install-steps">
+              <li>
+                <span class="install-step-badge">1</span>
+                <div class="install-step-body">
+                  <strong>Download and extract the source</strong>
+                  <p>Go to the <a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub project page</a>, click the green <strong>Code → Download ZIP</strong> button and extract it to get the <code>claude-queue-main</code> folder. Move it somewhere permanent (for example your Documents folder) and don't delete or move it after installing.</p>
+                </div>
+              </li>
+              <li>
+                <span class="install-step-badge">2</span>
+                <div class="install-step-body">
+                  <strong>Open Chrome's extensions page</strong>
+                  <p>In Chrome (version 116 or later), enter this address and press Enter, then turn on "Developer mode" in the top-right corner:</p>
+                  <div class="code-copy">
+                    <span>chrome://extensions</span>
+                    <button type="button" class="copy-btn" data-copy="chrome://extensions">Copy</button>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <span class="install-step-badge">3</span>
+                <div class="install-step-body">
+                  <strong>Load unpacked</strong>
+                  <p>Click "Load unpacked" in the top-left and select the folder you just extracted (pick the level that <strong>directly contains <code>manifest.json</code></strong>).</p>
+                </div>
+              </li>
+              <li>
+                <span class="install-step-badge">4</span>
+                <div class="install-step-body">
+                  <strong>Pin the icon and refresh claude.ai</strong>
+                  <p>Click the puzzle icon 🧩 in Chrome's top-right corner and pin 📌 Claude Queue to the toolbar, then <strong>refresh any claude.ai tabs that are already open</strong> (<code>⌘R</code> / <code>Ctrl+R</code>). Click the toolbar icon — if you see your usage percentage, you're all set!</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="git" role="tabpanel">
+            <ol class="install-steps">
+              <li>
+                <span class="install-step-badge">1</span>
+                <div class="install-step-body">
+                  <strong>Clone the repository</strong>
+                  <p>Run this in a terminal. To update later, just <code>git pull</code> and click reload on the extensions page:</p>
+                  <div class="code-copy">
+                    <span>git clone https://github.com/ivantw829/claude-queue.git</span>
+                    <button type="button" class="copy-btn" data-copy="git clone https://github.com/ivantw829/claude-queue.git">Copy</button>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <span class="install-step-badge">2</span>
+                <div class="install-step-body">
+                  <strong>Load it into Chrome</strong>
+                  <p>Go to <code>chrome://extensions</code> → turn on "Developer mode" → click "Load unpacked" → select the <code>claude-queue</code> folder.</p>
+                </div>
+              </li>
+              <li>
+                <span class="install-step-badge">3</span>
+                <div class="install-step-body">
+                  <strong>Pin the icon and refresh your tabs</strong>
+                  <p>Pin Claude Queue to the toolbar and refresh any open claude.ai tabs. To try the flow right away, turn on "Simulate usage limit reached" in settings.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="callout">
+            <strong>🔔 Reminder: allow desktop notifications</strong><br>
+            On macOS, go to System Settings → Notifications → Google Chrome and allow notifications (the "Alerts" style is recommended). On Windows, check that Google Chrome is on under Settings → System → Notifications. The interface language follows Chrome's language setting. A step-by-step illustrated guide is available in <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">GUIDE.md</a> (Traditional Chinese).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Advanced Features & Status Legend -->
+    <section id="advanced" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Workflow &amp; Advanced</span>
+          <h2>Toolbar status and advanced automation</h2>
+          <p>Queue status at a glance, plus overnight auto reset and auto-send for heavy users.</p>
+        </div>
+
+        <div class="two-col">
+          <article class="info-card">
+            <h3>🎛️ The popup and status colors</h3>
+            <p>Click the toolbar icon anytime to see the 5-hour session and weekly usage percentages, countdowns and the queue. Every queued message can be <strong>edited directly</strong>, <strong>tried right away</strong>, or deleted with a two-step confirmation.</p>
+            <p>The toolbar icon shows the queue status with a number and a color:</p>
+            <div class="status-legend">
+              <span class="legend-item"><span class="dot-badge orange"></span>Orange: waiting for the reset</span>
+              <span class="legend-item"><span class="dot-badge green"></span>Green: usage is back, ready to send</span>
+              <span class="legend-item"><span class="dot-badge red"></span>Red: a failed item needs your attention</span>
+            </div>
+            <p style="margin-top:16px;font-size:14px;color:var(--muted)">
+              💡 When several messages are queued for the same conversation, each one waits for Claude's reply to finish before the next is restored, in order.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <h3>🌙 Overnight auto reset (optional, off by default)</h3>
+            <p>claude.ai's 5-hour session only starts counting down when you send your first message. With "Auto reset" on, when a session ends (+90 s buffer) a short message (default <code>Hello World!</code>, switched to the cheapest <strong>Haiku / Medium</strong>) is sent in a dedicated conversation so the next cycle starts right away.</p>
+            <ul class="check-list">
+              <li>Chrome must stay open and you must stay signed in to claude.ai</li>
+              <li>The computer must not sleep (on macOS you can run <code>caffeinate -i</code> in Terminal)</li>
+              <li>It won't trigger again if you already sent a message from your phone or the queue is auto-sending</li>
+              <li>After 3 failures in a row it pauses and notifies you</li>
+            </ul>
+            <div class="code-copy" style="margin-top:14px">
+              <span>caffeinate -i</span>
+              <button type="button" class="copy-btn" data-copy="caffeinate -i">Copy</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & Security -->
+    <section id="privacy" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Privacy &amp; Architecture</span>
+          <h2>100% local, transparent and verifiable</h2>
+          <p>The plain JavaScript source is fully public. No backend server, no tracking, and none of your conversations are uploaded.</p>
+        </div>
+
+        <div class="privacy-grid">
+          <article class="privacy-card">
+            <div class="privacy-icon" aria-hidden="true">🔒</div>
+            <div>
+              <h3>All data stays in your browser</h3>
+              <p>Queued text, usage snapshots and settings are stored in <code>chrome.storage.local</code>; attachments in the extension's own IndexedDB. They're deleted when the message is sent or removed.</p>
+            </div>
+          </article>
+
+          <article class="privacy-card">
+            <div class="privacy-icon" aria-hidden="true">🧩</div>
+            <div>
+              <h3>Minimal permissions</h3>
+              <p>Only the <code>storage</code>, <code>alarms</code> and <code>notifications</code> permissions, and it only runs on <code>https://claude.ai/*</code> — no other site is touched.</p>
+            </div>
+          </article>
+
+          <article class="privacy-card">
+            <div class="privacy-icon" aria-hidden="true">🧭</div>
+            <div>
+              <h3>No forged requests, no bypassing limits</h3>
+              <p>Sending always goes through the page's input box and send button, exactly like clicking it yourself. It never calls or replays claude.ai's chat API.</p>
+            </div>
+          </article>
+
+          <article class="privacy-card">
+            <div class="privacy-icon" aria-hidden="true">📝</div>
+            <div>
+              <h3>De-identified debug log</h3>
+              <p>The debug log only records event types, IDs, text lengths and attachment sizes — <strong>never message content or file names</strong>. Network requests are limited to the same-origin usage GET and the optional GitHub version check.</p>
+            </div>
+          </article>
+        </div>
+
+        <p style="text-align:center;margin-top:26px;font-size:14.5px;color:var(--muted)">
+          Want the full details? See the <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md privacy policy</a> and the <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md checklist</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Known Limitations & Maintenance -->
+    <section id="limitations" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Transparency</span>
+          <h2>Known limitations and maintenance</h2>
+          <p>Open source should be honest: please be aware of these cases. When claude.ai changes its layout, they also help pinpoint the fix quickly.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Current support and behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Platforms</strong></td>
+                <td>Only the <code>claude.ai</code> website (including Projects). The Claude desktop app, mobile apps and Claude Code are not supported.</td>
+              </tr>
+              <tr>
+                <td><strong>Attachment types</strong></td>
+                <td>Images and files picked from your computer, dragged in or pasted (≤ 30MB each, up to 20, ≤ 300MB for the whole queue). Google Drive / GitHub connected attachments and long pastes turned into attachments can't be saved; those messages are handled normally with a notice.</td>
+              </tr>
+              <tr>
+                <td><strong>Attachment-only messages</strong></td>
+                <td>Messages with attachments but no text are not queued (duplicate-send detection relies on matching the text).</td>
+              </tr>
+              <tr>
+                <td><strong>Auto-send requirements</strong></td>
+                <td>Chrome must be open, the computer awake and you signed in; otherwise it checks again the next time Chrome opens or the computer wakes. Auto-send follows the rule "better not to send than to send to the wrong conversation".</td>
+              </tr>
+              <tr>
+                <td><strong>claude.ai redesigns</strong></td>
+                <td>All DOM selectors live in <code>src/content/selectors.js</code> and usage parsing in <code>src/content/usage.js</code>, so they're easy to update. If something breaks, turn on the debug log and report it on GitHub Issues or Discord.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">FAQ</span>
+          <h2>Frequently asked questions</h2>
+          <p>Quick answers about safety, attachments, sleep and compatibility.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Does it give me more usage or get around the limit?</summary>
+            <div class="faq-body">
+              <p>No. It only saves your message when you're blocked and sends it through the page's own send button after usage is back — exactly like coming back later and pasting it yourself. It never calls claude.ai's chat API and never replays any request.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Where do my messages and attachments go?</summary>
+            <div class="faq-body">
+              <p>Nowhere. Queued text only lives in your Chrome's <code>chrome.storage.local</code> and attachments in the extension's own IndexedDB; after the reset they're sent through the claude.ai page itself. The developer never receives any of your data.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Can I send files or images?</summary>
+            <div class="faq-body">
+              <p>Yes. Everything works normally while you have usage left. When usage is full, files you add from your computer (file picker, drag and drop, pasted images) are queued with the text; after the reset they're added back to the input area and the message is sent once the upload finishes. Connected attachments such as Google Drive can't be saved; those are handled normally and you'll see a notice.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>What happens when the computer sleeps or Chrome is closed?</summary>
+            <div class="faq-body">
+              <p>No notification can be shown while Chrome is closed. The next time Chrome starts, the extension rebuilds its schedule from the queue; if the reset time has already passed, it checks right away and notifies you. Schedules missed while the computer was asleep fire automatically after it wakes.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Is "Auto-send" safe to turn on?</summary>
+            <div class="faq-body">
+              <p>Auto-send is off by default and asks for confirmation before it turns on. Once on, it opens the tab and fills in the text at reset time, and there's still a 3-second countdown to cancel before sending. If the original conversation was deleted or the input box already has a draft, it protects the draft or stops and notifies you.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Does it work in Edge, Brave or Arc?</summary>
+            <div class="faq-body">
+              <p>These Chromium-based browsers should all be able to install it with "Load unpacked", but development and testing happen mainly on Google Chrome 116+. Let us know how it goes on Discord!</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do I change the interface language?</summary>
+            <div class="faq-body">
+              <p>The extension follows Chrome's display language: English, Traditional Chinese, Simplified Chinese and Japanese are available, and any other language shows English. Change it at <code>chrome://settings/languages</code> and restart Chrome.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community & Open Source CTA -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="cta-banner">
+          <h2>Join the community and help make Claude Queue better</h2>
+          <p>
+            Whether claude.ai changed its layout, you have a feature request, want to help translate another language, or just want to share how you use it — join the Discord or open an Issue / PR on GitHub!
+          </p>
+          <div class="cta-actions">
+            <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Join the Discord</a>
+            <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">⭐ Star on GitHub</a>
+            <a href="https://github.com/ivantw829/claude-queue/issues" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Report a bug / suggest</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#" class="brand" style="margin-bottom:8px">
+            <img src="../assets/favicon.svg" alt="" class="brand-icon" width="26" height="26">
+            <span>Claude Queue</span>
+          </a>
+          <div style="margin-top:6px">Queue claude.ai messages at the usage limit and get notified when it resets</div>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">Beginner's guide (中文)</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy policy</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">Test checklist</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+          <a href="https://discord.gg/yEpS7vSJtv" target="_blank" rel="noopener noreferrer">Discord</a>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Open source under the MIT License, provided "as is" without warranty of any kind. Claude Queue is an unofficial community project, not affiliated with, partnered with or endorsed by Anthropic; "Claude" is a trademark of Anthropic.
+      </div>
+    </div>
+  </footer>
+
+  <script src="../app.js" defer></script>
+</body>
+</html>

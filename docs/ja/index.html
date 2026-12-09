@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Primary SEO Meta Tags -->
+  <title>Claude Queue — claude.ai の使用量上限でメッセージを自動キュー、リセット時に通知する Chrome 拡張機能</title>
+  <meta name="title" content="Claude Queue — claude.ai の使用量上限でメッセージを自動キュー、リセット時に通知する Chrome 拡張機能">
+  <meta name="description" content="claude.ai が 5 時間または週間の使用量上限に達したとき、メッセージと画像・PDF の添付ファイルをローカルのキューに保存。リセット後にデスクトップ通知を出し、元の会話に自動で復元します。自動送信と就寝中の自動リセットにも対応。100% ローカル動作、無料のオープンソース。">
+  <meta name="keywords" content="Claude Queue, claude.ai, Chrome 拡張機能, Claude 使用量上限, メッセージ キュー, リセット通知, 自動リセット, Anthropic Claude, オープンソース">
+  <meta name="author" content="ivantw829">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://ivantw829.github.io/claude-queue/ja/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://ivantw829.github.io/claude-queue/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://ivantw829.github.io/claude-queue/zh-CN/">
+  <link rel="alternate" hreflang="en" href="https://ivantw829.github.io/claude-queue/en/">
+  <link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/claude-queue/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://ivantw829.github.io/claude-queue/en/">
+
+  <!-- Theme Color -->
+  <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/icon128.png">
+  <link rel="apple-touch-icon" href="../assets/icon128.png">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ivantw829.github.io/claude-queue/ja/">
+  <meta property="og:site_name" content="Claude Queue">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Claude Queue — claude.ai が上限に？まずキューに入れて、リセット後に送信">
+  <meta property="og:description" content="claude.ai が 5 時間または週間の上限に達したら、メッセージと添付ファイルをローカルのキューに保存。使用量が戻ったらすぐ通知し、元の会話に復元します。就寝中の自動リセットにも対応、無料のオープンソース、100% ローカル動作。">
+  <meta property="og:image" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
+  <meta property="og:image:secure_url" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Claude Queue Chrome 拡張機能のプレビュー：5 時間と週間の使用量バー、リセット待ちのメッセージと PDF 添付ファイル">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://ivantw829.github.io/claude-queue/ja/">
+  <meta name="twitter:title" content="Claude Queue — claude.ai が上限に？まずキューに入れて、リセット後に送信">
+  <meta name="twitter:description" content="claude.ai が上限に達したらメッセージと添付ファイルを保存し、使用量が戻ったら通知して元の会話に復元。100% ローカル保存の無料オープンソース Chrome 拡張機能。">
+  <meta name="twitter:image" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Claude Queue Chrome 拡張機能のプレビュー">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="../styles.css">
+
+  <!-- Prevent flash of wrong theme -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('claude-queue-docs-theme');
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+
+  <!-- JSON-LD Structured Data: SoftwareApplication + FAQPage + HowTo -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Claude Queue",
+        "alternateName": "Claude Queue Chrome Extension",
+        "applicationCategory": "BrowserApplication",
+        "operatingSystem": "Chrome 116+ (macOS, Windows, Linux)",
+        "softwareVersion": "0.5.0",
+        "inLanguage": "ja",
+        "url": "https://ivantw829.github.io/claude-queue/ja/",
+        "downloadUrl": "https://github.com/ivantw829/claude-queue",
+        "codeRepository": "https://github.com/ivantw829/claude-queue",
+        "license": "https://opensource.org/licenses/MIT",
+        "image": "https://ivantw829.github.io/claude-queue/assets/og-image.png",
+        "description": "claude.ai の使用量が上限（5 時間のセッション上限または週間上限）に達したとき、送信しようとしたメッセージとローカルの添付ファイルをキューに保存し、リセット後にデスクトップ通知を出して元の会話での送信を手伝います。",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        },
+        "featureList": [
+          "使用量に余裕があるときは何もしない",
+          "テキストと画像・PDF のローカル添付ファイルをキューに保存",
+          "リセット時のデスクトップ通知と元の会話への復元",
+          "リセット後の自動送信（3 秒のキャンセル用カウントダウン付き、任意）",
+          "就寝中の 5 時間セッション自動リセット（任意）",
+          "100% ローカル保存、データのアップロードなし"
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "name": "Claude Queue を Google Chrome にインストールする方法",
+        "description": "Chrome のデベロッパーモードで「パッケージ化されていない拡張機能を読み込む」を使い、5 分以内にインストールできます。",
+        "totalTime": "PT5M",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "ソースコードをダウンロード",
+            "text": "GitHub のプロジェクトページから ZIP をダウンロードして固定のフォルダに展開するか、git clone でダウンロードします。"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Chrome の拡張機能ページを開く",
+            "text": "Chrome のアドレスバーに chrome://extensions と入力し、右上の「デベロッパー モード」をオンにします。"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "パッケージ化されていない拡張機能を読み込む",
+            "text": "「パッケージ化されていない拡張機能を読み込む」をクリックし、manifest.json を含むプロジェクトフォルダを選択します。"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "アイコンを固定して claude.ai を再読み込み",
+            "text": "Claude Queue をツールバーに固定し、すでに開いている claude.ai のタブを再読み込みすれば使えます。"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "使用量が増えたり、制限を回避したりしますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "いいえ。ブロックされたときにメッセージを保存し、使用量が戻ったらページ上の送信ボタンから送るだけです。あとで自分で貼り付けて送信するのとまったく同じです。claude.ai のチャット API を呼び出したり、リクエストを再送したりすることはありません。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "メッセージはどこに送られますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "どこにも送られません。キューはあなたの Chrome の chrome.storage.local（添付ファイルは拡張機能の IndexedDB）にだけ保存され、リセット後は claude.ai のページ自体から送信されます。外部サーバーはなく、データは一切アップロードされません。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "ファイルや画像も送れますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい。使用量が上限のとき、パソコンから追加したファイル（ファイル選択、ドラッグ＆ドロップ、画像の貼り付け）はテキストと一緒にキューに入り、リセット後に入力欄へ戻してアップロード完了を待ってから送信します。Google Drive などの連携ファイルや、長文の貼り付けから作られた添付は保存できません。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "パソコンのスリープ中や Chrome を閉じているときは？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Chrome を閉じている間は通知できません。次に Chrome を起動すると、拡張機能がキューからスケジュールを作り直し、リセット時刻を過ぎていればすぐに確認して通知します。スリープ中に逃したスケジュールも、復帰後に実行されます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Claude デスクトップアプリ、モバイル版、Claude Code に対応していますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "対応していません。claude.ai のウェブ版（Projects を含む）のみです。Google Chrome 116 以降に対応し、Edge、Brave、Arc などの Chromium 系ブラウザでも理論上はインストールできます。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">メインコンテンツへ移動</a>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand" aria-label="Claude Queue ホーム">
+        <img src="../assets/favicon.svg" alt="" class="brand-icon" width="32" height="32">
+        <span>Claude Queue</span>
+        <span class="version-tag">v0.5.0</span>
+      </a>
+
+      <nav aria-label="メインナビゲーション">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="#how-it-works">しくみ</a></li>
+          <li><a href="#features">特長</a></li>
+          <li><a href="#install">インストール</a></li>
+          <li><a href="#advanced">高度な機能</a></li>
+          <li><a href="#privacy">プライバシー</a></li>
+          <li><a href="#faq">よくある質問</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="lang-select" class="lang-select" aria-label="言語 / Language">
+          <option value="../" data-lang="zh-TW" lang="zh-Hant">繁體中文</option>
+          <option value="../zh-CN/" data-lang="zh-CN" lang="zh-Hans">简体中文</option>
+          <option value="../en/" data-lang="en" lang="en">English</option>
+          <option value="../ja/" data-lang="ja" lang="ja" selected>日本語</option>
+        </select>
+        <a href="https://github.com/ivantw829/claude-queue" class="icon-btn" target="_blank" rel="noopener noreferrer" aria-label="GitHub プロジェクトページ" title="GitHub">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+        </a>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="ライト／ダークテーマを切り替え" title="テーマを切り替え">🌙</button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="メニューを開く" aria-expanded="false" aria-controls="nav-links">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>非公式コミュニティのオープンソース · Manifest V3 · 依存ゼロ</span>
+          </div>
+          <h1>claude.ai が上限に？<br><span class="highlight">まずキューへ</span>、リセット後に送信をお知らせ</h1>
+          <p class="hero-lead">
+            長いプロンプトを書き終えたのに 5 時間や週間の上限に当たってしまった？Claude Queue がメッセージとローカルの添付ファイルを安全にキューへ保存し、リセットされた瞬間に通知して元の会話へ復元します。せっかくのアイデアを失いません。
+          </p>
+
+          <div class="hero-cta">
+            <a href="#install" class="btn btn-primary">Chrome に無料でインストール</a>
+            <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">GitHub でソースを見る</a>
+            <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Discord コミュニティ</a>
+          </div>
+
+          <div class="hero-meta">
+            <span>✓ 100% ローカル保存</span>
+            <span>✓ 画像と PDF の添付に対応</span>
+            <span>✓ MIT ライセンス</span>
+            <span>✓ Chrome 116 以降</span>
+            <span>✓ 日本語・English・繁中・简中</span>
+          </div>
+        </div>
+
+        <!-- Interactive Live Preview Mockup -->
+        <div class="mockup-wrapper" aria-label="Claude Queue のインタラクティブなプレビュー">
+          <div class="mockup-controls" role="group" aria-label="デモの状態を切り替え">
+            <button type="button" class="sim-btn active" data-sim-state="full">1. 上限でキューへ</button>
+            <button type="button" class="sim-btn" data-sim-state="ready">2. リセット完了</button>
+            <button type="button" class="sim-btn" data-sim-state="sent">3. 送信</button>
+          </div>
+
+          <div class="popup-sim">
+            <div class="popup-sim-head">
+              <div class="popup-sim-title">
+                <img src="../assets/favicon.svg" alt="" width="20" height="20" style="border-radius:5px">
+                <span>Claude Queue</span>
+                <span class="version-tag">v0.5.0</span>
+              </div>
+              <span id="sim-status-pill" class="sim-status-pill full">上限に到達</span>
+            </div>
+
+            <div class="sim-card">
+              <div class="sim-meter-head">
+                <span>セッション（5 時間）</span>
+                <span id="sim-session-pct">100%</span>
+              </div>
+              <div class="sim-bar">
+                <div id="sim-session-bar" class="sim-fill full" style="width:100%"></div>
+              </div>
+              <div id="sim-session-sub" class="sim-sub" style="margin-bottom:10px">18:30 にリセット予定（残り 24 分）</div>
+
+              <div class="sim-meter-head">
+                <span>週間</span>
+                <span>64%</span>
+              </div>
+              <div class="sim-bar">
+                <div class="sim-fill accent" style="width:64%"></div>
+              </div>
+              <div class="sim-sub">木曜 14:00 にリセット · 取得元：使用量エンドポイント</div>
+            </div>
+
+            <div class="sim-q-label">
+              <span>キュー</span>
+              <span>1 件</span>
+            </div>
+
+            <div id="sim-queue-item" class="sim-q-item">
+              <div class="sim-q-head">
+                <span id="sim-badge" class="sim-badge waiting">リセット待ち</span>
+                <span class="sim-q-conv">API 設計の見直し</span>
+                <span class="sim-q-time">18:06</span>
+              </div>
+              <p class="sim-q-text">この仕様書を TypeScript のインターフェースにまとめて、エラー処理と境界条件をすべて挙げてください…</p>
+              <div class="sim-q-footer">
+                <span class="sim-file">📎 spec-v2.pdf (1.4 MB)</span>
+                <button type="button" id="sim-action-btn" class="btn btn-secondary btn-sm" data-next-state="ready">今すぐ試す</button>
+              </div>
+            </div>
+
+            <div class="sim-toast">
+              <span id="sim-toast-text"><strong>キューに追加：</strong>保存を確認しました。18:30 のリセット後にお知らせします。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unofficial Notice Strip -->
+    <div class="disclaimer-strip">
+      <div class="container disclaimer-inner">
+        <span>⚠️ このツールは<strong>非公式</strong>のコミュニティによるオープンソースプロジェクトで、Anthropic とは提携・協力・承認の関係にありません。「Claude」は Anthropic の商標で、対応サイトの説明にのみ使用しています。</span>
+        <span>🤖 仕様は作者が考え、コードとテストは Claude Opus 5.5 との共同作業で作られました。</span>
+      </div>
+    </div>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">How It Works</span>
+          <h2>4 つのステップで使用量上限を自動処理</h2>
+          <p>使用量に余裕があるときは一切干渉せず、上限に達したときだけ引き継ぎます。苦労して書いたプロンプトを失うことはありません。</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num">01</div>
+            <h3>いつもどおり入力して送信</h3>
+            <p>使い方を変える必要はありません。使用量に余裕があるときは何も止めず、Enter か送信ボタンを押したときだけ確認します（日本語入力の変換中も問題ありません）。</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num">02</div>
+            <h3>ローカルのキューに安全に保存</h3>
+            <p>上限を確認すると、テキスト、ローカルの添付ファイル、元の会話の URL を Chrome のローカルストレージに保存し、<strong>保存の成功を確認してから入力欄を空にします</strong>。</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num">03</div>
+            <h3>リセットの確認とデスクトップ通知</h3>
+            <p>リセット予定時刻（＋30 秒の余裕）になると、本当に使用量が戻ったかを自動で確認します。まだなら 2 分ごとに再試行し、戻ったらすぐデスクトップ通知を出します。</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num">04</div>
+            <h3>ワンクリックで復元、または自動送信</h3>
+            <p>通知をクリックすると元の会話が開き、テキストと添付ファイルが自動で戻ります。確認バーの「送信」を押すだけです。設定ページで「自動送信」をオンにすることもできます。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section id="features" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Features</span>
+          <h2>claude.ai のヘビーユーザーのための細やかな作り込み</h2>
+          <p>ProseMirror リッチテキストエディタへの復元から、複数タブでの重複送信防止まで、あらゆるエッジケースに対応しています。</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">📎</div>
+            <h3>テキストとローカル添付ファイルをまとめてキューへ</h3>
+            <p>パソコンから選択・ドラッグ・貼り付けした画像や PDF は拡張機能専用の IndexedDB に保存されます。リセット後に入力欄へ戻し、アップロード完了を待ってから送信。送信後は一時保存を削除します。</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">⏱️</div>
+            <h3>正確なリセット時刻の検出</h3>
+            <p>まず claude.ai の使用量エンドポイントから正確な割合とリセット時刻を読み取ります。失敗した場合はページの表示テキストの解析に切り替え、「推定」時刻であることをはっきり示します。</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🌙</div>
+            <h3>就寝中の自動リセット（任意）</h3>
+            <p>5 時間セッションが終わると、専用の会話で <strong>Haiku／中</strong> を使って短いメッセージを自動送信し、次のセッションのカウントダウンをすぐ始めます。朝起きたら 2 つのセッションを続けて使えます。</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🛡️</div>
+            <h3>厳密な重複送信の防止</h3>
+            <p>Service Worker が promise mutex でキュー操作を直列化し、タブごとの Claim ロックと会話内メッセージの照合を組み合わせます。複数のタブを開いていても、手動で送信済みでも、二重送信はしません。</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">✍️</div>
+            <h3>ネイティブ並みの入力欄復元</h3>
+            <p>claude.ai の ProseMirror エディタ向けに設計し、複数行・空行・長文の復元に対応。将来の画面変更で入力に失敗しても、メッセージは安全に残り、ワンクリックでコピーできます。</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🔔</div>
+            <h3>選べる送信モードと更新通知</h3>
+            <p>初期設定は「デスクトップ通知＋手動の確認バー」。自動送信は手動でオンにする必要があり、3 秒のキャンセル用カウントダウン付きです。GitHub からインストールした場合は 1 日 1 回新しいバージョンを確認します（オフにできます）。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation Guide -->
+    <section id="install" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Installation</span>
+          <h2>5 分でインストール、ビルド不要</h2>
+          <p>純粋な JavaScript で書かれており、Node.js やバンドラーは不要。Chrome に読み込めばすぐ使えます。</p>
+        </div>
+
+        <div class="install-box">
+          <div class="tabs" role="tablist" aria-label="ダウンロード方法を選択">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="zip">方法 A：ZIP をダウンロード（初心者向け）</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="git">方法 B：Git Clone（開発者向け）</button>
+          </div>
+
+          <div class="tab-panel active" data-tab-panel="zip" role="tabpanel">
+            <ol class="install-steps">
+              <li>
+                <span class="install-step-badge">1</span>
+                <div class="install-step-body">
+                  <strong>ソースコードをダウンロードして展開</strong>
+                  <p><a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub のプロジェクトページ</a>で緑色の <strong>Code → Download ZIP</strong> を押し、展開して <code>claude-queue-main</code> フォルダを取り出します。固定の場所（「書類」フォルダなど）に移動してください。インストール後は削除や移動をしないでください。</p>
+                </div>
+              </li>
+              <li>
+                <span class="install-step-badge">2</span>
+                <div class="install-step-body">
+                  <strong>Chrome の拡張機能ページを開く</strong>
+                  <p>Chrome（バージョン 116 以降）のアドレスバーに次のアドレスを入力して Enter を押し、右上の「デベロッパー モード」をオンにします：</p>
+                  <div class="code-copy">
+                    <span>chrome://extensions</span>
+                    <button type="button" class="copy-btn" data-copy="chrome://extensions">コピー</button>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <span class="install-step-badge">3</span>
+                <div class="install-step-body">
+                  <strong>パッケージ化されていない拡張機能を読み込む</strong>
+                  <p>左上の「パッケージ化されていない拡張機能を読み込む」をクリックし、展開したフォルダを選択します（<strong><code>manifest.json</code> が直接入っている階層</strong>を選んでください）。</p>
+                </div>
+              </li>
+              <li>
+                <span class="install-step-badge">4</span>
+                <div class="install-step-body">
+                  <strong>アイコンを固定して claude.ai を再読み込み</strong>
+                  <p>Chrome 右上のパズルアイコン 🧩 から Claude Queue をツールバーに固定 📌 し、<strong>開いている claude.ai のタブを再読み込み</strong>します（<code>⌘R</code> / <code>Ctrl+R</code>）。ツールバーのアイコンをクリックして使用量の割合が表示されればインストール完了です！</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="git" role="tabpanel">
+            <ol class="install-steps">
+              <li>
+                <span class="install-step-badge">1</span>
+                <div class="install-step-body">
+                  <strong>リポジトリをクローン</strong>
+                  <p>ターミナルで次のコマンドを実行します。更新するときは <code>git pull</code> して拡張機能ページで再読み込みするだけです：</p>
+                  <div class="code-copy">
+                    <span>git clone https://github.com/ivantw829/claude-queue.git</span>
+                    <button type="button" class="copy-btn" data-copy="git clone https://github.com/ivantw829/claude-queue.git">コピー</button>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <span class="install-step-badge">2</span>
+                <div class="install-step-body">
+                  <strong>Chrome に読み込む</strong>
+                  <p><code>chrome://extensions</code> を開き →「デベロッパー モード」をオン →「パッケージ化されていない拡張機能を読み込む」→ <code>claude-queue</code> フォルダを選択します。</p>
+                </div>
+              </li>
+              <li>
+                <span class="install-step-badge">3</span>
+                <div class="install-step-body">
+                  <strong>アイコンを固定してタブを再読み込み</strong>
+                  <p>Claude Queue をツールバーに固定し、開いている claude.ai のタブを再読み込みします。すぐに流れを試したい場合は、設定ページで「『使用量の上限』をシミュレート」をオンにしてください。</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="callout">
+            <strong>🔔 デスクトップ通知を許可してください</strong><br>
+            macOS は「システム設定 → 通知 → Google Chrome」で通知を許可します（スタイルは「通知パネル」がおすすめ）。Windows は「設定 → システム → 通知」で Google Chrome がオンになっているか確認してください。画面の言語は Chrome の言語設定に合わせて切り替わります。図解付きの詳しい手順は <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">GUIDE.md</a>（繁体字中国語）をご覧ください。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Advanced Features & Status Legend -->
+    <section id="advanced" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Workflow &amp; Advanced</span>
+          <h2>ツールバーの状態表示と高度な自動化</h2>
+          <p>キューの状態がひと目でわかる表示と、ヘビーユーザー向けの就寝中の自動リセット・自動送信。</p>
+        </div>
+
+        <div class="two-col">
+          <article class="info-card">
+            <h3>🎛️ ポップアップと状態の色</h3>
+            <p>ツールバーのアイコンをクリックすれば、5 時間セッションと週間の使用量、カウントダウン、キューの一覧をいつでも確認できます。キューの各メッセージは<strong>テキストを直接編集</strong>、<strong>今すぐ送信を試す</strong>、2 段階の確認で削除ができます。</p>
+            <p>ツールバーのアイコンは数字と色でキューの状態を表示します：</p>
+            <div class="status-legend">
+              <span class="legend-item"><span class="dot-badge orange"></span>オレンジ：リセット待ち</span>
+              <span class="legend-item"><span class="dot-badge green"></span>緑：使用量が戻り送信可能</span>
+              <span class="legend-item"><span class="dot-badge red"></span>赤：失敗した項目の確認が必要</span>
+            </div>
+            <p style="margin-top:16px;font-size:14px;color:var(--muted)">
+              💡 同じ会話に複数のメッセージがキューに入っている場合は、Claude の応答が終わるのを待ってから順番に次を復元します。
+            </p>
+          </article>
+
+          <article class="info-card">
+            <h3>🌙 就寝中の自動リセット（任意、初期設定はオフ）</h3>
+            <p>claude.ai の 5 時間セッションは、最初のメッセージを送ったときにカウントダウンが始まります。「自動リセット」をオンにすると、セッション終了時（＋90 秒の余裕）に専用の会話で短いメッセージ（初期値 <code>Hello World!</code>、最も使用量の少ない <strong>Haiku／中</strong> に切り替え）を自動送信し、新しいサイクルをすぐ始めます。</p>
+            <ul class="check-list">
+              <li>Chrome を開いたままにし、claude.ai にログインしたままにする</li>
+              <li>パソコンをスリープさせない（macOS はターミナルで <code>caffeinate -i</code> を実行）</li>
+              <li>スマートフォンからすでに送信した場合や、キューが自動送信中の場合は重ねて送信しない</li>
+              <li>3 回続けて失敗すると一時停止して通知</li>
+            </ul>
+            <div class="code-copy" style="margin-top:14px">
+              <span>caffeinate -i</span>
+              <button type="button" class="copy-btn" data-copy="caffeinate -i">コピー</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & Security -->
+    <section id="privacy" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Privacy &amp; Architecture</span>
+          <h2>100% ローカル動作、透明で検証可能</h2>
+          <p>JavaScript のソースコードはすべて公開。バックエンドサーバーなし、トラッキングなし、会話内容のアップロードもありません。</p>
+        </div>
+
+        <div class="privacy-grid">
+          <article class="privacy-card">
+            <div class="privacy-icon" aria-hidden="true">🔒</div>
+            <div>
+              <h3>データはすべてブラウザ内に</h3>
+              <p>キューのテキスト、使用量のスナップショット、設定は <code>chrome.storage.local</code> に、添付ファイルは拡張機能専用の IndexedDB に保存されます。送信または削除と同時に消去されます。</p>
+            </div>
+          </article>
+
+          <article class="privacy-card">
+            <div class="privacy-icon" aria-hidden="true">🧩</div>
+            <div>
+              <h3>必要最小限の権限</h3>
+              <p>要求する権限は <code>storage</code>、<code>alarms</code>、<code>notifications</code> の 3 つだけ。動作するのは <code>https://claude.ai/*</code> のみで、ほかのサイトには触れません。</p>
+            </div>
+          </article>
+
+          <article class="privacy-card">
+            <div class="privacy-icon" aria-hidden="true">🧭</div>
+            <div>
+              <h3>リクエストの偽装も制限の回避もしない</h3>
+              <p>送信は必ずページ上の入力欄と送信ボタンを通して行い、自分でクリックするのとまったく同じです。claude.ai のチャット API を呼び出したり再送したりしません。</p>
+            </div>
+          </article>
+
+          <article class="privacy-card">
+            <div class="privacy-icon" aria-hidden="true">📝</div>
+            <div>
+              <h3>匿名化されたデバッグログ</h3>
+              <p>デバッグログにはイベントの種類、ID、文字数、添付ファイルのサイズだけを記録し、<strong>メッセージの内容やファイル名は記録しません</strong>。ネットワークリクエストは同一オリジンの使用量 GET と、任意の GitHub バージョン確認だけです。</p>
+            </div>
+          </article>
+        </div>
+
+        <p style="text-align:center;margin-top:26px;font-size:14.5px;color:var(--muted)">
+          詳しくは <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md プライバシーポリシー</a>と <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md テストチェックリスト</a>をご覧ください。
+        </p>
+      </div>
+    </section>
+
+    <!-- Known Limitations & Maintenance -->
+    <section id="limitations" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Transparency</span>
+          <h2>既知の制限とメンテナンス</h2>
+          <p>オープンソースは正直であるべき。以下のケースを事前にご確認ください。claude.ai の画面が変わったときにも、修正箇所をすぐ特定できます。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>現在の対応状況と動作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>対応プラットフォーム</strong></td>
+                <td><code>claude.ai</code> のウェブ版（Projects を含む）のみ。Claude デスクトップアプリ、モバイルアプリ、Claude Code には対応していません。</td>
+              </tr>
+              <tr>
+                <td><strong>添付ファイルの種類</strong></td>
+                <td>パソコンから選択・ドラッグ・貼り付けした画像やファイル（1 ファイル 30MB 以下、最大 20 件、キュー全体で 300MB 以下）。Google Drive／GitHub の連携ファイルや長文の貼り付けから作られた添付は保存できず、通知のうえ通常どおり処理します。</td>
+              </tr>
+              <tr>
+                <td><strong>添付ファイルのみのメッセージ</strong></td>
+                <td>テキストがなく添付ファイルだけのメッセージはキューに入りません（重複送信の検出がテキストの照合に依存するため）。</td>
+              </tr>
+              <tr>
+                <td><strong>自動送信の前提</strong></td>
+                <td>Chrome が開いていて、パソコンがスリープしておらず、ログインしている必要があります。条件を満たさない場合は、次に Chrome を開いたときや復帰時に改めて確認します。自動送信は「間違った会話に送るくらいなら送らない」が原則です。</td>
+              </tr>
+              <tr>
+                <td><strong>claude.ai の画面変更</strong></td>
+                <td>DOM セレクタはすべて <code>src/content/selectors.js</code> に、使用量の解析は <code>src/content/usage.js</code> にまとまっているので、変更に対応しやすくなっています。動かなくなった場合はデバッグログをオンにして、GitHub Issues か Discord で報告してください。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">FAQ</span>
+          <h2>よくある質問</h2>
+          <p>安全性、添付ファイル、スリープ、互換性についての簡単な回答。</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>使用量が増えたり、制限を回避したりしますか？</summary>
+            <div class="faq-body">
+              <p>いいえ。ブロックされたときにメッセージを保存し、使用量が戻ったらページ上の送信ボタンから送るだけです。あとで自分で貼り付けて送信するのとまったく同じです。claude.ai のチャット API を呼び出したり、リクエストを再送したりすることはありません。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>メッセージや添付ファイルはどこに送られますか？</summary>
+            <div class="faq-body">
+              <p>どこにも送られません。キューのテキストはあなたの Chrome の <code>chrome.storage.local</code> に、添付ファイルは拡張機能専用の IndexedDB にだけ保存され、リセット後は claude.ai のページ自体から送信されます。開発者があなたのデータを受け取ることは一切ありません。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>ファイルや画像も送れますか？</summary>
+            <div class="faq-body">
+              <p>はい。使用量に余裕があるときは普段どおりです。上限のときは、パソコンから追加したファイル（ファイル選択、ドラッグ＆ドロップ、画像の貼り付け）がテキストと一緒にキューに入り、リセット後に入力欄へ戻してアップロード完了を待ってから送信します。Google Drive などの連携ファイルは保存できないため、通知のうえ通常どおり処理します。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>パソコンのスリープ中や Chrome を閉じているときは？</summary>
+            <div class="faq-body">
+              <p>Chrome を閉じている間は通知できません。次に Chrome を起動すると、拡張機能がキューからスケジュールを自動で作り直し、リセット時刻を過ぎていればすぐに確認して通知します。スリープ中に逃したスケジュールも、復帰後に自動で実行されます。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>「自動送信」をオンにしても安全ですか？</summary>
+            <div class="faq-body">
+              <p>自動送信は初期設定でオフになっており、オンにする前に確認ダイアログが表示されます。オンにすると、リセット時にタブを自動で開いてテキストを入力しますが、送信前に 3 秒のカウントダウンがありキャンセルできます。元の会話が削除されていたり入力欄に下書きがあったりした場合は、下書きを保護するか送信を止めて通知します。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Edge、Brave、Arc に対応していますか？</summary>
+            <div class="faq-body">
+              <p>これらの Chromium 系ブラウザでも「パッケージ化されていない拡張機能を読み込む」で理論上はインストールできますが、開発とテストは主に Google Chrome 116 以降で行っています。使ってみた結果をぜひ Discord で教えてください！</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>画面の言語を変えるには？</summary>
+            <div class="faq-body">
+              <p>拡張機能は Chrome の表示言語に合わせて切り替わります。日本語、英語、繁体字中国語、簡体字中国語に対応し、それ以外の言語では英語で表示されます。<code>chrome://settings/languages</code> で変更して Chrome を再起動してください。</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community & Open Source CTA -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="cta-banner">
+          <h2>コミュニティに参加して、Claude Queue をもっと良くしよう</h2>
+          <p>
+            claude.ai の画面変更に気づいたとき、新機能のリクエスト、ほかの言語への翻訳の協力、使い方の共有など、Discord への参加や GitHub での Issue / PR をお待ちしています！
+          </p>
+          <div class="cta-actions">
+            <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Discord に参加</a>
+            <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">⭐ Star on GitHub</a>
+            <a href="https://github.com/ivantw829/claude-queue/issues" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">問題の報告・提案</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#" class="brand" style="margin-bottom:8px">
+            <img src="../assets/favicon.svg" alt="" class="brand-icon" width="26" height="26">
+            <span>Claude Queue</span>
+          </a>
+          <div style="margin-top:6px">claude.ai の使用量上限でメッセージを自動キューし、リセットをお知らせするツール</div>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">初心者ガイド（中国語）</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">テストチェックリスト</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT ライセンス</a>
+          <a href="https://discord.gg/yEpS7vSJtv" target="_blank" rel="noopener noreferrer">Discord</a>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        本プロジェクトは MIT License のオープンソースで、「現状のまま」提供され、いかなる保証もありません。Claude Queue は非公式のコミュニティプロジェクトで、Anthropic とは提携・協力・承認の関係にありません。「Claude」は Anthropic の商標です。
+      </div>
+    </div>
+  </footer>
+
+  <script src="../app.js" defer></script>
+</body>
+</html>

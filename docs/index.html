@@ -12,6 +12,11 @@
   <meta name="author" content="ivantw829">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://ivantw829.github.io/claude-queue/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://ivantw829.github.io/claude-queue/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://ivantw829.github.io/claude-queue/zh-CN/">
+  <link rel="alternate" hreflang="en" href="https://ivantw829.github.io/claude-queue/en/">
+  <link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/claude-queue/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://ivantw829.github.io/claude-queue/en/">
 
   <!-- Theme Color -->
   <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
@@ -27,6 +32,9 @@
   <meta property="og:url" content="https://ivantw829.github.io/claude-queue/">
   <meta property="og:site_name" content="Claude Queue">
   <meta property="og:locale" content="zh_TW">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
   <meta property="og:title" content="Claude Queue — claude.ai 用量滿了？先排隊，重置後自動送出">
   <meta property="og:description" content="claude.ai 達 5 小時或每週上限時，自動保存訊息與附件至本機佇列，額度恢復後即時通知並填回原對話。支援睡前自動重設工作階段，免費開源、100% 本機運作。">
   <meta property="og:image" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
@@ -67,7 +75,7 @@
         "alternateName": "Claude Queue Chrome Extension",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "Chrome 116+ (macOS, Windows, Linux)",
-        "softwareVersion": "0.4.2",
+        "softwareVersion": "0.5.0",
         "inLanguage": "zh-TW",
         "url": "https://ivantw829.github.io/claude-queue/",
         "downloadUrl": "https://github.com/ivantw829/claude-queue",
@@ -175,7 +183,7 @@
       <a href="#" class="brand" aria-label="Claude Queue 首頁">
         <img src="./assets/favicon.svg" alt="" class="brand-icon" width="32" height="32">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.4.2</span>
+        <span class="version-tag">v0.5.0</span>
       </a>
 
       <nav aria-label="主要導覽">
@@ -190,6 +198,12 @@
       </nav>
 
       <div class="nav-actions">
+        <select id="lang-select" class="lang-select" aria-label="語言 / Language">
+          <option value="./" data-lang="zh-TW" lang="zh-Hant" selected>繁體中文</option>
+          <option value="./zh-CN/" data-lang="zh-CN" lang="zh-Hans">简体中文</option>
+          <option value="./en/" data-lang="en" lang="en">English</option>
+          <option value="./ja/" data-lang="ja" lang="ja">日本語</option>
+        </select>
         <a href="https://github.com/ivantw829/claude-queue" class="icon-btn" target="_blank" rel="noopener noreferrer" aria-label="GitHub 專案頁面" title="GitHub">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
@@ -226,6 +240,7 @@
             <span>✓ 支援圖片與 PDF 附件</span>
             <span>✓ MIT 開源授權</span>
             <span>✓ 適用 Chrome 116+</span>
+            <span>✓ 介面支援繁中、简中、English、日本語</span>
           </div>
         </div>
 
@@ -242,7 +257,7 @@
               <div class="popup-sim-title">
                 <img src="./assets/favicon.svg" alt="" width="20" height="20" style="border-radius:5px">
                 <span>Claude Queue</span>
-                <span class="version-tag">v0.4.2</span>
+                <span class="version-tag">v0.5.0</span>
               </div>
               <span id="sim-status-pill" class="sim-status-pill full">已達上限</span>
             </div>
@@ -661,6 +676,12 @@
             <summary>支援 Edge、Brave、Arc 嗎？</summary>
             <div class="faq-body">
               <p>這些 Chromium 系瀏覽器理論上都能用「載入未封裝項目」安裝使用，不過目前主要在 Google Chrome 116+ 上開發測試。歡迎在 Discord 分享你的使用結果！</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>怎麼切換介面語言？</summary>
+            <div class="faq-body">
+              <p>擴充功能跟著 Chrome 的顯示語言自動切換，支援繁體中文、簡體中文、英文和日文，其他語言顯示英文。可在 <code>chrome://settings/languages</code> 修改後重新啟動 Chrome。</p>
             </div>
           </details>
         </div>

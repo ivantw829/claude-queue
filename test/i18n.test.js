@@ -79,3 +79,27 @@ test('reset time parsing: Simplified Chinese and Japanese', () => {
   d = at('周一 午前9時');
   assert.deepEqual([d.getDay(), d.getHours()], [1, 9]);
 });
+
+test('guide: every locale links to its own guide page, and each page has the #install anchor', () => {
+  const BASE = 'https://ivantw829.github.io/claude-queue/';
+  for (const loc of LOCALES) {
+    const url = load(loc).guideUrl.message;
+    assert.ok(url.startsWith(BASE), `${loc} guideUrl`);
+    const file = path.join(ROOT, 'docs', url.slice(BASE.length), 'index.html');
+    const html = fs.readFileSync(file, 'utf8');
+    assert.match(html, /id="install"/, `${file} #install`);
+    assert.match(html, new RegExp(`<link rel="canonical" href="${url}">`), `${file} canonical`);
+  }
+});
+
+test('guide: CQ.version.GUIDE_URL follows the UI language', () => {
+  for (const [loc, suffix] of [['en', 'en/'], ['ja', 'ja/'], ['zh_CN', 'zh-CN/'], ['zh_TW', '']]) {
+    const msgs = load(loc);
+    const ctx = { chrome: { i18n: { getMessage: (k) => (msgs[k] ? msgs[k].message : '') } } };
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/shared/version.js'), 'utf8'), ctx);
+    assert.equal(ctx.CQ.version.GUIDE_URL, 'https://ivantw829.github.io/claude-queue/' + suffix);
+    assert.equal(ctx.CQ.version.UPDATE_GUIDE_URL, ctx.CQ.version.GUIDE_URL + '#install');
+  }
+});

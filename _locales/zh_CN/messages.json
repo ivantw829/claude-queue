@@ -8,6 +8,9 @@
   "htmlLang": {
     "message": "zh-Hans"
   },
+  "guideUrl": {
+    "message": "https://ivantw829.github.io/claude-queue/zh-CN/"
+  },
   "estimatedSuffix": {
     "message": "（时间为估计）"
   },

@@ -1,6 +1,118 @@
 (() => {
   'use strict';
 
+  // 0. Language: page language, switcher and "also available in" banner
+  const LANG_KEY = 'claude-queue-docs-lang';
+  const LANG_BANNER_KEY = 'claude-queue-docs-lang-banner-dismissed';
+  const htmlLang = (document.documentElement.lang || '').toLowerCase();
+  const LANG = htmlLang.startsWith('ja')
+    ? 'ja'
+    : htmlLang.startsWith('en')
+      ? 'en'
+      : /hans|cn/.test(htmlLang)
+        ? 'zh-CN'
+        : 'zh-TW';
+
+  const STR = {
+    'zh-TW': {
+      toLight: '切換至淺色模式',
+      toDark: '切換至深色模式',
+      copied: '已複製 ✓',
+      banner: '這份教學也有繁體中文版。',
+      bannerGo: '切換到繁體中文',
+      bannerClose: '關閉',
+    },
+    'zh-CN': {
+      toLight: '切换到浅色模式',
+      toDark: '切换到深色模式',
+      copied: '已复制 ✓',
+      banner: '这份教程也有简体中文版。',
+      bannerGo: '切换到简体中文',
+      bannerClose: '关闭',
+    },
+    en: {
+      toLight: 'Switch to light mode',
+      toDark: 'Switch to dark mode',
+      copied: 'Copied ✓',
+      banner: 'This guide is also available in English.',
+      bannerGo: 'Read in English',
+      bannerClose: 'Close',
+    },
+    ja: {
+      toLight: 'ライトモードに切り替え',
+      toDark: 'ダークモードに切り替え',
+      copied: 'コピーしました ✓',
+      banner: 'このガイドには日本語版もあります。',
+      bannerGo: '日本語で読む',
+      bannerClose: '閉じる',
+    },
+  };
+  const T = STR[LANG];
+
+  const langSelect = document.getElementById('lang-select');
+  if (langSelect) {
+    langSelect.addEventListener('change', () => {
+      const opt = langSelect.selectedOptions[0];
+      try {
+        localStorage.setItem(LANG_KEY, opt.dataset.lang);
+      } catch {}
+      window.location.href = langSelect.value + window.location.hash;
+    });
+  }
+
+  // 瀏覽器語言和這一頁不同、且使用者還沒選過語言時，提示有對應語言的版本（不自動轉址）
+  function preferredLang() {
+    for (const l of navigator.languages || [navigator.language || '']) {
+      const x = String(l).toLowerCase();
+      if (x.startsWith('zh')) return /tw|hk|mo|hant/.test(x) ? 'zh-TW' : 'zh-CN';
+      if (x.startsWith('ja')) return 'ja';
+      if (x.startsWith('en')) return 'en';
+    }
+    return 'en';
+  }
+  (function langBanner() {
+    if (!langSelect) return;
+    let chosen = null;
+    let dismissed = null;
+    try {
+      chosen = localStorage.getItem(LANG_KEY);
+      dismissed = localStorage.getItem(LANG_BANNER_KEY);
+    } catch {}
+    const want = preferredLang();
+    if (chosen || dismissed === want || want === LANG) return;
+    const opt = Array.from(langSelect.options).find((o) => o.dataset.lang === want);
+    if (!opt) return;
+    const s = STR[want];
+    const bar = document.createElement('div');
+    bar.className = 'lang-banner';
+    bar.lang = opt.lang;
+    const text = document.createElement('span');
+    text.textContent = s.banner;
+    const go = document.createElement('a');
+    go.href = opt.value;
+    go.textContent = s.bannerGo;
+    go.addEventListener('click', (e) => {
+      e.preventDefault();
+      try {
+        localStorage.setItem(LANG_KEY, want);
+      } catch {}
+      window.location.href = opt.value + window.location.hash;
+    });
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'lang-banner-close';
+    close.setAttribute('aria-label', s.bannerClose);
+    close.textContent = '×';
+    close.addEventListener('click', () => {
+      try {
+        localStorage.setItem(LANG_BANNER_KEY, want);
+      } catch {}
+      bar.remove();
+    });
+    bar.append(text, go, close);
+    document.body.prepend(bar);
+  })();
+
   // 1. Theme Toggle (Light / Dark with system preference fallback)
   const root = document.documentElement;
   const themeBtn = document.getElementById('theme-toggle');
@@ -15,7 +127,7 @@
   function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
     if (themeBtn) {
-      themeBtn.setAttribute('aria-label', theme === 'dark' ? '切換至淺色模式' : '切換至深色模式');
+      themeBtn.setAttribute('aria-label', theme === 'dark' ? T.toLight : T.toDark);
       themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
     }
   }
@@ -57,47 +169,38 @@
   const simActionBtn = document.getElementById('sim-action-btn');
   const simToastText = document.getElementById('sim-toast-text');
 
-  const SIM_STATES = {
-    full: {
-      pillText: '已達上限',
-      pillClass: 'sim-status-pill full',
-      pct: '100%',
-      barWidth: '100%',
-      barClass: 'sim-fill full',
-      sub: '預計 18:30 重置（剩餘 24 分鐘）',
-      itemReady: false,
-      badgeText: '等待重置',
-      badgeClass: 'sim-badge waiting',
-      actionText: '立即嘗試',
-      toast: '<strong>已排入佇列：</strong>確認存檔成功，將於 18:30 重置後通知你。',
+  const SIM_TEXT = {
+    'zh-TW': {
+      full: ['已達上限', '預計 18:30 重置（剩餘 24 分鐘）', '等待重置', '立即嘗試', '<strong>已排入佇列：</strong>確認存檔成功，將於 18:30 重置後通知你。'],
+      ready: ['額度已恢復', '5 小時工作階段已重置，可開始送出', '可送出', '開啟原對話並填回', '<strong>🔔 桌面通知：</strong>Claude 額度已重置！點擊自動填回文字與附件。'],
+      sent: ['運作正常', '新工作階段倒數中（4 小時 59 分後重置）', '已送出', '重新示範', '<strong>✓ 送出完成：</strong>已確認訊息出現在對話中，並清除本機暫存附件。'],
     },
-    ready: {
-      pillText: '額度已恢復',
-      pillClass: 'sim-status-pill ready',
-      pct: '0%',
-      barWidth: '4%',
-      barClass: 'sim-fill ok',
-      sub: '5 小時工作階段已重置，可開始送出',
-      itemReady: true,
-      badgeText: '可送出',
-      badgeClass: 'sim-badge ready',
-      actionText: '開啟原對話並填回',
-      toast: '<strong>🔔 桌面通知：</strong>Claude 額度已重置！點擊自動填回文字與附件。',
+    'zh-CN': {
+      full: ['已达上限', '预计 18:30 重置（剩余 24 分钟）', '等待重置', '立即尝试', '<strong>已排入队列：</strong>确认保存成功，将在 18:30 重置后通知你。'],
+      ready: ['额度已恢复', '5 小时会话已重置，可以开始发送', '可发送', '打开原对话并填回', '<strong>🔔 桌面通知：</strong>Claude 额度已重置！点击自动填回文字与附件。'],
+      sent: ['运行正常', '新会话倒计时中（4 小时 59 分后重置）', '已发送', '重新演示', '<strong>✓ 发送完成：</strong>已确认消息出现在对话中，并清除本地暂存附件。'],
     },
-    sent: {
-      pillText: '運作正常',
-      pillClass: 'sim-status-pill ready',
-      pct: '8%',
-      barWidth: '8%',
-      barClass: 'sim-fill accent',
-      sub: '新工作階段倒數中（4 小時 59 分後重置）',
-      itemReady: false,
-      badgeText: '已送出',
-      badgeClass: 'sim-badge sent',
-      actionText: '重新示範',
-      toast: '<strong>✓ 送出完成：</strong>已確認訊息出現在對話中，並清除本機暫存附件。',
+    en: {
+      full: ['Limit reached', 'Resets at 18:30 (24 min left)', 'Waiting', 'Try now', '<strong>Queued:</strong> saved successfully. You\'ll be notified after the 18:30 reset.'],
+      ready: ['Usage restored', 'The 5-hour session has reset; ready to send', 'Ready', 'Open chat & restore', '<strong>🔔 Desktop notification:</strong> Claude usage has reset! Click to restore the text and attachments.'],
+      sent: ['All good', 'New session counting down (resets in 4h 59m)', 'Sent', 'Replay demo', '<strong>✓ Sent:</strong> the message appeared in the conversation and the local attachment copy was deleted.'],
     },
+    ja: {
+      full: ['上限に到達', '18:30 にリセット予定（残り 24 分）', 'リセット待ち', '今すぐ試す', '<strong>キューに追加：</strong>保存を確認しました。18:30 のリセット後にお知らせします。'],
+      ready: ['利用可能', '5 時間セッションがリセットされ、送信できます', '送信可能', '元の会話を開いて復元', '<strong>🔔 デスクトップ通知：</strong>Claude の使用量がリセットされました！クリックでテキストと添付ファイルを復元。'],
+      sent: ['正常に動作中', '新しいセッションのカウントダウン中（4 時間 59 分後にリセット）', '送信済み', 'もう一度デモ', '<strong>✓ 送信完了：</strong>会話にメッセージが表示されたことを確認し、ローカルの一時添付ファイルを削除しました。'],
+    },
+  }[LANG];
+  const SIM_STYLE = {
+    full: { pillClass: 'sim-status-pill full', pct: '100%', barWidth: '100%', barClass: 'sim-fill full', itemReady: false, badgeClass: 'sim-badge waiting' },
+    ready: { pillClass: 'sim-status-pill ready', pct: '0%', barWidth: '4%', barClass: 'sim-fill ok', itemReady: true, badgeClass: 'sim-badge ready' },
+    sent: { pillClass: 'sim-status-pill ready', pct: '8%', barWidth: '8%', barClass: 'sim-fill accent', itemReady: false, badgeClass: 'sim-badge sent' },
   };
+  const SIM_STATES = {};
+  for (const [key, st] of Object.entries(SIM_STYLE)) {
+    const [pillText, sub, badgeText, actionText, toast] = SIM_TEXT[key];
+    SIM_STATES[key] = { ...st, pillText, sub, badgeText, actionText, toast };
+  }
 
   function setSimState(stateKey) {
     const s = SIM_STATES[stateKey];
@@ -160,7 +263,7 @@
       try {
         await navigator.clipboard.writeText(text);
         const orig = btn.textContent;
-        btn.textContent = '已複製 ✓';
+        btn.textContent = T.copied;
         setTimeout(() => {
           btn.textContent = orig;
         }, 1600);
@@ -173,7 +276,7 @@
         document.execCommand('copy');
         document.body.removeChild(area);
         const orig = btn.textContent;
-        btn.textContent = '已複製 ✓';
+        btn.textContent = T.copied;
         setTimeout(() => {
           btn.textContent = orig;
         }, 1600);
