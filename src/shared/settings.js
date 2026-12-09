@@ -14,6 +14,7 @@
     autoResetEffort: 'medium', // 自動重設的投入程度：none（不調整）/ low / medium / high / xhigh / max
     notifications: true, // 桌面通知
     pollMinutes: 2, // 用量輪詢頻率（分鐘）
+    badgeMode: 'off', // 佇列是空的時候，工具列徽章顯示什麼：off / percent（工作階段用量）/ countdown（離重置多久）
     updateCheck: true, // 每天檢查一次 GitHub 上有沒有新版本（只有從 GitHub 安裝時才會檢查）
     debugLog: false, // 記錄 debug log
     debugSimulate: false, // 模擬「用量已滿」
@@ -23,6 +24,7 @@
 
   const RESET_MODELS = ['none', 'haiku', 'sonnet', 'opus'];
   const RESET_EFFORTS = ['none', 'low', 'medium', 'high', 'xhigh', 'max'];
+  const BADGE_MODES = ['off', 'percent', 'countdown'];
 
   let cache = { ...DEFAULTS };
   const listeners = new Set();
@@ -34,6 +36,7 @@
     s.autoResetText = String(s.autoResetText || '').trim().slice(0, 200) || DEFAULTS.autoResetText;
     if (!RESET_MODELS.includes(s.autoResetModel)) s.autoResetModel = DEFAULTS.autoResetModel;
     if (!RESET_EFFORTS.includes(s.autoResetEffort)) s.autoResetEffort = DEFAULTS.autoResetEffort;
+    if (!BADGE_MODES.includes(s.badgeMode)) s.badgeMode = DEFAULTS.badgeMode;
     return s;
   }
 
@@ -74,5 +77,5 @@
 
   const ready = load().catch(() => cache);
 
-  CQ.settings = { DEFAULTS, RESET_MODELS, RESET_EFFORTS, normalize, load, get, update, onChange, ready };
+  CQ.settings = { DEFAULTS, RESET_MODELS, RESET_EFFORTS, BADGE_MODES, normalize, load, get, update, onChange, ready };
 })(globalThis);

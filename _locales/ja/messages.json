@@ -718,5 +718,20 @@
   },
   "planLine": {
     "message": "プラン: {plan}"
+  },
+  "optBadgeMode": {
+    "message": "キューが空のときのツールバーバッジ"
+  },
+  "optBadgeModeDesc": {
+    "message": "キューにメッセージがある間は、常に件数を表示します。"
+  },
+  "optBadgeOff": {
+    "message": "表示しない"
+  },
+  "optBadgePercent": {
+    "message": "セッション使用量（%）"
+  },
+  "optBadgeCountdown": {
+    "message": "セッションのリセットまでの時間"
   }
 }

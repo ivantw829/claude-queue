@@ -108,5 +108,28 @@
     return { kind: 'soon', time: next || null };
   }
 
-  CQ.session = { hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus };
+  /**
+   * 佇列是空的時候，工具列徽章要顯示的文字（最多 4 個字元）。
+   * mode：'percent' → 工作階段用量「82%」；'countdown' → 離工作階段重置「2:05」（小時:分）或「45m」。
+   * 沒有資料、沒有進行中的工作階段（倒數模式）時回傳空字串。
+   * @returns {{ text: string, full: boolean }}
+   */
+  function badgeInfo(snap, mode, now = Date.now()) {
+    const none = { text: '', full: false };
+    const b = snap && snap.session;
+    if (!b || b.pct == null || (mode !== 'percent' && mode !== 'countdown')) return none;
+    const end = Number(b.resetsAt) || 0;
+    const ended = end > 0 && end <= now; // 工作階段已結束，快照還沒更新
+    const full = isBlocking(b, now);
+    if (mode === 'percent') {
+      const pct = ended ? 0 : Math.max(0, Math.min(100, Math.round(b.pct)));
+      return { text: pct + '%', full };
+    }
+    if (!end || ended) return none;
+    const mins = Math.max(1, Math.ceil((end - now) / 60000));
+    const text = mins >= 60 ? Math.floor(mins / 60) + ':' + String(mins % 60).padStart(2, '0') : mins + 'm';
+    return { text, full };
+  }
+
+  CQ.session = { hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus, badgeInfo };
 })(globalThis);

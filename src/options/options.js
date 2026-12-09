@@ -30,6 +30,7 @@
     $('autoResetModel').value = s.autoResetModel;
     $('autoResetEffort').value = s.autoResetEffort;
     $('pollMinutes').value = s.pollMinutes;
+    $('badgeMode').value = s.badgeMode;
     $('debugLog').checked = s.debugLog;
     $('debugSimulate').checked = s.debugSimulate;
     $('debugSimulateMinutes').value = s.debugSimulateMinutes;
@@ -75,6 +76,7 @@
   $('notifications').addEventListener('change', (e) => save({ notifications: e.target.checked }));
   $('updateCheck').addEventListener('change', (e) => save({ updateCheck: e.target.checked }));
   $('pollMinutes').addEventListener('change', (e) => save({ pollMinutes: Number(e.target.value) }));
+  $('badgeMode').addEventListener('change', (e) => save({ badgeMode: e.target.value }));
   $('debugLog').addEventListener('change', (e) => save({ debugLog: e.target.checked }));
   $('debugSimulate').addEventListener('change', (e) => {
     const minutes = Number($('debugSimulateMinutes').value) || 2;

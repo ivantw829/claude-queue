@@ -117,15 +117,48 @@ async function addSentId(id) {
 
 // ─────────────────────────── badge ───────────────────────────
 
+let badgeSeq = 0;
+function setBadge(text, color) {
+  Promise.resolve(chrome.action.setBadgeText({ text })).catch(() => {});
+  Promise.resolve(chrome.action.setBadgeBackgroundColor({ color })).catch(() => {});
+}
+
 function updateBadge(queue) {
   // 自動重設的項目是內部工作，不算在徽章數字裡
   const active = queue.filter((i) => i.status !== STATUS.SENT && !i.keepalive);
-  const text = active.length ? String(active.length) : '';
-  let color = '#d97757';
-  if (active.some((i) => i.status === STATUS.FAILED)) color = '#c0392b';
-  else if (active.some((i) => i.status === STATUS.READY)) color = '#2e8b57';
-  chrome.action.setBadgeText({ text }).catch(() => {});
-  chrome.action.setBadgeBackgroundColor({ color }).catch(() => {});
+  const seq = ++badgeSeq;
+  if (active.length) {
+    let color = '#d97757';
+    if (active.some((i) => i.status === STATUS.FAILED)) color = '#c0392b';
+    else if (active.some((i) => i.status === STATUS.READY)) color = '#2e8b57';
+    setBadge(String(active.length), color);
+    chrome.alarms.clear(ALARMS.BADGE).catch(() => {});
+    return;
+  }
+  idleBadge(seq).catch((e) => log.warn('badge update failed', { error: e.message }));
+}
+
+/**
+ * 佇列是空的：依設定顯示工作階段用量或離重置的時間（預設不顯示）。
+ * 倒數模式靠每分鐘一次的 alarm 更新；其他情況不建立 alarm，不會平白喚醒 SW。
+ * seq：讀設定與用量是非同步的，期間佇列又變動的話就放棄這次（以較新的為準）。
+ */
+async function idleBadge(seq) {
+  const settings = await CQ.settings.load();
+  const info = CQ.session.badgeInfo(await getVal(K.USAGE, null), settings.badgeMode);
+  if (seq !== badgeSeq) return;
+  setBadge(info.text, info.full ? '#c0392b' : '#6b6760');
+  if (settings.badgeMode === 'countdown' && info.text) {
+    if (!(await chrome.alarms.get(ALARMS.BADGE))) {
+      await chrome.alarms.create(ALARMS.BADGE, { delayInMinutes: 1, periodInMinutes: 1 });
+    }
+  } else {
+    await chrome.alarms.clear(ALARMS.BADGE);
+  }
+}
+
+async function refreshBadge() {
+  updateBadge(await getQueue());
 }
 
 // ─────────────────────────── alarms ───────────────────────────
@@ -931,6 +964,8 @@ chrome.alarms.onAlarm.addListener((alarm) => {
     handleKeepaliveAlarm().catch((e) => log.error('keepalive alarm failed', e));
   } else if (alarm.name === ALARMS.UPDATE_CHECK) {
     checkForUpdate('alarm').catch((e) => log.error('update check failed', e));
+  } else if (alarm.name === ALARMS.BADGE) {
+    refreshBadge().catch(() => {});
   }
 });
 
@@ -938,6 +973,9 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   const ch = area === 'local' && changes[K.SETTINGS];
   if (!ch) return;
+  if ((ch.oldValue && ch.oldValue.badgeMode) !== (ch.newValue && ch.newValue.badgeMode)) {
+    refreshBadge().catch(() => {});
+  }
   // 設定頁開關「自動檢查新版本」：打開時馬上查一次
   const updBefore = !ch.oldValue || ch.oldValue.updateCheck !== false;
   const updAfter = !ch.newValue || ch.newValue.updateCheck !== false;
@@ -1324,6 +1362,7 @@ const handlers = {
   async [MSG.USAGE_SNAPSHOT]({ snapshot }) {
     if (!snapshot || typeof snapshot !== 'object') return { ok: false };
     await chrome.storage.local.set({ [K.USAGE]: snapshot });
+    refreshBadge().catch(() => {});
     // 輪詢時發現已恢復 → 提早把等待中的項目標為 ready
     const trusted = ['api', 'simulated'].includes(snapshot.source);
     if (snapshot.full === false && trusted) {
