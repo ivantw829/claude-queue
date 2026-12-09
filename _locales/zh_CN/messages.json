@@ -805,5 +805,29 @@
   },
   "metaStale": {
     "message": "已经放超过 {days} 天，不会自动发送。要发送请点击“立即尝试”。"
+  },
+  "optAutoResetWindow": {
+    "message": "只在这个时段自动重设"
+  },
+  "optAutoResetWindowDesc": {
+    "message": "时段外不会发送。会话在时段外结束的话，等时段开始才发送，所以每天的第一个会话会从这个时间开始。使用这台电脑的时间；结束时间可以早于开始时间，表示跨过午夜。"
+  },
+  "optAutoResetWeeklyMax": {
+    "message": "每周用量达到多少就暂停"
+  },
+  "optAutoResetWeeklyMaxDesc": {
+    "message": "每条自动重设消息都会用掉一点每周额度。超过这个百分比就不再发送，等每周额度重置。填 0 表示不限制。"
+  },
+  "popupKeepaliveWeeklyThreshold": {
+    "message": "自动重设：每周用量已达 {pct}% 以上，暂停中"
+  },
+  "popupKeepaliveOutsideWindow": {
+    "message": "自动重设：开启 · 现在不在设定的时段，约 {time} 发送"
+  },
+  "kaResultWeeklyThreshold": {
+    "message": "每周用量超过设定的百分比，不发送"
+  },
+  "kaResultOutsideWindow": {
+    "message": "不在设定的时段，不发送"
   }
 }

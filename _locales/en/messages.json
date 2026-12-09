@@ -805,5 +805,29 @@
   },
   "metaStale": {
     "message": "Left unsent for more than {days} day(s), so it will not be sent automatically. Press Try now to send it."
+  },
+  "optAutoResetWindow": {
+    "message": "Only during these hours"
+  },
+  "optAutoResetWindowDesc": {
+    "message": "Outside these hours nothing is sent. If a session ends outside them, the message goes out when the hours begin, so your first session of the day starts then. Uses this computer's clock; the end may be earlier than the start to cross midnight."
+  },
+  "optAutoResetWeeklyMax": {
+    "message": "Pause when weekly usage reaches"
+  },
+  "optAutoResetWeeklyMaxDesc": {
+    "message": "Each auto-reset message uses a little of the weekly limit. Above this percentage nothing is sent until the weekly limit resets. 0 means no limit."
+  },
+  "popupKeepaliveWeeklyThreshold": {
+    "message": "Auto reset: paused, weekly usage is at {pct}% or more"
+  },
+  "popupKeepaliveOutsideWindow": {
+    "message": "Auto reset: on · outside the set hours, sends around {time}"
+  },
+  "kaResultWeeklyThreshold": {
+    "message": "Weekly usage above the set percentage; not sending"
+  },
+  "kaResultOutsideWindow": {
+    "message": "Outside the set hours; not sending"
   }
 }

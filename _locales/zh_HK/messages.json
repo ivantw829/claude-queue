@@ -805,5 +805,29 @@
   },
   "metaStale": {
     "message": "已經放超過 {days} 天，不會自動送出。要送請按「立即嘗試」。"
+  },
+  "optAutoResetWindow": {
+    "message": "只在這個時段自動重設"
+  },
+  "optAutoResetWindowDesc": {
+    "message": "時段外不會送出。工作階段在時段外結束的話，等時段開始才送，所以每天的第一個工作階段會從這個時間開始。使用這台電腦的時間；結束時間可以早於開始時間，表示跨過午夜。"
+  },
+  "optAutoResetWeeklyMax": {
+    "message": "每週用量達到多少就暫停"
+  },
+  "optAutoResetWeeklyMaxDesc": {
+    "message": "每則自動重設訊息都會用掉一點每週額度。超過這個百分比就不再送，等每週額度重置。填 0 表示不限制。"
+  },
+  "popupKeepaliveWeeklyThreshold": {
+    "message": "自動重設：每週用量已達 {pct}% 以上，暫停中"
+  },
+  "popupKeepaliveOutsideWindow": {
+    "message": "自動重設：開啟 · 現在不在設定的時段，約 {time} 送出"
+  },
+  "kaResultWeeklyThreshold": {
+    "message": "每週用量超過設定的百分比，不送"
+  },
+  "kaResultOutsideWindow": {
+    "message": "不在設定的時段，不送"
   }
 }

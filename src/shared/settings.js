@@ -12,6 +12,10 @@
     autoResetText: 'Hello World!', // 自動重設送出的文字（可在設定頁修改）
     autoResetModel: 'haiku', // 自動重設在專用對話使用的模型：none（不切換）/ haiku / sonnet / opus
     autoResetEffort: 'medium', // 自動重設的投入程度：none（不調整）/ low / medium / high / xhigh / max
+    autoResetWindow: false, // 自動重設只在指定時段內送出
+    autoResetFrom: '06:00', // 時段開始（電腦的本地時間，HH:MM）
+    autoResetTo: '23:00', // 時段結束；比開始早表示跨過午夜
+    autoResetWeeklyMax: 0, // 每週用量達到這個百分比就暫停自動重設（0＝不限制）
     notifications: true, // 桌面通知
     pollMinutes: 2, // 用量輪詢頻率（分鐘）
     staleDays: 3, // 額度重置後超過這麼多天還沒送出的訊息，不再自動送出（0＝不限制）
@@ -48,6 +52,15 @@
     if (!RESET_MODELS.includes(s.autoResetModel)) s.autoResetModel = DEFAULTS.autoResetModel;
     if (!RESET_EFFORTS.includes(s.autoResetEffort)) s.autoResetEffort = DEFAULTS.autoResetEffort;
     if (!BADGE_MODES.includes(s.badgeMode)) s.badgeMode = DEFAULTS.badgeMode;
+    const hm = (v, d) => {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || '').trim());
+      if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return d;
+      return m[1].padStart(2, '0') + ':' + m[2];
+    };
+    s.autoResetWindow = !!s.autoResetWindow;
+    s.autoResetFrom = hm(s.autoResetFrom, DEFAULTS.autoResetFrom);
+    s.autoResetTo = hm(s.autoResetTo, DEFAULTS.autoResetTo);
+    s.autoResetWeeklyMax = Math.min(99, Math.max(0, Math.round(Number(s.autoResetWeeklyMax)) || 0));
     const stale = Number(s.staleDays);
     s.staleDays = Number.isFinite(stale) ? Math.min(30, Math.max(0, Math.round(stale))) : DEFAULTS.staleDays;
     s.usageWarn = !!s.usageWarn;

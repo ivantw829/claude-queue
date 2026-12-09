@@ -365,13 +365,20 @@
     }
     el.hidden = false;
     const st = keepalive || {};
-    const s = CQ.session.keepaliveStatus(usage, st, { queue, alarmAt, pollMs });
+    const s = CQ.session.keepaliveStatus(usage, st, {
+      queue,
+      alarmAt,
+      pollMs,
+      check: CQ.session.keepaliveOptions(CQ.settings.get())
+    });
     const time = s.time ? formatClock(s.time) : '?';
     let text = {
       paused: () => t('popupKeepalivePaused'),
       sending: () => t('popupKeepaliveSending'),
       next: () => t('popupKeepaliveNext', { time }),
       'weekly-full': () => t('popupKeepaliveWeeklyFull', { time }),
+      'weekly-threshold': () => t('popupKeepaliveWeeklyThreshold', { pct: CQ.settings.get().autoResetWeeklyMax }),
+      'outside-window': () => t('popupKeepaliveOutsideWindow', { time }),
       'no-data': () => t('popupKeepaliveNoData'),
       'queue-busy': () => t('popupKeepaliveQueueBusy'),
       cooldown: () => t('popupKeepaliveCooldown', { time }),
