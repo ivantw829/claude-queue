@@ -23,6 +23,17 @@
         <div class="danger-box" data-i18n="optAutoSendWarning"></div>
 
         <label class="row">
+          <span class="grow">
+            <strong data-i18n="optStaleDays"></strong>
+            <span class="desc" data-i18n="optStaleDaysDesc"></span>
+          </span>
+          <span class="inline">
+            <input type="number" id="staleDays" min="0" max="30" step="1" />
+            <span data-i18n="optDays"></span>
+          </span>
+        </label>
+
+        <label class="row">
           <input type="checkbox" id="notifications" />
           <span>
             <strong data-i18n="optNotifications"></strong>

@@ -793,5 +793,17 @@
   },
   "metaManualOnly": {
     "message": "这条不会自动发送，要发送时请点击“立即尝试”。"
+  },
+  "optStaleDays": {
+    "message": "放太久的消息不自动发送"
+  },
+  "optStaleDaysDesc": {
+    "message": "额度重置后超过这个天数还没发送的消息（例如电脑关机好几天），不再自动发送，要你自己点击“立即尝试”。填 0 表示不限制。只在开启自动发送时有作用。"
+  },
+  "optDays": {
+    "message": "天"
+  },
+  "metaStale": {
+    "message": "已经放超过 {days} 天，不会自动发送。要发送请点击“立即尝试”。"
   }
 }
