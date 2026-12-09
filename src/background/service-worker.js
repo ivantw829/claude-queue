@@ -326,7 +326,15 @@ async function markReady(ids, { unverified }) {
   const settings = await CQ.settings.load();
   const body = t(unverified ? 'notifyReadyBodyUnverified' : 'notifyReadyBody', { count: changed });
   if (settings.autoSend) {
-    await notify(NOTIFY_READY, t('notifyReadyTitle'), t('notifyAutoSendBody', { count: changed }));
+    // 被標成「要我確認」等不會自動送出的項目不算進「將自動送出」的則數
+    const q = await getQueue();
+    const now = Date.now();
+    const auto = q.filter((i) => ids.includes(i.id) && isAutoEligible({ ...i, restoring: null }, q, now)).length;
+    await notify(
+      NOTIFY_READY,
+      t('notifyReadyTitle'),
+      auto ? t('notifyAutoSendBody', { count: auto }) : body
+    );
     await openNext('auto');
   } else {
     await notify(NOTIFY_READY, t('notifyReadyTitle'), body);
@@ -425,13 +433,13 @@ async function notifyAutoFailed(item, reason) {
 
 /**
  * 可以被「自動」開啟還原的項目：
- *  - ready、沒有送出鎖定、不是草稿
+ *  - ready、沒有送出鎖定、不是草稿、沒有被使用者標成「這則要我確認」（manualOnly）
  *  - 沒有正在某個分頁還原中（倒數中等，避免同一則被開兩次）
  *  - 不在等待新對話網址（新對話群組的後續項目要等第一則建立對話後才知道要送去哪）
  *  - 同一個新對話群組中，前面沒有尚未送出的項目（確保依序送進同一個對話）
  */
 function isAutoEligible(item, queue, now = Date.now()) {
-  if (item.status !== STATUS.READY || item.claim || item.draft) return false;
+  if (item.status !== STATUS.READY || item.claim || item.draft || item.manualOnly) return false;
   if (item.restoring && now - item.restoring.at < RESTORING_TTL_MS) return false;
   if (item.awaitRebind) return false;
   if (item.newChatGroup) {
@@ -1135,16 +1143,34 @@ const handlers = {
     };
   },
 
-  async [MSG.QUEUE_UPDATE]({ id, text }) {
-    if (typeof text !== 'string' || !text.trim()) return { ok: false, error: 'empty text' };
+  /**
+   * 修改項目：text（文字）、manualOnly（這則要我確認，不自動送出）。兩個都是選填，至少要有一個。
+   * manualOnly 套用到整個新對話群組（它們要依序送進同一個對話，不能一半自動一半手動）。
+   */
+  async [MSG.QUEUE_UPDATE]({ id, text, manualOnly }) {
+    const hasText = text !== undefined;
+    const hasFlag = typeof manualOnly === 'boolean';
+    if (!hasText && !hasFlag) return { ok: false, error: 'nothing to update' };
+    if (hasText && (typeof text !== 'string' || !text.trim())) return { ok: false, error: 'empty text' };
+    if (hasText && text.length > 200000) return { ok: false, error: 'text too long' };
     return locked(async () => {
       const q = await getQueue();
       const it = q.find((i) => i.id === id);
       if (!it) return { ok: false, error: 'not found' };
       if (it.claim) return { ok: false, error: 'sending' };
-      it.text = text;
+      if (hasFlag && it.keepalive) return { ok: false, error: 'not allowed' };
+      if (hasText) it.text = text;
+      if (hasFlag) {
+        const group = it.newChatGroup ? q.filter((o) => o.newChatGroup === it.newChatGroup) : [it];
+        if (group.some((o) => o.claim)) return { ok: false, error: 'sending' };
+        for (const o of group) o.manualOnly = manualOnly;
+      }
       await saveQueue(q);
       return { ok: true };
+    }).then(async (res) => {
+      // 改回自動送出、而且已經可以送 → 不用等下一次重置檢查
+      if (res.ok && manualOnly === false) await continueAuto();
+      return res;
     });
   },
 
