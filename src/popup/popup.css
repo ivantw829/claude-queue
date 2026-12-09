@@ -88,3 +88,5 @@ ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: col
 .error { color: var(--err); margin-top: 2px; }
 .actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .est { color: var(--warn); font-weight: 600; }
+
+.plan-line { margin-bottom: 8px; font-weight: 600; }

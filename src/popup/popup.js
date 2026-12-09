@@ -44,7 +44,19 @@
       : '';
   }
 
+  function planLabel(plan) {
+    if (!plan || plan.kind === 'unknown') return '';
+    const name = {
+      free: 'Free', pro: 'Pro', max: 'Max', ultra: 'Ultra', team: 'Team', enterprise: 'Enterprise'
+    }[plan.kind];
+    return name ? name + (plan.tier ? ` ${plan.tier}` : '') : '';
+  }
+
   function renderUsage() {
+    const planEl = document.getElementById('planLine');
+    const label = planLabel(usage && usage.plan);
+    planEl.hidden = !label;
+    planEl.textContent = label ? t('planLine', { plan: label }) : '';
     renderMeter(document.getElementById('sessionMeter'), usage && usage.session);
     renderMeter(document.getElementById('weeklyMeter'), usage && usage.weekly);
 

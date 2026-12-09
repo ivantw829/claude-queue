@@ -715,5 +715,8 @@
   },
   "optGuideLink": {
     "message": "Beginner's guide: from installing to using"
+  },
+  "planLine": {
+    "message": "Plan: {plan}"
   }
 }
