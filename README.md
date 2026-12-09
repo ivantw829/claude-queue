@@ -204,6 +204,7 @@ claude.ai 可能改了內部端點。擴充功能會改用頁面提示文字判�
 
 - [設計原則](#設計原則)
 - [從原始碼安裝與測試](#從原始碼安裝與測試)
+- [使用教學網站](#使用教學網站docs)
 - [運作方式](#運作方式)
 - [邊緣情況](#邊緣情況)
 - [資料儲存與網路請求](#資料儲存與網路請求)
@@ -231,9 +232,21 @@ node --test test/                                               # 全部單元�
 for f in $(find src -name '*.js'); do node --check "$f"; done   # 語法檢查
 python3 -m http.server 8765                                     # 再開 http://localhost:8765/test/harness/index.html
 scripts/build-store.sh                                          # 產生上架用的 zip（會先跑檢查與測試）
+(cd docs && python3 -m http.server 8799)                        # 預覽使用教學網站 http://localhost:8799/
+scripts/og-image/build.sh                                       # 用無頭 Chrome 重新產生教學網站的四張預覽圖
 ```
 
-`test/harness/index.html` 會在模擬的 claude.ai 頁面上，用真正的 ProseMirror 編輯器執行 content script。手動測試清單與模擬「用量已滿」的方法見 [TESTING.md](TESTING.md)。
+`test/harness/index.html` 會在模擬的 claude.ai 頁面上，用真正的 ProseMirror 編輯器執行 content script。工具列視窗與設定頁會在載入時呼叫 `chrome.*`，不能直接在一般分頁開啟，請改用 `test/harness/preview.html?page=popup&lang=zh_TW`（或 `page=options`），它會用模擬的 `chrome` 物件與範例佇列載入真正的頁面。手動測試清單與模擬「用量已滿」的方法見 [TESTING.md](TESTING.md)。
+
+### 使用教學網站（`docs/`）
+
+使用教學發布在 GitHub Pages，推送 `main` 就會重新部署。四種語言各是一份手寫的頁面：`docs/index.html`（繁體中文）、`docs/en/`、`docs/ja/`、`docs/zh-CN/`，共用 `docs/styles.css` 與 `docs/app.js`。改內容時四個頁面都要改。
+
+- 配色沿用工具列視窗（`src/popup/popup.css`），圖示是 CSS mask，不用 emoji
+- 首頁示意圖、時間軸與 `app.js` 的模擬文字都用同一組時間（18:06 用量已滿、18:30 重置），改其中一個要一起改
+- 每頁的 JSON-LD `FAQPage` 必須和頁面上的常見問題逐字一致
+- 擴充功能的通知會連到 `#install` 錨點，每個語言的頁面都要保留
+- 每種語言各有一張 1200×630 的預覽圖（`docs/assets/og-image*.png`），由 `scripts/og-image/template.html` 產生，版面照教學網站首頁畫：左邊是標語，右邊是工具列視窗示意，底部是 18:06 → 18:30 → 18:31 的時間軸。改了網站的配色、示意圖或時間軸，就要更新範本並重跑 `scripts/og-image/build.sh`，產生後逐張檢查，因為各語言的文字長度不同、斷行位置也不同
 
 ## 運作方式
 
@@ -376,8 +389,13 @@ src/
   popup/                     工具列彈出視窗
   options/                   設定頁
 test/                        單元測試與瀏覽器測試頁（test/harness/）
-docs/                        使用教學網站（GitHub Pages，四種語言）
-scripts/                     上架 zip 與教學網站預覽圖的產生腳本
+docs/                        使用教學網站（GitHub Pages）
+  index.html                 繁體中文（en/、ja/、zh-CN/ 是其他語言）
+  styles.css、app.js         四個語言共用的樣式與互動
+  assets/                    圖示與各語言的預覽圖（og-image*.png）
+scripts/
+  build-store.sh             產生上架用的 zip
+  og-image/                  預覽圖範本與產生腳本
 store/STORE_LISTING.md       Chrome 線上應用程式商店的上架文字
 GUIDE.md                     新手教學（繁體中文）
 PRIVACY.md                   隱私權政策
@@ -422,6 +440,7 @@ TESTING.md                   手動測試清單
   - 介面文字與 i18n 結構
   - 圖示（用程式產生）
   - README 與手動測試清單
+  - 四種語言的使用教學網站與預覽圖
   - 交付前的自我測試：單元測試、在真正 ProseMirror 編輯器上的操作測試、以模擬 chrome API 測試 service worker 流程（詳見 [TESTING.md](TESTING.md) 最後一節）
 
 AI 寫的程式碼一樣可能有錯，claude.ai 的內部結構也隨時可能改變。使用前請自行測試，發現問題歡迎回報或直接修正。
