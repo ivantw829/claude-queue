@@ -844,5 +844,23 @@
   },
   "popupModelTitle": {
     "message": "Queued with {model}"
+  },
+  "optBackupDesc": {
+    "message": "Save your settings and the text of queued messages to a file on this computer, or load them back. Attachments are not included. Imported messages come in as drafts and are never sent automatically; auto-send and auto reset keep their current setting."
+  },
+  "btnExport": {
+    "message": "Export backup"
+  },
+  "btnImport": {
+    "message": "Import backup"
+  },
+  "optExported": {
+    "message": "Exported ({count} message(s))"
+  },
+  "optImported": {
+    "message": "Import finished. {items} message(s) were added to the queue as drafts."
+  },
+  "optImportFailed": {
+    "message": "This file is not a Claude Queue backup."
   }
 }

@@ -1600,6 +1600,59 @@ const handlers = {
     return { ok: true };
   },
 
+  /**
+   * 匯入備份檔。
+   *  - 設定：只接受認得的項目；「自動送出」「自動重設」與模擬用量維持目前的值
+   *    （這兩個開關會讓擴充功能自己送出訊息，一定要使用者在設定頁親手打開並確認）。
+   *  - 佇列：每則都給新的 id、設成草稿（不會自動送出）、不含附件，加在現有佇列後面。
+   */
+  async [MSG.DATA_IMPORT]({ data }) {
+    if (!data || typeof data !== 'object' || data.app !== 'claude-queue') return { ok: false, error: 'bad-file' };
+    let settingsCount = 0;
+    if (data.settings && typeof data.settings === 'object') {
+      const skip = ['autoSend', 'autoReset', 'debugSimulate', 'debugSimulateMinutes', 'debugSimulateUntil'];
+      const patch = {};
+      for (const k of Object.keys(CQ.settings.DEFAULTS)) {
+        if (!skip.includes(k) && Object.prototype.hasOwnProperty.call(data.settings, k)) patch[k] = data.settings[k];
+      }
+      settingsCount = Object.keys(patch).length;
+      if (settingsCount) await CQ.settings.update(patch);
+    }
+    const raw = Array.isArray(data.queue) ? data.queue.slice(0, LIMITS.MAX_IMPORT_ITEMS) : [];
+    const now = Date.now();
+    const items = [];
+    for (const r of raw) {
+      const text = r && typeof r.text === 'string' ? r.text : '';
+      if (!text.trim() || text.length > 200000) continue;
+      const url = typeof r.url === 'string' && /^https:\/\/claude\.ai\//.test(r.url) ? r.url : NEW_CHAT_URL;
+      items.push({
+        id: CQ.text.uuid(),
+        text,
+        url,
+        createdAt: now + items.length, // 保持檔案裡的順序
+        resetAt: now,
+        resetEstimated: false,
+        reasons: ['imported'],
+        draft: true,
+        newChatGroup: null,
+        attachments: [],
+        model: QUEUE_MODELS.includes(r.model) ? r.model : null,
+        status: STATUS.READY,
+        attempts: 0,
+        lastError: null,
+        claim: null
+      });
+    }
+    if (items.length) {
+      await locked(async () => {
+        const q = await getQueue();
+        await saveQueue(q.concat(items));
+      });
+    }
+    log.info('imported', { settings: settingsCount, items: items.length, skipped: raw.length - items.length });
+    return { ok: true, settings: settingsCount, items: items.length };
+  },
+
   /** popup 關掉提示：newer＝這個新版本不再提示；updated＝清掉「已更新到 vX」 */
   async [MSG.UPDATE_DISMISS]({ kind }) {
     if (kind === 'newer') {

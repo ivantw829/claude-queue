@@ -844,5 +844,23 @@
   },
   "popupModelTitle": {
     "message": "排隊時用的模型：{model}"
+  },
+  "optBackupDesc": {
+    "message": "把設定與佇列裡的訊息文字存成這台電腦上的檔案，或從檔案載回來。附件不含在內。匯入的訊息一律是草稿，不會自動送出；「自動送出」與「自動重設」維持目前的設定。"
+  },
+  "btnExport": {
+    "message": "匯出備份"
+  },
+  "btnImport": {
+    "message": "匯入備份"
+  },
+  "optExported": {
+    "message": "已匯出（{count} 則訊息）"
+  },
+  "optImported": {
+    "message": "匯入完成，{items} 則訊息已加進佇列（草稿）。"
+  },
+  "optImportFailed": {
+    "message": "這個檔案不是 Claude Queue 的備份檔。"
   }
 }

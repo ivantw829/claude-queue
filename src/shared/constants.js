@@ -63,6 +63,7 @@
     MAX_LOGS: 500,
     MAX_SENT_IDS: 200,
     PASTE_FALLBACK_MAX_CHARS: 2000, // 過長的貼上會被 claude.ai 轉為附件，故限制
+    MAX_IMPORT_ITEMS: 200, // 一次匯入的佇列項目上限
     MAX_RESTORE_RETRIES: 2, // 確定未送出時，重新整理分頁後重試的次數上限
     // 附件（和 claude.ai 自己的上限一致：單檔 30MB、每則 20 個）
     MAX_FILE_BYTES: 30 * 1024 * 1024,
@@ -97,6 +98,7 @@
     USAGE_SNAPSHOT: 'usage:snapshot',
     USAGE_REFRESH_REQUEST: 'usage:refreshRequest',
     CLEAR_ALL: 'data:clearAll',
+    DATA_IMPORT: 'data:import', // 設定頁：匯入備份檔（設定＋佇列文字）
     UPDATE_DISMISS: 'update:dismiss', // popup 關掉「有新版本」或「已更新」提示
     LOG: 'log',
     // service worker -> content
