@@ -715,5 +715,8 @@
   },
   "optGuideLink": {
     "message": "新手教学：从安装到使用"
+  },
+  "planLine": {
+    "message": "方案：{plan}"
   }
 }

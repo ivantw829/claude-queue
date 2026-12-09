@@ -96,6 +96,47 @@
     return memOrgId;
   }
 
+  // ───────────────────────── 方案類型 ─────────────────────────
+
+  /**
+   * 由 /api/organizations 的欄位推斷方案。
+   * @returns {{ kind: 'free'|'pro'|'max'|'ultra'|'team'|'enterprise'|'unknown', tier: string|null }}
+   */
+  function derivePlan(org) {
+    if (!org || typeof org !== 'object') return { kind: 'unknown', tier: null };
+    const caps = Array.isArray(org.capabilities) ? org.capabilities.map(String) : [];
+    const hay = [org.rate_limit_tier, org.raven_type, org.billing_type, ...caps]
+      .filter((v) => typeof v === 'string')
+      .join(' ')
+      .toLowerCase();
+    const tierMatch = hay.match(/(\d+)x/);
+    const tier = tierMatch ? `${tierMatch[1]}x` : null;
+    if (/enterprise/.test(hay)) return { kind: 'enterprise', tier: null };
+    if (/ultra/.test(hay)) return { kind: 'ultra', tier };
+    if (/\bteam\b|raven/.test(hay)) return { kind: 'team', tier: null };
+    if (/max/.test(hay)) return { kind: 'max', tier };
+    if (/pro/.test(hay)) return { kind: 'pro', tier: null };
+    if (caps.length) return { kind: 'free', tier: null };
+    return { kind: 'unknown', tier: null };
+  }
+
+  const PLAN_TTL_MS = 6 * 3600 * 1000;
+  let planCache = null; // { at, plan }
+
+  async function fetchPlan() {
+    if (planCache && Date.now() - planCache.at < PLAN_TTL_MS) return planCache.plan;
+    const orgs = await fetchJson(ENDPOINTS.organizations);
+    if (!Array.isArray(orgs) || !orgs.length) throw new Error('organizations: empty or unexpected format');
+    const orgId = await getOrgId();
+    const org =
+      orgs.find((o) => o && o.uuid === orgId) ||
+      orgs.find((o) => Array.isArray(o.capabilities) && o.capabilities.includes('chat')) ||
+      orgs[0];
+    const plan = derivePlan(org);
+    planCache = { at: Date.now(), plan };
+    return plan;
+  }
+
   async function fetchUsageApi() {
     let orgId = await getOrgId();
     try {
@@ -319,7 +360,7 @@
    *   estimated: boolean, fetchedAt, error
    * }
    */
-  function buildSnapshot(api, dom, error, now = Date.now()) {
+  function buildSnapshot(api, dom, error, now = Date.now(), plan = null) {
     const reasons = [];
     const resetCandidates = [];
     let estimated = false;
@@ -359,6 +400,7 @@
       session: api ? api.session : null,
       weekly: api ? api.weekly : null,
       extras: api ? api.extras : [],
+      plan,
       resetAt,
       estimated,
       fetchedAt: now,
@@ -380,7 +422,15 @@
       log.warn('usage endpoint failed, falling back to DOM detection', { error });
     }
     const dom = detectLimitFromDom(now);
-    const snap = buildSnapshot(api, dom, error, now);
+    let plan = null;
+    if (api) {
+      try {
+        plan = await fetchPlan();
+      } catch (e) {
+        log.debug('plan detection failed', { error: e.message });
+      }
+    }
+    const snap = buildSnapshot(api, dom, error, now, plan);
     log.debug('usage status', {
       source: snap.source,
       full: snap.full,
@@ -397,6 +447,7 @@
     ENDPOINTS,
     getStatus,
     fetchUsageApi,
+    derivePlan,
     parseUsageResponse,
     detectLimitFromDom,
     parseResetTimeFromText,
