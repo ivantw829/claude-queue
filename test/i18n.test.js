@@ -19,6 +19,10 @@ test('locales: en, ja, zh_CN, zh_TW exist and the default locale is one of them'
   assert.ok(LOCALES.includes(manifest.default_locale));
 });
 
+test('locales: zh_HK is a copy of zh_TW (Chrome would otherwise fall back to English)', () => {
+  assert.deepEqual(load('zh_HK'), load('zh_TW'));
+});
+
 test('locales: every locale has the same keys and placeholders as the default', () => {
   const base = load(manifest.default_locale);
   for (const loc of LOCALES) {
