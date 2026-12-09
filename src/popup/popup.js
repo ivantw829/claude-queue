@@ -362,6 +362,59 @@
     });
   }
 
+  // ───────────── 已送出紀錄（選用） ─────────────
+
+  let sentLog = [];
+  let sentHistory = false;
+
+  function renderSent() {
+    const list = document.getElementById('sentList');
+    const tpl = document.getElementById('sentTpl');
+    document.getElementById('sentSection').hidden = !sentHistory || !sentLog.length;
+    document.getElementById('sentCount').textContent = sentLog.length ? `(${sentLog.length})` : '';
+    list.textContent = '';
+    for (const entry of sentLog.slice().reverse()) {
+      const li = tpl.content.firstElementChild.cloneNode(true);
+      CQ.i18n.applyI18n(li);
+      const conv = li.querySelector('.conv');
+      conv.textContent = convLabel(entry.url);
+      conv.href = entry.url;
+      li.querySelector('.time').textContent = formatClock(entry.sentAt);
+      li.querySelector('.text').textContent = entry.text;
+      li.querySelector('.note').hidden = !entry.truncated;
+      li.querySelector('.btn-copy').addEventListener('click', async (e) => {
+        try {
+          await navigator.clipboard.writeText(entry.text);
+          e.target.textContent = t('toastCopied');
+        } catch (_) {
+          e.target.textContent = t('toastCopyFailed');
+        }
+      });
+      li.querySelector('.btn-requeue').addEventListener('click', () => send(MSG.SENT_LOG_REQUEUE, { id: entry.id }));
+      list.appendChild(li);
+    }
+  }
+
+  {
+    const btn = document.getElementById('sentClear');
+    let timer = null;
+    btn.addEventListener('click', async () => {
+      if (!btn.classList.contains('confirming')) {
+        btn.classList.add('confirming');
+        btn.textContent = t('btnDeleteConfirm');
+        timer = setTimeout(() => {
+          btn.classList.remove('confirming');
+          btn.textContent = t('btnSentClear');
+        }, 3000);
+        return;
+      }
+      clearTimeout(timer);
+      btn.classList.remove('confirming');
+      btn.textContent = t('btnSentClear');
+      await send(MSG.SENT_LOG_CLEAR);
+    });
+  }
+
   // ───────────── 自動重設 ─────────────
 
   function renderKeepalive() {
@@ -475,7 +528,8 @@
   async function init() {
     // 顯示目前載入的版本，方便確認更新是否已生效
     document.getElementById('version').textContent = 'v' + chrome.runtime.getManifest().version;
-    const data = await chrome.storage.local.get([K.QUEUE, K.USAGE, K.KEEPALIVE, K.UPDATE]);
+    const data = await chrome.storage.local.get([K.QUEUE, K.USAGE, K.KEEPALIVE, K.UPDATE, K.SENT_LOG]);
+    sentLog = data[K.SENT_LOG] || [];
     update = data[K.UPDATE] || null;
     renderUpdate();
     queue = data[K.QUEUE] || [];
@@ -485,6 +539,8 @@
     autoReset = settings.autoReset;
     autoSend = settings.autoSend;
     staleDays = settings.staleDays;
+    sentHistory = settings.sentHistory;
+    renderSent();
     pollMs = settings.pollMinutes * 60 * 1000;
     await loadAlarm();
     refreshIfStale();
@@ -500,6 +556,10 @@
         queue = changes[K.QUEUE].newValue || [];
         renderQueue();
       }
+      if (changes[K.SENT_LOG]) {
+        sentLog = changes[K.SENT_LOG].newValue || [];
+        renderSent();
+      }
       if (changes[K.USAGE]) {
         usage = changes[K.USAGE].newValue || null;
         renderUsage();
@@ -508,6 +568,10 @@
         const ns = changes[K.SETTINGS].newValue || {};
         document.getElementById('autoSendWarning').hidden = !ns.autoSend;
         autoReset = !!ns.autoReset;
+        if (sentHistory !== !!ns.sentHistory) {
+          sentHistory = !!ns.sentHistory;
+          renderSent();
+        }
         const nextStale = CQ.settings.normalize(ns).staleDays;
         if (autoSend !== !!ns.autoSend || staleDays !== nextStale) {
           autoSend = !!ns.autoSend;

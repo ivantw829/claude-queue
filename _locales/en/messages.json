@@ -895,5 +895,23 @@
   },
   "chipQueue": {
     "message": "{count} queued"
+  },
+  "optSentHistory": {
+    "message": "Keep the text of sent messages"
+  },
+  "optSentHistoryDesc": {
+    "message": "Keeps the text of the last 50 queued messages that were sent, on this computer only, so you can copy them or queue them again from the popup. Off by default: sent messages are deleted. Turning it off deletes what was kept."
+  },
+  "sentTitle": {
+    "message": "Sent"
+  },
+  "btnSentClear": {
+    "message": "Clear sent history"
+  },
+  "btnRequeue": {
+    "message": "Queue again"
+  },
+  "sentTruncated": {
+    "message": "Only the first part of this long message was kept."
   }
 }

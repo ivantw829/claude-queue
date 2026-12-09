@@ -36,6 +36,7 @@
     $('pollMinutes').value = s.pollMinutes;
     $('badgeMode').value = s.badgeMode;
     $('pageChip').checked = s.pageChip;
+    $('sentHistory').checked = s.sentHistory;
     $('restoreModel').checked = s.restoreModel;
     $('staleDays').value = s.staleDays;
     $('notifySent').checked = s.notifySent;
@@ -90,6 +91,7 @@
   $('notifications').addEventListener('change', (e) => save({ notifications: e.target.checked }));
   $('updateCheck').addEventListener('change', (e) => save({ updateCheck: e.target.checked }));
   $('pollMinutes').addEventListener('change', (e) => save({ pollMinutes: Number(e.target.value) }));
+  $('sentHistory').addEventListener('change', (e) => save({ sentHistory: e.target.checked }));
   $('restoreModel').addEventListener('change', (e) => save({ restoreModel: e.target.checked }));
   $('staleDays').addEventListener('change', (e) => save({ staleDays: e.target.value === '' ? 0 : Number(e.target.value) }));
   $('notifySent').addEventListener('change', (e) => save({ notifySent: e.target.checked }));

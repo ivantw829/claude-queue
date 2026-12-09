@@ -414,6 +414,26 @@ async function checkUsageWarning(snap) {
   }
 }
 
+/**
+ * 已送出紀錄（選用，預設關閉）：送出成功後保留文字，方便之後複製或重新排隊。
+ * 只在使用者打開設定時才寫入；關掉設定時整份刪除。自動重設的訊息不記。呼叫端要在 locked() 裡。
+ */
+async function addSentLog(item) {
+  const settings = await CQ.settings.load();
+  if (!settings.sentHistory || !item || item.keepalive) return;
+  const text = String(item.text || '');
+  const entry = {
+    id: CQ.text.uuid(),
+    text: text.slice(0, LIMITS.MAX_SENT_LOG_CHARS),
+    truncated: text.length > LIMITS.MAX_SENT_LOG_CHARS,
+    url: item.url,
+    model: item.model || null,
+    sentAt: Date.now()
+  };
+  const list = (await getVal(K.SENT_LOG, [])).concat(entry).slice(-LIMITS.MAX_SENT_LOG);
+  await chrome.storage.local.set({ [K.SENT_LOG]: list });
+}
+
 /** 送出結果通知（選用）：自動送出成功後告訴使用者送了幾則；點通知開啟最後送出的那個對話 */
 async function notifySent(url) {
   const settings = await CQ.settings.load();
@@ -1069,6 +1089,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
       log.error('update toggle failed', e)
     );
   }
+  // 關掉「保留已送出的訊息」→ 馬上刪除整份紀錄
+  if (ch.oldValue && ch.oldValue.sentHistory && !(ch.newValue && ch.newValue.sentHistory)) {
+    locked(() => chrome.storage.local.remove(K.SENT_LOG)).catch(() => {});
+  }
   const before = !!(ch.oldValue && ch.oldValue.autoReset);
   const after = !!(ch.newValue && ch.newValue.autoReset);
   if (before === after) {
@@ -1337,6 +1361,7 @@ const handlers = {
       }
       await addSentId(id);
       await saveQueue(q.filter((i) => i.id !== id)); // 送出成功才移除
+      if (it) await addSentLog(it).catch((e) => log.warn('sent log failed', { error: e.message }));
       log.info('marked sent', { id, confidence, edited: !!edited, keepalive: !!(it && it.keepalive) });
       return { ok: true, keepalive: !!(it && it.keepalive), url: it ? it.url : null };
     }).then(async (res) => {
@@ -1606,6 +1631,40 @@ const handlers = {
     updateBadge([]);
     await CQ.settings.load();
     await scheduleUpdateCheck('cleared').catch(() => {});
+    return { ok: true };
+  },
+
+  /** 已送出紀錄：重新排進佇列。一律是草稿（不會自動送出），紀錄本身保留 */
+  async [MSG.SENT_LOG_REQUEUE]({ id }) {
+    return locked(async () => {
+      const entry = (await getVal(K.SENT_LOG, [])).find((e) => e.id === id);
+      if (!entry) return { ok: false, error: 'not found' };
+      const now = Date.now();
+      const q = await getQueue();
+      q.push({
+        id: CQ.text.uuid(),
+        text: entry.text,
+        url: typeof entry.url === 'string' && /^https:\/\/claude\.ai\//.test(entry.url) ? entry.url : NEW_CHAT_URL,
+        createdAt: now,
+        resetAt: now,
+        resetEstimated: false,
+        reasons: ['requeued'],
+        draft: true,
+        newChatGroup: null,
+        attachments: [],
+        model: QUEUE_MODELS.includes(entry.model) ? entry.model : null,
+        status: STATUS.READY,
+        attempts: 0,
+        lastError: null,
+        claim: null
+      });
+      await saveQueue(q);
+      return { ok: true };
+    });
+  },
+
+  async [MSG.SENT_LOG_CLEAR]() {
+    await locked(() => chrome.storage.local.remove(K.SENT_LOG));
     return { ok: true };
   },
 

@@ -895,5 +895,23 @@
   },
   "chipQueue": {
     "message": "キュー {count} 件"
+  },
+  "optSentHistory": {
+    "message": "送信済みメッセージの本文を保持"
+  },
+  "optSentHistoryDesc": {
+    "message": "直近 50 件の送信済みキューメッセージの本文をこの PC にだけ残し、ポップアップからコピーや再キューができます。既定はオフで、送信後に削除されます。オフにすると保持していた内容も削除されます。"
+  },
+  "sentTitle": {
+    "message": "送信済み"
+  },
+  "btnSentClear": {
+    "message": "送信履歴を消去"
+  },
+  "btnRequeue": {
+    "message": "もう一度キューに入れる"
+  },
+  "sentTruncated": {
+    "message": "このメッセージは長いため、先頭部分だけを保持しています。"
   }
 }
