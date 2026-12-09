@@ -12,6 +12,7 @@
   let update = null; // 新版本檢查狀態
   let autoReset = false;
   let autoSend = false;
+  let staleDays = 0;
   let pollMs = 2 * 60 * 1000; // 用量輪詢間隔（估計下次檢查時間用）
   let alarmAt = null; // 自動重設 alarm 的排程時間
   let staleRequestedAt = 0; // 上次因為快照過時而要求重抓的時間
@@ -217,10 +218,13 @@
       manualBtn.hidden = !autoSend || !!item.keepalive || !!item.draft || item.status === STATUS.FAILED;
       manualBtn.textContent = t(item.manualOnly ? 'btnManualOff' : 'btnManualOn');
       manualBtn.title = t(item.manualOnly ? 'btnManualOffTitle' : 'btnManualOnTitle');
+      const note = li.querySelector('.note');
       if (autoSend && item.manualOnly && !item.keepalive) {
-        const note = li.querySelector('.note');
         note.hidden = false;
         note.textContent = t('metaManualOnly');
+      } else if (autoSend && item.status === STATUS.READY && !item.draft && CQ.session.isStale(item, staleDays)) {
+        note.hidden = false;
+        note.textContent = t('metaStale', { days: staleDays });
       }
       meta.dataset.resetAt = item.status === STATUS.WAITING ? item.resetAt : '';
       meta.dataset.estimated = item.resetEstimated ? '1' : '';
@@ -466,6 +470,7 @@
     const settings = await CQ.settings.load();
     autoReset = settings.autoReset;
     autoSend = settings.autoSend;
+    staleDays = settings.staleDays;
     pollMs = settings.pollMinutes * 60 * 1000;
     await loadAlarm();
     refreshIfStale();
@@ -489,8 +494,10 @@
         const ns = changes[K.SETTINGS].newValue || {};
         document.getElementById('autoSendWarning').hidden = !ns.autoSend;
         autoReset = !!ns.autoReset;
-        if (autoSend !== !!ns.autoSend) {
+        const nextStale = CQ.settings.normalize(ns).staleDays;
+        if (autoSend !== !!ns.autoSend || staleDays !== nextStale) {
           autoSend = !!ns.autoSend;
+          staleDays = nextStale;
           renderQueue();
         }
         if (ns.pollMinutes) pollMs = ns.pollMinutes * 60 * 1000;

@@ -793,5 +793,17 @@
   },
   "metaManualOnly": {
     "message": "Will not be sent automatically. Press Try now when you want to send it."
+  },
+  "optStaleDays": {
+    "message": "Stop auto-sending messages left unsent for"
+  },
+  "optStaleDaysDesc": {
+    "message": "If a message is still unsent this many days after its limit reset (for example the computer was off), it is no longer sent automatically. You send it yourself with Try now. 0 turns this off. Only matters while auto-send is on."
+  },
+  "optDays": {
+    "message": "days"
+  },
+  "metaStale": {
+    "message": "Left unsent for more than {days} day(s), so it will not be sent automatically. Press Try now to send it."
   }
 }

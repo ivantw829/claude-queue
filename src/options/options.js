@@ -31,6 +31,7 @@
     $('autoResetEffort').value = s.autoResetEffort;
     $('pollMinutes').value = s.pollMinutes;
     $('badgeMode').value = s.badgeMode;
+    $('staleDays').value = s.staleDays;
     $('notifySent').checked = s.notifySent;
     $('usageWarn').checked = s.usageWarn;
     if (document.activeElement !== $('usageWarnLevels')) $('usageWarnLevels').value = s.usageWarnLevels.join(', ');
@@ -79,6 +80,7 @@
   $('notifications').addEventListener('change', (e) => save({ notifications: e.target.checked }));
   $('updateCheck').addEventListener('change', (e) => save({ updateCheck: e.target.checked }));
   $('pollMinutes').addEventListener('change', (e) => save({ pollMinutes: Number(e.target.value) }));
+  $('staleDays').addEventListener('change', (e) => save({ staleDays: e.target.value === '' ? 0 : Number(e.target.value) }));
   $('notifySent').addEventListener('change', (e) => save({ notifySent: e.target.checked }));
   $('usageWarn').addEventListener('change', (e) => save({ usageWarn: e.target.checked }));
   $('usageWarnLevels').addEventListener('change', (e) => save({ usageWarnLevels: e.target.value }));

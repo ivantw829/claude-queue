@@ -434,12 +434,14 @@ async function notifyAutoFailed(item, reason) {
 /**
  * 可以被「自動」開啟還原的項目：
  *  - ready、沒有送出鎖定、不是草稿、沒有被使用者標成「這則要我確認」（manualOnly）
+ *  - 沒有放太久（額度重置後超過設定的天數還沒送出 → 內容可能過時，要使用者確認）
  *  - 沒有正在某個分頁還原中（倒數中等，避免同一則被開兩次）
  *  - 不在等待新對話網址（新對話群組的後續項目要等第一則建立對話後才知道要送去哪）
  *  - 同一個新對話群組中，前面沒有尚未送出的項目（確保依序送進同一個對話）
  */
 function isAutoEligible(item, queue, now = Date.now()) {
   if (item.status !== STATUS.READY || item.claim || item.draft || item.manualOnly) return false;
+  if (CQ.session.isStale(item, CQ.settings.get().staleDays, now)) return false;
   if (item.restoring && now - item.restoring.at < RESTORING_TTL_MS) return false;
   if (item.awaitRebind) return false;
   if (item.newChatGroup) {

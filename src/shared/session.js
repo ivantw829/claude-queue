@@ -169,5 +169,17 @@
     return { state: next, fire };
   }
 
-  CQ.session = { warnCheck, hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus, badgeInfo };
+  /**
+   * 這則訊息是不是「放太久」：額度重置後超過 staleDays 天還沒送出（例如電腦關機好幾天）。
+   * 從重置時間算，不是從排入時間算：等每週上限重置本來就可能等上好幾天，那不算放太久。
+   * 放太久的訊息不會自動送出，要使用者自己按「立即嘗試」確認。staleDays 為 0 表示不限制。
+   */
+  function isStale(item, staleDays, now = Date.now()) {
+    const days = Number(staleDays) || 0;
+    if (!item || item.keepalive || days <= 0) return false;
+    const since = Math.max(Number(item.resetAt) || 0, Number(item.createdAt) || 0);
+    return since > 0 && now - since > days * 24 * 60 * 60 * 1000;
+  }
+
+  CQ.session = { isStale, warnCheck, hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus, badgeInfo };
 })(globalThis);

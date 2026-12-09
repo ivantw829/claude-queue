@@ -793,5 +793,17 @@
   },
   "metaManualOnly": {
     "message": "這則不會自動送出，要送的時候請按「立即嘗試」。"
+  },
+  "optStaleDays": {
+    "message": "放太久的訊息不自動送出"
+  },
+  "optStaleDaysDesc": {
+    "message": "額度重置後超過這個天數還沒送出的訊息（例如電腦關機好幾天），不再自動送出，要你自己按「立即嘗試」。填 0 表示不限制。只在開啟自動送出時有作用。"
+  },
+  "optDays": {
+    "message": "天"
+  },
+  "metaStale": {
+    "message": "已經放超過 {days} 天，不會自動送出。要送請按「立即嘗試」。"
   }
 }
