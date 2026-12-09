@@ -778,5 +778,20 @@
   },
   "bulkRetrySkipped": {
     "message": "有 {count} 則可能已經送出，沒有一起重試。請先到對話確認，再逐則按「立即嘗試」。"
+  },
+  "btnManualOn": {
+    "message": "這則要我確認"
+  },
+  "btnManualOnTitle": {
+    "message": "這則不要自動送出，等你按「立即嘗試」並確認後才送。"
+  },
+  "btnManualOff": {
+    "message": "改回自動送出"
+  },
+  "btnManualOffTitle": {
+    "message": "和其他訊息一樣，重置後自動送出。"
+  },
+  "metaManualOnly": {
+    "message": "這則不會自動送出，要送的時候請按「立即嘗試」。"
   }
 }

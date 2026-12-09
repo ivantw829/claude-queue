@@ -778,5 +778,20 @@
   },
   "bulkRetrySkipped": {
     "message": "{count} message(s) may already have been sent and were skipped. Check the conversation, then use Try now on each one."
+  },
+  "btnManualOn": {
+    "message": "Ask me first"
+  },
+  "btnManualOnTitle": {
+    "message": "Do not send this one automatically. It waits until you press Try now and confirm."
+  },
+  "btnManualOff": {
+    "message": "Send automatically"
+  },
+  "btnManualOffTitle": {
+    "message": "Send this one automatically after the reset, like the others."
+  },
+  "metaManualOnly": {
+    "message": "Will not be sent automatically. Press Try now when you want to send it."
   }
 }

@@ -778,5 +778,20 @@
   },
   "bulkRetrySkipped": {
     "message": "有 {count} 条可能已经发送，没有一起重试。请先到对话确认，再逐条点击“立即尝试”。"
+  },
+  "btnManualOn": {
+    "message": "这条要我确认"
+  },
+  "btnManualOnTitle": {
+    "message": "这条不要自动发送，等你点击“立即尝试”并确认后才发送。"
+  },
+  "btnManualOff": {
+    "message": "改回自动发送"
+  },
+  "btnManualOffTitle": {
+    "message": "和其他消息一样，重置后自动发送。"
+  },
+  "metaManualOnly": {
+    "message": "这条不会自动发送，要发送时请点击“立即尝试”。"
   }
 }

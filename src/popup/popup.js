@@ -11,6 +11,7 @@
   let keepalive = null; // 自動重設狀態
   let update = null; // 新版本檢查狀態
   let autoReset = false;
+  let autoSend = false;
   let pollMs = 2 * 60 * 1000; // 用量輪詢間隔（估計下次檢查時間用）
   let alarmAt = null; // 自動重設 alarm 的排程時間
   let staleRequestedAt = 0; // 上次因為快照過時而要求重抓的時間
@@ -211,6 +212,16 @@
       } else if (item.status === STATUS.READY) {
         meta.textContent = item.unverified ? t('metaReadyUnverified') : t('metaReady');
       }
+      // 只有開著「重置後自動送出」時，這個開關才有意義
+      const manualBtn = li.querySelector('.btn-manual');
+      manualBtn.hidden = !autoSend || !!item.keepalive || !!item.draft || item.status === STATUS.FAILED;
+      manualBtn.textContent = t(item.manualOnly ? 'btnManualOff' : 'btnManualOn');
+      manualBtn.title = t(item.manualOnly ? 'btnManualOffTitle' : 'btnManualOnTitle');
+      if (autoSend && item.manualOnly && !item.keepalive) {
+        const note = li.querySelector('.note');
+        note.hidden = false;
+        note.textContent = t('metaManualOnly');
+      }
       meta.dataset.resetAt = item.status === STATUS.WAITING ? item.resetAt : '';
       meta.dataset.estimated = item.resetEstimated ? '1' : '';
 
@@ -289,6 +300,7 @@
     li.querySelector('.text').hidden = true;
     li.querySelector('.btn-edit').hidden = true;
     li.querySelector('.btn-try').hidden = true;
+    li.querySelector('.btn-manual').hidden = true;
     li.querySelector('.btn-save').hidden = false;
     li.querySelector('.btn-cancel-edit').hidden = false;
   }
@@ -313,6 +325,9 @@
     for (const [sel, dir] of [['.btn-up', 'up'], ['.btn-down', 'down']]) {
       li.querySelector(sel).addEventListener('click', () => send(MSG.QUEUE_MOVE, { id: item.id, dir }));
     }
+    li.querySelector('.btn-manual').addEventListener('click', () =>
+      send(MSG.QUEUE_UPDATE, { id: item.id, manualOnly: !item.manualOnly })
+    );
     li.querySelector('.btn-try').addEventListener('click', async () => {
       await send(MSG.QUEUE_TRY_NOW, { id: item.id });
       window.close();
@@ -450,6 +465,7 @@
     keepalive = data[K.KEEPALIVE] || null;
     const settings = await CQ.settings.load();
     autoReset = settings.autoReset;
+    autoSend = settings.autoSend;
     pollMs = settings.pollMinutes * 60 * 1000;
     await loadAlarm();
     refreshIfStale();
@@ -473,6 +489,10 @@
         const ns = changes[K.SETTINGS].newValue || {};
         document.getElementById('autoSendWarning').hidden = !ns.autoSend;
         autoReset = !!ns.autoReset;
+        if (autoSend !== !!ns.autoSend) {
+          autoSend = !!ns.autoSend;
+          renderQueue();
+        }
         if (ns.pollMinutes) pollMs = ns.pollMinutes * 60 * 1000;
         renderKeepalive();
       }

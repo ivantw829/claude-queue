@@ -778,5 +778,20 @@
   },
   "bulkRetrySkipped": {
     "message": "{count} 件はすでに送信されている可能性があるため、再試行しませんでした。会話を確認してから、1 件ずつ「今すぐ試す」を押してください。"
+  },
+  "btnManualOn": {
+    "message": "これは確認する"
+  },
+  "btnManualOnTitle": {
+    "message": "このメッセージは自動送信せず、「今すぐ試す」を押して確認するまで待ちます。"
+  },
+  "btnManualOff": {
+    "message": "自動送信に戻す"
+  },
+  "btnManualOffTitle": {
+    "message": "他のメッセージと同じく、リセット後に自動送信します。"
+  },
+  "metaManualOnly": {
+    "message": "自動送信されません。送信するときは「今すぐ試す」を押してください。"
   }
 }
