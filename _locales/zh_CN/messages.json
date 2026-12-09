@@ -1,0 +1,716 @@
+{
+  "extName": {
+    "message": "Claude Queue"
+  },
+  "extDescription": {
+    "message": "claude.ai 用量达上限时保存你要发送的消息，额度重置后协助你发送。"
+  },
+  "htmlLang": {
+    "message": "zh-Hans"
+  },
+  "estimatedSuffix": {
+    "message": "（时间为估计）"
+  },
+  "countdownDone": {
+    "message": "已到时间"
+  },
+  "countdownDays": {
+    "message": "{days} 天 {rest}"
+  },
+  "toastQueued": {
+    "message": "用量已满，消息已排入队列，预计 {time} 重置"
+  },
+  "toastHasAttachment": {
+    "message": "这条消息有无法保存的附件（例如 Google Drive 文件、长文字粘贴转成的附件），无法排队，已按原本方式处理"
+  },
+  "toastSaveFailed": {
+    "message": "消息保存失败，文字仍保留在输入框，请勿关闭标签页"
+  },
+  "toastClearFailed": {
+    "message": "消息已存入队列，但无法清空输入框，请手动清除"
+  },
+  "toastEditorChangedNotCleared": {
+    "message": "消息已存入队列；等待期间输入框内容有变更，因此没有清空"
+  },
+  "toastUsageRecovered": {
+    "message": "重新检查后额度似乎已恢复，请再按一次发送"
+  },
+  "toastManualSendDetected": {
+    "message": "检测到你已手动发送队列中的相同内容，已从队列移除"
+  },
+  "toastSelectorMissing": {
+    "message": "Claude Queue 找不到页面元素“{name}”，claude.ai 界面可能已改版。请到设置页开启 debug log 并反馈。"
+  },
+  "toastExtensionReloaded": {
+    "message": "Claude Queue 已更新或重新加载，请刷新此页面"
+  },
+  "toastRestoreError": {
+    "message": "还原消息时发生错误，消息仍保留在队列"
+  },
+  "toastStillFull": {
+    "message": "用量仍未重置，预计 {time} 重置，消息继续保留在队列"
+  },
+  "toastMarkedSent": {
+    "message": "已标记为已发送并从队列移除"
+  },
+  "toastCopied": {
+    "message": "已复制"
+  },
+  "toastCopyFailed": {
+    "message": "复制失败，请从弹出窗口打开编辑手动复制"
+  },
+  "toastCancelled": {
+    "message": "已从队列移除，文字保留在输入框"
+  },
+  "toastKeptInQueue": {
+    "message": "消息保留在队列，可稍后从工具栏图标再试"
+  },
+  "toastAlreadyHandled": {
+    "message": "这条消息已经被处理（发送或删除）"
+  },
+  "toastClaimRejected": {
+    "message": "这条消息正在其他标签页发送，或已发送，为避免重复已跳过"
+  },
+  "toastEditorEmpty": {
+    "message": "输入框是空的，未发送；消息仍保留在队列"
+  },
+  "toastSent": {
+    "message": "队列消息已发送"
+  },
+  "toastSentWeak": {
+    "message": "队列消息应已发送（无法确认消息气泡，界面可能已改版）"
+  },
+  "toastSendFailed": {
+    "message": "无法确认消息已发送，已保留在队列并标记为失败，请检查对话"
+  },
+  "toastWaitingForResponse": {
+    "message": "同一对话还有排队的消息，等当前回复完成后继续"
+  },
+  "barRestored": {
+    "message": "已还原消息，要发送吗？"
+  },
+  "barAutoSendCountdown": {
+    "message": "已还原消息，将于 {seconds} 秒后自动发送"
+  },
+  "barConversationMissing": {
+    "message": "原对话可能已不存在或网址已变更，要在当前这个对话发送吗？"
+  },
+  "barDuplicate": {
+    "message": "对话中已有相同内容，可能已经发送过。"
+  },
+  "barEditorNotEmpty": {
+    "message": "输入框已有其他内容，还原会覆盖它。"
+  },
+  "barFillFailed": {
+    "message": "无法自动填入输入框（界面可能已改版）。可复制文字后手动粘贴，消息仍保留在队列。"
+  },
+  "btnSend": {
+    "message": "发送"
+  },
+  "btnSendNow": {
+    "message": "立即发送"
+  },
+  "btnCancel": {
+    "message": "取消"
+  },
+  "btnCancelAutoSend": {
+    "message": "取消自动发送"
+  },
+  "btnKeepInQueue": {
+    "message": "保留在队列"
+  },
+  "btnSendHere": {
+    "message": "在此对话发送"
+  },
+  "btnMarkSent": {
+    "message": "标记为已发送"
+  },
+  "btnRestoreAnyway": {
+    "message": "仍要还原"
+  },
+  "btnOverwrite": {
+    "message": "覆盖"
+  },
+  "btnCopyText": {
+    "message": "复制文字"
+  },
+  "btnClose": {
+    "message": "关闭"
+  },
+  "notifyReadyTitle": {
+    "message": "Claude 额度已重置"
+  },
+  "notifyReadyBody": {
+    "message": "队列中有 {count} 条消息可以发送，点此打开原对话。"
+  },
+  "notifyReadyBodyUnverified": {
+    "message": "预计已重置（尚未打开 claude.ai 确认），队列中有 {count} 条消息，点此打开原对话。"
+  },
+  "notifyAutoSendBody": {
+    "message": "正在自动发送队列中的 {count} 条消息。"
+  },
+  "notifyCheckFailedTitle": {
+    "message": "Claude Queue：无法确认额度已重置"
+  },
+  "notifyCheckFailedBody": {
+    "message": "已重试 10 次仍显示用量已满。消息仍保留在队列，打开 claude.ai 时会再自动检查。"
+  },
+  "popupRefresh": {
+    "message": "重新查询用量（未打开时自动打开 claude.ai）"
+  },
+  "popupOptions": {
+    "message": "设置"
+  },
+  "popupAutoSendOn": {
+    "message": "⚠ 已开启“重置后自动发送”"
+  },
+  "popupSaveFailed": {
+    "message": "保存失败（消息可能正在发送）"
+  },
+  "usageSession": {
+    "message": "Session（5 小时）"
+  },
+  "usageWeekly": {
+    "message": "每周"
+  },
+  "usageResetAt": {
+    "message": "{time} 重置 · 剩 {countdown}"
+  },
+  "usageFullUntil": {
+    "message": "用量已满 · {time} 重置（剩 {countdown}）"
+  },
+  "usageAvailable": {
+    "message": "额度可用"
+  },
+  "usageUnknown": {
+    "message": "无法判断用量状态"
+  },
+  "usageUnknownOpenClaude": {
+    "message": "尚无用量数据，打开 claude.ai 后会自动检测"
+  },
+  "usageSourceLine": {
+    "message": "来源：{source} · {ago} 分钟前更新"
+  },
+  "usageEndpointError": {
+    "message": "用量端点读取失败"
+  },
+  "usageNeedTab": {
+    "message": "需要开着 claude.ai 标签页才能查询"
+  },
+  "sourceApi": {
+    "message": "用量端点"
+  },
+  "sourceApiDom": {
+    "message": "用量端点＋页面提示"
+  },
+  "sourceDom": {
+    "message": "页面提示文字（备用）"
+  },
+  "sourceSimulated": {
+    "message": "模拟（debug）"
+  },
+  "sourceNone": {
+    "message": "无"
+  },
+  "queueTitle": {
+    "message": "队列"
+  },
+  "queueEmpty": {
+    "message": "当前没有排队的消息"
+  },
+  "statusWaiting": {
+    "message": "等待重置"
+  },
+  "statusReady": {
+    "message": "可发送"
+  },
+  "statusFailed": {
+    "message": "失败"
+  },
+  "statusSending": {
+    "message": "发送中"
+  },
+  "convNew": {
+    "message": "新对话"
+  },
+  "convProject": {
+    "message": "项目新对话"
+  },
+  "metaResetAt": {
+    "message": "预计 {time} 重置（剩 {countdown}）"
+  },
+  "metaReady": {
+    "message": "额度已重置，点“立即尝试”或通知发送"
+  },
+  "metaReadyUnverified": {
+    "message": "预计已重置（尚未确认）"
+  },
+  "metaGaveUp": {
+    "message": "多次确认仍未重置"
+  },
+  "errTabClosed": {
+    "message": "发送过程中标签页被关闭，请确认对话中是否已发送"
+  },
+  "errInterrupted": {
+    "message": "发送过程中断，请确认对话中是否已发送"
+  },
+  "errNotDetected": {
+    "message": "按下发送后没有在对话中看到消息"
+  },
+  "errSendButton": {
+    "message": "找不到可用的发送按钮"
+  },
+  "errGeneric": {
+    "message": "错误：{code}"
+  },
+  "btnEdit": {
+    "message": "编辑"
+  },
+  "btnSave": {
+    "message": "保存"
+  },
+  "btnTryNow": {
+    "message": "立即尝试"
+  },
+  "btnDelete": {
+    "message": "删除"
+  },
+  "btnDeleteConfirm": {
+    "message": "确定删除？"
+  },
+  "btnRefresh": {
+    "message": "刷新"
+  },
+  "optionsTitle": {
+    "message": "Claude Queue 设置"
+  },
+  "optionsIntro": {
+    "message": "所有数据只存在本机（chrome.storage.local），不会上传到任何服务器。"
+  },
+  "optSectionSend": {
+    "message": "发送"
+  },
+  "optAutoSend": {
+    "message": "重置后自动发送（不需确认）"
+  },
+  "optAutoSendDesc": {
+    "message": "额度重置后自动打开原对话、填入文字并在 3 秒倒数后发送。"
+  },
+  "optAutoSendWarning": {
+    "message": "⚠ 警告：开启后，排队的消息会在你不在电脑前时自动发送到 claude.ai，并可能自动打开或切换标签页。若对话情况已改变，发送的内容可能不再合适。发送后无法撤回。默认关闭，建议只在你确定需要时开启。"
+  },
+  "optAutoSendConfirm": {
+    "message": "确定要开启“重置后自动发送”吗？\n\n排队的消息会在额度重置后自动发送，不再询问你。"
+  },
+  "optNotifications": {
+    "message": "桌面通知"
+  },
+  "optNotificationsDesc": {
+    "message": "额度重置时发出通知，点击通知打开原对话。关闭后只会在工具栏图标显示数量。"
+  },
+  "optPollMinutes": {
+    "message": "用量轮询频率（分钟）"
+  },
+  "optPollMinutesDesc": {
+    "message": "开着 claude.ai 标签页时多久查询一次用量（1–30，默认 2）。多个标签页会共享结果。"
+  },
+  "optSectionDebug": {
+    "message": "调试"
+  },
+  "optDebugLog": {
+    "message": "记录 debug log"
+  },
+  "optDebugLogDesc": {
+    "message": "记录检测、排队、发送等事件，方便反馈问题。"
+  },
+  "optSimulate": {
+    "message": "模拟“用量已满”"
+  },
+  "optSimulateDesc": {
+    "message": "不必真的用完额度即可测试：开启后发送会被排队，并在指定分钟数后视为已重置。"
+  },
+  "optSimulateActive": {
+    "message": "模拟中：{time} 重置（剩 {countdown}）"
+  },
+  "optSimulateEnded": {
+    "message": "模拟的重置时间已到，当前视为额度可用；关闭再开启可重新开始。"
+  },
+  "optMinutes": {
+    "message": "分钟后重置"
+  },
+  "optLogs": {
+    "message": "Debug log"
+  },
+  "optLogCount": {
+    "message": "{count} 条"
+  },
+  "optLogsPrivacy": {
+    "message": "log 只记录事件、id、文字长度与状态，不记录消息内容。"
+  },
+  "btnCopyLogs": {
+    "message": "复制 log"
+  },
+  "btnClearLogs": {
+    "message": "清除 log"
+  },
+  "optSectionData": {
+    "message": "数据"
+  },
+  "optClearAllDesc": {
+    "message": "删除队列中的所有消息、用量缓存、log 与设置，并取消所有定时任务。"
+  },
+  "btnClearAll": {
+    "message": "清除所有数据"
+  },
+  "optClearAllConfirm": {
+    "message": "确定要清除所有数据吗？队列中尚未发送的消息会被永久删除。"
+  },
+  "optCleared": {
+    "message": "已清除所有数据"
+  },
+  "optSaved": {
+    "message": "已保存"
+  },
+  "toastDraftSaved": {
+    "message": "输入框原有的草稿已存入队列（标记为草稿，不会自动发送）"
+  },
+  "toastRetryReload": {
+    "message": "页面状态尚未更新，刷新后再试一次"
+  },
+  "toastWrongConversation": {
+    "message": "当前不是原本的对话，改为打开原对话再发送"
+  },
+  "toastAutoSendGaveUp": {
+    "message": "无法自动发送，消息已保留在队列并标记为失败"
+  },
+  "notifyAutoFailedTitle": {
+    "message": "Claude Queue：自动发送未完成"
+  },
+  "notifyAutoFailedBody": {
+    "message": "有 1 条消息无法自动发送（{reason}），仍保留在队列。点此打开原对话。"
+  },
+  "reasonConversationMissing": {
+    "message": "原对话已不存在"
+  },
+  "reasonSendButton": {
+    "message": "找不到可用的发送按钮"
+  },
+  "reasonNotSent": {
+    "message": "按下发送后没有反应"
+  },
+  "reasonUncertain": {
+    "message": "无法确认是否已发送，为避免重复不再自动重试"
+  },
+  "reasonFillFailed": {
+    "message": "无法填入输入框"
+  },
+  "reasonEditor": {
+    "message": "找不到输入框"
+  },
+  "reasonStaleLimit": {
+    "message": "页面持续显示用量上限"
+  },
+  "reasonGeneric": {
+    "message": "发生未预期的错误"
+  },
+  "popupDraftTag": {
+    "message": "草稿"
+  },
+  "reasonDuplicate": {
+    "message": "对话中已有相同内容，可能已经发送过"
+  },
+  "reasonNewChatUrl": {
+    "message": "无法取得新对话的网址，为避免送到别的对话已停止"
+  },
+  "optSectionAbout": {
+    "message": "关于"
+  },
+  "optVersion": {
+    "message": "版本"
+  },
+  "optGithub": {
+    "message": "GitHub 项目"
+  },
+  "optDeveloper": {
+    "message": "开发者"
+  },
+  "optSectionAutoReset": {
+    "message": "自动重设"
+  },
+  "optAutoReset": {
+    "message": "会话归零时自动发送一条消息"
+  },
+  "optAutoResetDesc": {
+    "message": "claude.ai 的 5 小时会话要等你发送第一条消息才开始倒数。开启后，每次会话结束就自动发送一条短消息到一个专用对话，让下一个会话马上开始倒数。例如睡觉时开着，起床时当前的会话很快就会重置，可以连续用到两个会话。"
+  },
+  "optAutoResetWarning": {
+    "message": "⚠ 注意：需要 Chrome 保持打开、电脑不能睡眠（macOS 可在终端运行 caffeinate -i，或在“电池／节能”设置中避免睡眠）、claude.ai 保持登录。发送时会自动打开或切换到专用对话，并把 Chrome 窗口带到最前面（白天也会）。每次发送会用掉少量额度。每周上限已满时不会发送。连续失败 3 次会暂停，直到你再次使用 Claude 或重新开启此设置。"
+  },
+  "optAutoResetConfirm": {
+    "message": "确定要开启“自动重设”吗？\n\n每次 5 小时会话结束时，会自动在专用对话发送一条消息，并把 Chrome 窗口带到最前面。"
+  },
+  "optAutoResetText": {
+    "message": "要发送的消息"
+  },
+  "optAutoResetTextDesc": {
+    "message": "越短越省额度（最多 200 字）"
+  },
+  "optAutoResetModel": {
+    "message": "使用的模型"
+  },
+  "optAutoResetModelDesc": {
+    "message": "发送前在专用对话的模型菜单切换，只影响这个对话，不会改到你平常的默认模型。专用对话刚创建的那一条会用当前的模型发送，之后才会切换。切换失败时照样用当前的模型发送。"
+  },
+  "optModelHaiku": {
+    "message": "Haiku（最省额度）"
+  },
+  "optModelSonnet": {
+    "message": "Sonnet"
+  },
+  "optModelOpus": {
+    "message": "Opus"
+  },
+  "optModelNone": {
+    "message": "不切换"
+  },
+  "optAutoResetEffort": {
+    "message": "投入程度（Effort）"
+  },
+  "optAutoResetEffortDesc": {
+    "message": "对应 claude.ai 模型菜单中的“投入程度（Effort）”"
+  },
+  "optEffortLow": {
+    "message": "低"
+  },
+  "optEffortMedium": {
+    "message": "中"
+  },
+  "optEffortHigh": {
+    "message": "高"
+  },
+  "optEffortXhigh": {
+    "message": "超高"
+  },
+  "optEffortMax": {
+    "message": "最高"
+  },
+  "optEffortNone": {
+    "message": "不调整"
+  },
+  "kaModelOk": {
+    "message": "模型：{model}"
+  },
+  "kaModelNewChat": {
+    "message": "模型：新的专用对话先用当前模型发送，下次切换"
+  },
+  "kaModelFailed": {
+    "message": "模型切换失败（{reason}），已用当前模型发送"
+  },
+  "popupKeepaliveTag": {
+    "message": "自动重设"
+  },
+  "popupKeepaliveNext": {
+    "message": "自动重设：开启 · 约 {time} 发送"
+  },
+  "popupKeepalivePaused": {
+    "message": "自动重设：连续失败，已暂停（再次使用 Claude 或重新开启设置后恢复）"
+  },
+  "popupKeepaliveLastError": {
+    "message": "上次失败：{reason}"
+  },
+  "toastKeepalive": {
+    "message": "自动重设：发送消息让下一个会话开始倒数"
+  },
+  "notifyKeepaliveFailedTitle": {
+    "message": "Claude Queue：自动重设未完成"
+  },
+  "notifyKeepaliveFailedBody": {
+    "message": "无法发送自动重设消息（{reason}），稍后会再试一次。"
+  },
+  "notifyKeepalivePausedBody": {
+    "message": "自动重设连续失败（{reason}），已暂停。再次使用 Claude 或重新开启设置后会恢复。"
+  },
+  "popupKeepaliveWeeklyFull": {
+    "message": "自动重设：每周上限已满，{time} 重置后再发送"
+  },
+  "popupKeepaliveNoData": {
+    "message": "自动重设：读不到用量数据，暂时无法判断（请开着 claude.ai 标签页）"
+  },
+  "popupKeepaliveSoon": {
+    "message": "自动重设：开启 · 会话已归零，约 {time} 发送"
+  },
+  "popupKeepaliveSoonNoTime": {
+    "message": "自动重设：开启 · 会话已归零，即将发送"
+  },
+  "popupKeepaliveCooldown": {
+    "message": "自动重设：10 分钟内刚尝试过，约 {time} 再发送"
+  },
+  "popupKeepaliveSending": {
+    "message": "自动重设：正在发送"
+  },
+  "popupKeepaliveQueueBusy": {
+    "message": "自动重设：队列的消息正在发送，由它开始新的会话"
+  },
+  "usageResetPassed": {
+    "message": "已到重置时间，正在更新用量…"
+  },
+  "kaLastCheckNone": {
+    "message": "最后一次检查：尚无记录（开着 claude.ai 标签页几分钟后就会有）"
+  },
+  "kaLastCheck": {
+    "message": "最后一次检查：{time} · {result}"
+  },
+  "kaSessionEnd": {
+    "message": "会话 {time} 结束"
+  },
+  "kaLastSent": {
+    "message": "上次发送：{time}"
+  },
+  "kaResultTriggered": {
+    "message": "已发送自动重设消息"
+  },
+  "kaResultSessionActive": {
+    "message": "会话进行中，结束后发送"
+  },
+  "kaResultRecentlySent": {
+    "message": "刚发送过，等这个会话结束"
+  },
+  "kaResultWeeklyFull": {
+    "message": "每周上限已满，不发送"
+  },
+  "kaResultNoUsageData": {
+    "message": "读不到用量数据，无法判断"
+  },
+  "kaResultCooldown": {
+    "message": "10 分钟内刚尝试过，稍后再试"
+  },
+  "kaResultPaused": {
+    "message": "连续失败 3 次，已暂停"
+  },
+  "kaResultQueueBusy": {
+    "message": "队列的消息正在发送，由它开始新的会话"
+  },
+  "kaResultAlreadyQueued": {
+    "message": "自动重设消息已在处理中"
+  },
+  "kaResultDisabled": {
+    "message": "自动重设已关闭"
+  },
+  "kaResultUnknown": {
+    "message": "{result}"
+  },
+  "toastQueuedWithFiles": {
+    "message": "用量已满，消息与 {count} 个附件已排入队列，预计 {time} 重置"
+  },
+  "toastAttachmentTooLarge": {
+    "message": "有附件超过 30MB，无法排队（已按原本方式处理）"
+  },
+  "toastAttachmentTooMany": {
+    "message": "附件超过 20 个，无法排队（已按原本方式处理）"
+  },
+  "toastAttachmentStorageFull": {
+    "message": "队列中的附件已达 300MB 上限，这条消息没有排队（内容仍在输入框）"
+  },
+  "toastAttachmentSaveFailed": {
+    "message": "附件无法存入队列，这条消息没有排队（内容仍在输入框）"
+  },
+  "toastAttachmentsNotRemoved": {
+    "message": "消息已排队，但输入区的附件没办法自动移除，请手动移除"
+  },
+  "toastAttaching": {
+    "message": "正在把 {count} 个附件加回输入区…"
+  },
+  "toastAttachmentsNotReady": {
+    "message": "附件还在上传或数量不符，已保留在队列"
+  },
+  "barFilesSuffix": {
+    "message": "　＋{count} 个附件"
+  },
+  "barComposerHasAttachments": {
+    "message": "输入区已经有附件。要先移除，还是和队列中的消息一起发送？"
+  },
+  "btnRecheckAttachments": {
+    "message": "我已移除，重新检查"
+  },
+  "btnSendTogether": {
+    "message": "一起发送"
+  },
+  "barAttachmentsMissing": {
+    "message": "找不到这条消息的附件（可能已被清除）。"
+  },
+  "btnSendTextOnly": {
+    "message": "只发送文字"
+  },
+  "barAttachFailed": {
+    "message": "附件没办法自动加回输入区。可以先下载附件、自己加入后再按“我已加好，继续”。"
+  },
+  "btnDownloadAttachments": {
+    "message": "下载附件"
+  },
+  "btnAttachedManually": {
+    "message": "我已加好，继续"
+  },
+  "reasonAttachFailed": {
+    "message": "附件无法加回输入区或上传超时"
+  },
+  "reasonAttachmentsMissing": {
+    "message": "找不到这条消息的附件"
+  },
+  "reasonComposerHasAttachments": {
+    "message": "输入区已有其他附件，为避免一起发送已停止"
+  },
+  "popupFiles": {
+    "message": "📎 {count} 个附件（{size}）：{names}"
+  },
+  "notifyUpdateTitle": {
+    "message": "Claude Queue 有新版本"
+  },
+  "notifyUpdateBody": {
+    "message": "新版本 v{version} 已推出（当前 v{current}）。点这里看更新步骤。"
+  },
+  "updateAvailable": {
+    "message": "有新版本 v{version}"
+  },
+  "updateHowTo": {
+    "message": "如何更新"
+  },
+  "updateDone": {
+    "message": "已更新到 v{version}"
+  },
+  "updateChanges": {
+    "message": "看更新内容"
+  },
+  "btnDismiss": {
+    "message": "不再提示"
+  },
+  "optSectionUpdate": {
+    "message": "更新"
+  },
+  "optUpdateCheck": {
+    "message": "自动检查新版本"
+  },
+  "optUpdateCheckDesc": {
+    "message": "每天一次，只读取 GitHub 上的版本号，不会发送任何数据。有新版本时发一次通知，工具栏弹出窗口也会显示提示。从 Chrome 应用商店安装时不会检查（商店会自动更新）。"
+  },
+  "optUpdateNever": {
+    "message": "还没检查过"
+  },
+  "optUpdateLatest": {
+    "message": "最后检查：{time}，已是最新版本（v{version}）"
+  },
+  "optUpdateNewer": {
+    "message": "最后检查：{time}，有新版本 v{version}"
+  },
+  "optUpdateError": {
+    "message": "最后检查：{time}，检查失败（{error}），明天会再试"
+  },
+  "optUpdateStore": {
+    "message": "从商店安装，Chrome 会自动更新，不需要检查"
+  },
+  "optGuide": {
+    "message": "使用教学"
+  },
+  "optGuideLink": {
+    "message": "新手教学：从安装到使用"
+  }
+}

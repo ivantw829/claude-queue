@@ -5,6 +5,9 @@
   "extDescription": {
     "message": "claude.ai 用量達上限時保存你要送出的訊息，額度重置後協助你送出。"
   },
+  "htmlLang": {
+    "message": "zh-Hant"
+  },
   "estimatedSuffix": {
     "message": "（時間為估計）"
   },

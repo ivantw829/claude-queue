@@ -3,6 +3,714 @@
     "message": "Claude Queue"
   },
   "extDescription": {
-    "message": "Saves messages you try to send when claude.ai usage is maxed out, and helps you send them after the limit resets."
+    "message": "Saves the messages you try to send when claude.ai usage is maxed out, and helps you send them after the limit resets."
+  },
+  "htmlLang": {
+    "message": "en"
+  },
+  "estimatedSuffix": {
+    "message": " (estimated)"
+  },
+  "countdownDone": {
+    "message": "Time's up"
+  },
+  "countdownDays": {
+    "message": "{days}d {rest}"
+  },
+  "toastQueued": {
+    "message": "Usage limit reached. Your message was queued; the limit resets around {time}"
+  },
+  "toastHasAttachment": {
+    "message": "This message has attachments that can't be saved (such as Google Drive files or long pastes turned into attachments), so it wasn't queued and was handled normally"
+  },
+  "toastSaveFailed": {
+    "message": "Couldn't save the message. The text is still in the input box; don't close this tab"
+  },
+  "toastClearFailed": {
+    "message": "The message was queued, but the input box couldn't be cleared. Please clear it manually"
+  },
+  "toastEditorChangedNotCleared": {
+    "message": "The message was queued. The input box changed while saving, so it wasn't cleared"
+  },
+  "toastUsageRecovered": {
+    "message": "Usage seems to be available again after rechecking. Press send once more"
+  },
+  "toastManualSendDetected": {
+    "message": "You already sent the same text manually, so it was removed from the queue"
+  },
+  "toastSelectorMissing": {
+    "message": "Claude Queue can't find the page element \"{name}\". claude.ai may have changed its layout. Turn on the debug log in settings and report it."
+  },
+  "toastExtensionReloaded": {
+    "message": "Claude Queue was updated or reloaded. Please refresh this page"
+  },
+  "toastRestoreError": {
+    "message": "Something went wrong while restoring the message. It's still in the queue"
+  },
+  "toastStillFull": {
+    "message": "Usage hasn't reset yet (expected around {time}). The message stays in the queue"
+  },
+  "toastMarkedSent": {
+    "message": "Marked as sent and removed from the queue"
+  },
+  "toastCopied": {
+    "message": "Copied"
+  },
+  "toastCopyFailed": {
+    "message": "Copy failed. Open the message from the popup and copy it manually"
+  },
+  "toastCancelled": {
+    "message": "Removed from the queue. The text stays in the input box"
+  },
+  "toastKeptInQueue": {
+    "message": "The message stays in the queue. You can try again later from the toolbar icon"
+  },
+  "toastAlreadyHandled": {
+    "message": "This message was already handled (sent or deleted)"
+  },
+  "toastClaimRejected": {
+    "message": "This message is being sent in another tab or was already sent, so it was skipped to avoid a duplicate"
+  },
+  "toastEditorEmpty": {
+    "message": "The input box is empty, so nothing was sent. The message stays in the queue"
+  },
+  "toastSent": {
+    "message": "Queued message sent"
+  },
+  "toastSentWeak": {
+    "message": "The queued message should have been sent (couldn't confirm the message bubble; the layout may have changed)"
+  },
+  "toastSendFailed": {
+    "message": "Couldn't confirm the message was sent. It was kept in the queue and marked as failed. Please check the conversation"
+  },
+  "toastWaitingForResponse": {
+    "message": "More messages are queued for this conversation. Continuing after the current response finishes"
+  },
+  "barRestored": {
+    "message": "Message restored. Send it?"
+  },
+  "barAutoSendCountdown": {
+    "message": "Message restored. Sending automatically in {seconds}s"
+  },
+  "barConversationMissing": {
+    "message": "The original conversation may no longer exist or its URL changed. Send it in this conversation instead?"
+  },
+  "barDuplicate": {
+    "message": "The conversation already contains the same text. It may have been sent already."
+  },
+  "barEditorNotEmpty": {
+    "message": "The input box already has other content. Restoring will replace it."
+  },
+  "barFillFailed": {
+    "message": "Couldn't fill the input box automatically (the layout may have changed). Copy the text and paste it manually. The message stays in the queue."
+  },
+  "btnSend": {
+    "message": "Send"
+  },
+  "btnSendNow": {
+    "message": "Send now"
+  },
+  "btnCancel": {
+    "message": "Cancel"
+  },
+  "btnCancelAutoSend": {
+    "message": "Cancel auto-send"
+  },
+  "btnKeepInQueue": {
+    "message": "Keep in queue"
+  },
+  "btnSendHere": {
+    "message": "Send in this conversation"
+  },
+  "btnMarkSent": {
+    "message": "Mark as sent"
+  },
+  "btnRestoreAnyway": {
+    "message": "Restore anyway"
+  },
+  "btnOverwrite": {
+    "message": "Replace"
+  },
+  "btnCopyText": {
+    "message": "Copy text"
+  },
+  "btnClose": {
+    "message": "Close"
+  },
+  "notifyReadyTitle": {
+    "message": "Claude usage has reset"
+  },
+  "notifyReadyBody": {
+    "message": "{count} queued message(s) can be sent. Click to open the original conversation."
+  },
+  "notifyReadyBodyUnverified": {
+    "message": "Usage should have reset (not yet confirmed on claude.ai). {count} message(s) in the queue. Click to open the original conversation."
+  },
+  "notifyAutoSendBody": {
+    "message": "Automatically sending {count} queued message(s)."
+  },
+  "notifyCheckFailedTitle": {
+    "message": "Claude Queue: couldn't confirm the reset"
+  },
+  "notifyCheckFailedBody": {
+    "message": "Usage still shows as full after 10 retries. Messages stay in the queue and will be checked again when you open claude.ai."
+  },
+  "popupRefresh": {
+    "message": "Refresh usage (opens claude.ai if no tab is open)"
+  },
+  "popupOptions": {
+    "message": "Settings"
+  },
+  "popupAutoSendOn": {
+    "message": "⚠ \"Auto-send after reset\" is on"
+  },
+  "popupSaveFailed": {
+    "message": "Save failed (the message may be sending)"
+  },
+  "usageSession": {
+    "message": "Session (5 hours)"
+  },
+  "usageWeekly": {
+    "message": "Weekly"
+  },
+  "usageResetAt": {
+    "message": "Resets {time} · {countdown} left"
+  },
+  "usageFullUntil": {
+    "message": "Limit reached · resets {time} ({countdown} left)"
+  },
+  "usageAvailable": {
+    "message": "Usage available"
+  },
+  "usageUnknown": {
+    "message": "Can't determine usage status"
+  },
+  "usageUnknownOpenClaude": {
+    "message": "No usage data yet. It's detected automatically once you open claude.ai"
+  },
+  "usageSourceLine": {
+    "message": "Source: {source} · updated {ago} min ago"
+  },
+  "usageEndpointError": {
+    "message": "Couldn't read the usage endpoint"
+  },
+  "usageNeedTab": {
+    "message": "A claude.ai tab must be open to check usage"
+  },
+  "sourceApi": {
+    "message": "Usage endpoint"
+  },
+  "sourceApiDom": {
+    "message": "Usage endpoint + page notice"
+  },
+  "sourceDom": {
+    "message": "Page notice text (fallback)"
+  },
+  "sourceSimulated": {
+    "message": "Simulated (debug)"
+  },
+  "sourceNone": {
+    "message": "None"
+  },
+  "queueTitle": {
+    "message": "Queue"
+  },
+  "queueEmpty": {
+    "message": "No queued messages"
+  },
+  "statusWaiting": {
+    "message": "Waiting for reset"
+  },
+  "statusReady": {
+    "message": "Ready"
+  },
+  "statusFailed": {
+    "message": "Failed"
+  },
+  "statusSending": {
+    "message": "Sending"
+  },
+  "convNew": {
+    "message": "New chat"
+  },
+  "convProject": {
+    "message": "New project chat"
+  },
+  "metaResetAt": {
+    "message": "Expected to reset {time} ({countdown} left)"
+  },
+  "metaReady": {
+    "message": "Usage has reset. Click \"Try now\" or the notification to send"
+  },
+  "metaReadyUnverified": {
+    "message": "Should have reset (not confirmed)"
+  },
+  "metaGaveUp": {
+    "message": "Still not reset after several checks"
+  },
+  "errTabClosed": {
+    "message": "The tab was closed while sending. Check whether the message was sent"
+  },
+  "errInterrupted": {
+    "message": "Sending was interrupted. Check whether the message was sent"
+  },
+  "errNotDetected": {
+    "message": "The message didn't appear in the conversation after pressing send"
+  },
+  "errSendButton": {
+    "message": "Couldn't find a usable send button"
+  },
+  "errGeneric": {
+    "message": "Error: {code}"
+  },
+  "btnEdit": {
+    "message": "Edit"
+  },
+  "btnSave": {
+    "message": "Save"
+  },
+  "btnTryNow": {
+    "message": "Try now"
+  },
+  "btnDelete": {
+    "message": "Delete"
+  },
+  "btnDeleteConfirm": {
+    "message": "Delete?"
+  },
+  "btnRefresh": {
+    "message": "Refresh"
+  },
+  "optionsTitle": {
+    "message": "Claude Queue Settings"
+  },
+  "optionsIntro": {
+    "message": "All data stays on this computer (chrome.storage.local) and is never uploaded to any server."
+  },
+  "optSectionSend": {
+    "message": "Sending"
+  },
+  "optAutoSend": {
+    "message": "Auto-send after reset (no confirmation)"
+  },
+  "optAutoSendDesc": {
+    "message": "After the limit resets, opens the original conversation, fills in the text and sends it after a 3-second countdown."
+  },
+  "optAutoSendWarning": {
+    "message": "⚠ Warning: when this is on, queued messages are sent to claude.ai automatically even while you're away, and tabs may be opened or switched automatically. If the conversation has moved on, the message may no longer fit. Sent messages can't be undone. Off by default; only turn it on if you're sure you need it."
+  },
+  "optAutoSendConfirm": {
+    "message": "Turn on \"Auto-send after reset\"?\n\nQueued messages will be sent automatically after the limit resets, without asking you."
+  },
+  "optNotifications": {
+    "message": "Desktop notifications"
+  },
+  "optNotificationsDesc": {
+    "message": "Notifies you when the limit resets; click the notification to open the original conversation. When off, only the toolbar icon shows the count."
+  },
+  "optPollMinutes": {
+    "message": "Usage polling interval (minutes)"
+  },
+  "optPollMinutesDesc": {
+    "message": "How often to check usage while a claude.ai tab is open (1–30, default 2). Multiple tabs share the result."
+  },
+  "optSectionDebug": {
+    "message": "Debugging"
+  },
+  "optDebugLog": {
+    "message": "Record debug log"
+  },
+  "optDebugLogDesc": {
+    "message": "Records detection, queueing and sending events to help with bug reports."
+  },
+  "optSimulate": {
+    "message": "Simulate \"usage limit reached\""
+  },
+  "optSimulateDesc": {
+    "message": "Test without actually using up your limit: while on, sending is queued and treated as reset after the given number of minutes."
+  },
+  "optSimulateActive": {
+    "message": "Simulating: resets {time} ({countdown} left)"
+  },
+  "optSimulateEnded": {
+    "message": "The simulated reset time has passed and usage is now treated as available. Turn it off and on again to restart."
+  },
+  "optMinutes": {
+    "message": "minutes until reset"
+  },
+  "optLogs": {
+    "message": "Debug log"
+  },
+  "optLogCount": {
+    "message": "{count} entries"
+  },
+  "optLogsPrivacy": {
+    "message": "The log only records events, ids, text lengths and states, never message content."
+  },
+  "btnCopyLogs": {
+    "message": "Copy log"
+  },
+  "btnClearLogs": {
+    "message": "Clear log"
+  },
+  "optSectionData": {
+    "message": "Data"
+  },
+  "optClearAllDesc": {
+    "message": "Deletes all queued messages, cached usage, logs and settings, and cancels all schedules."
+  },
+  "btnClearAll": {
+    "message": "Clear all data"
+  },
+  "optClearAllConfirm": {
+    "message": "Clear all data? Unsent messages in the queue will be permanently deleted."
+  },
+  "optCleared": {
+    "message": "All data cleared"
+  },
+  "optSaved": {
+    "message": "Saved"
+  },
+  "toastDraftSaved": {
+    "message": "The draft that was in the input box was saved to the queue (marked as a draft; it's never sent automatically)"
+  },
+  "toastRetryReload": {
+    "message": "The page state hasn't updated yet. Refresh and try again"
+  },
+  "toastWrongConversation": {
+    "message": "This isn't the original conversation. Opening the original one before sending"
+  },
+  "toastAutoSendGaveUp": {
+    "message": "Couldn't send automatically. The message was kept in the queue and marked as failed"
+  },
+  "notifyAutoFailedTitle": {
+    "message": "Claude Queue: auto-send didn't finish"
+  },
+  "notifyAutoFailedBody": {
+    "message": "1 message couldn't be sent automatically ({reason}) and stays in the queue. Click to open the original conversation."
+  },
+  "reasonConversationMissing": {
+    "message": "the original conversation no longer exists"
+  },
+  "reasonSendButton": {
+    "message": "couldn't find a usable send button"
+  },
+  "reasonNotSent": {
+    "message": "nothing happened after pressing send"
+  },
+  "reasonUncertain": {
+    "message": "couldn't confirm it was sent; not retrying automatically to avoid a duplicate"
+  },
+  "reasonFillFailed": {
+    "message": "couldn't fill the input box"
+  },
+  "reasonEditor": {
+    "message": "couldn't find the input box"
+  },
+  "reasonStaleLimit": {
+    "message": "the page keeps showing the usage limit"
+  },
+  "reasonGeneric": {
+    "message": "an unexpected error occurred"
+  },
+  "popupDraftTag": {
+    "message": "Draft"
+  },
+  "reasonDuplicate": {
+    "message": "the conversation already contains the same text; it may have been sent already"
+  },
+  "reasonNewChatUrl": {
+    "message": "couldn't get the new conversation's URL; stopped to avoid sending to the wrong conversation"
+  },
+  "optSectionAbout": {
+    "message": "About"
+  },
+  "optVersion": {
+    "message": "Version"
+  },
+  "optGithub": {
+    "message": "GitHub project"
+  },
+  "optDeveloper": {
+    "message": "Developer"
+  },
+  "optSectionAutoReset": {
+    "message": "Auto reset"
+  },
+  "optAutoReset": {
+    "message": "Send a message automatically when the session ends"
+  },
+  "optAutoResetDesc": {
+    "message": "claude.ai's 5-hour session only starts counting down when you send your first message. When this is on, a short message is sent to a dedicated conversation each time a session ends, so the next session starts counting down right away. For example, leave it on while you sleep: the current session will reset soon after you wake up, so you can use two sessions back to back."
+  },
+  "optAutoResetWarning": {
+    "message": "⚠ Note: Chrome must stay open, the computer must not sleep (on macOS run caffeinate -i in Terminal, or prevent sleep in Battery / Energy settings), and you must stay signed in to claude.ai. Sending opens or switches to the dedicated conversation and brings the Chrome window to the front (during the day too). Each message uses a little of your limit. Nothing is sent while the weekly limit is reached. After 3 failures in a row it pauses until you use Claude again or turn this setting back on."
+  },
+  "optAutoResetConfirm": {
+    "message": "Turn on \"Auto reset\"?\n\nEach time a 5-hour session ends, a message is sent automatically in a dedicated conversation and the Chrome window is brought to the front."
+  },
+  "optAutoResetText": {
+    "message": "Message to send"
+  },
+  "optAutoResetTextDesc": {
+    "message": "Shorter uses less of your limit (up to 200 characters)"
+  },
+  "optAutoResetModel": {
+    "message": "Model"
+  },
+  "optAutoResetModelDesc": {
+    "message": "Switched in the dedicated conversation's model menu before sending. This only affects that conversation, not your usual default model. The first message in a newly created dedicated conversation uses the current model; switching starts from the next one. If switching fails, the message is still sent with the current model."
+  },
+  "optModelHaiku": {
+    "message": "Haiku (uses the least)"
+  },
+  "optModelSonnet": {
+    "message": "Sonnet"
+  },
+  "optModelOpus": {
+    "message": "Opus"
+  },
+  "optModelNone": {
+    "message": "Don't switch"
+  },
+  "optAutoResetEffort": {
+    "message": "Effort"
+  },
+  "optAutoResetEffortDesc": {
+    "message": "Matches \"Effort\" in claude.ai's model menu"
+  },
+  "optEffortLow": {
+    "message": "Low"
+  },
+  "optEffortMedium": {
+    "message": "Medium"
+  },
+  "optEffortHigh": {
+    "message": "High"
+  },
+  "optEffortXhigh": {
+    "message": "Extra high"
+  },
+  "optEffortMax": {
+    "message": "Max"
+  },
+  "optEffortNone": {
+    "message": "Don't change"
+  },
+  "kaModelOk": {
+    "message": "Model: {model}"
+  },
+  "kaModelNewChat": {
+    "message": "Model: a new dedicated conversation sends with the current model first; switching starts next time"
+  },
+  "kaModelFailed": {
+    "message": "Model switch failed ({reason}); sent with the current model"
+  },
+  "popupKeepaliveTag": {
+    "message": "Auto reset"
+  },
+  "popupKeepaliveNext": {
+    "message": "Auto reset: on · sends around {time}"
+  },
+  "popupKeepalivePaused": {
+    "message": "Auto reset: paused after repeated failures (resumes when you use Claude again or turn the setting back on)"
+  },
+  "popupKeepaliveLastError": {
+    "message": "Last failure: {reason}"
+  },
+  "toastKeepalive": {
+    "message": "Auto reset: sending a message so the next session starts counting down"
+  },
+  "notifyKeepaliveFailedTitle": {
+    "message": "Claude Queue: auto reset didn't finish"
+  },
+  "notifyKeepaliveFailedBody": {
+    "message": "Couldn't send the auto reset message ({reason}). It will try again later."
+  },
+  "notifyKeepalivePausedBody": {
+    "message": "Auto reset failed repeatedly ({reason}) and is paused. It resumes when you use Claude again or turn the setting back on."
+  },
+  "popupKeepaliveWeeklyFull": {
+    "message": "Auto reset: weekly limit reached; sends after it resets at {time}"
+  },
+  "popupKeepaliveNoData": {
+    "message": "Auto reset: can't read usage data right now (keep a claude.ai tab open)"
+  },
+  "popupKeepaliveSoon": {
+    "message": "Auto reset: on · session has ended, sends around {time}"
+  },
+  "popupKeepaliveSoonNoTime": {
+    "message": "Auto reset: on · session has ended, sending soon"
+  },
+  "popupKeepaliveCooldown": {
+    "message": "Auto reset: tried within the last 10 minutes, retries around {time}"
+  },
+  "popupKeepaliveSending": {
+    "message": "Auto reset: sending"
+  },
+  "popupKeepaliveQueueBusy": {
+    "message": "Auto reset: a queued message is being sent and will start the new session"
+  },
+  "usageResetPassed": {
+    "message": "Reset time has passed, updating usage…"
+  },
+  "kaLastCheckNone": {
+    "message": "Last check: none yet (appears a few minutes after a claude.ai tab is open)"
+  },
+  "kaLastCheck": {
+    "message": "Last check: {time} · {result}"
+  },
+  "kaSessionEnd": {
+    "message": "Session ends {time}"
+  },
+  "kaLastSent": {
+    "message": "Last sent: {time}"
+  },
+  "kaResultTriggered": {
+    "message": "Auto reset message sent"
+  },
+  "kaResultSessionActive": {
+    "message": "Session in progress; will send after it ends"
+  },
+  "kaResultRecentlySent": {
+    "message": "Sent recently; waiting for this session to end"
+  },
+  "kaResultWeeklyFull": {
+    "message": "Weekly limit reached; not sending"
+  },
+  "kaResultNoUsageData": {
+    "message": "Can't read usage data"
+  },
+  "kaResultCooldown": {
+    "message": "Tried within the last 10 minutes; will retry later"
+  },
+  "kaResultPaused": {
+    "message": "Paused after 3 failures in a row"
+  },
+  "kaResultQueueBusy": {
+    "message": "A queued message is being sent and will start the new session"
+  },
+  "kaResultAlreadyQueued": {
+    "message": "Auto reset message is already being handled"
+  },
+  "kaResultDisabled": {
+    "message": "Auto reset is off"
+  },
+  "kaResultUnknown": {
+    "message": "{result}"
+  },
+  "toastQueuedWithFiles": {
+    "message": "Usage limit reached. Your message and {count} attachment(s) were queued; the limit resets around {time}"
+  },
+  "toastAttachmentTooLarge": {
+    "message": "An attachment is larger than 30MB, so the message can't be queued (it was handled normally)"
+  },
+  "toastAttachmentTooMany": {
+    "message": "More than 20 attachments, so the message can't be queued (it was handled normally)"
+  },
+  "toastAttachmentStorageFull": {
+    "message": "Queued attachments have reached the 300MB limit, so this message wasn't queued (it's still in the input box)"
+  },
+  "toastAttachmentSaveFailed": {
+    "message": "The attachments couldn't be saved to the queue, so this message wasn't queued (it's still in the input box)"
+  },
+  "toastAttachmentsNotRemoved": {
+    "message": "The message was queued, but the attachments in the input area couldn't be removed automatically. Please remove them manually"
+  },
+  "toastAttaching": {
+    "message": "Adding {count} attachment(s) back to the input area…"
+  },
+  "toastAttachmentsNotReady": {
+    "message": "Attachments are still uploading or don't match, so the message was kept in the queue"
+  },
+  "barFilesSuffix": {
+    "message": " + {count} attachment(s)"
+  },
+  "barComposerHasAttachments": {
+    "message": "The input area already has attachments. Remove them first, or send them together with the queued message?"
+  },
+  "btnRecheckAttachments": {
+    "message": "I removed them, check again"
+  },
+  "btnSendTogether": {
+    "message": "Send together"
+  },
+  "barAttachmentsMissing": {
+    "message": "This message's attachments can't be found (they may have been cleared)."
+  },
+  "btnSendTextOnly": {
+    "message": "Send text only"
+  },
+  "barAttachFailed": {
+    "message": "The attachments couldn't be added back automatically. Download them, add them yourself, then press \"Added, continue\"."
+  },
+  "btnDownloadAttachments": {
+    "message": "Download attachments"
+  },
+  "btnAttachedManually": {
+    "message": "Added, continue"
+  },
+  "reasonAttachFailed": {
+    "message": "attachments couldn't be added back or the upload timed out"
+  },
+  "reasonAttachmentsMissing": {
+    "message": "this message's attachments can't be found"
+  },
+  "reasonComposerHasAttachments": {
+    "message": "the input area already has other attachments; stopped to avoid sending them together"
+  },
+  "popupFiles": {
+    "message": "📎 {count} attachment(s) ({size}): {names}"
+  },
+  "notifyUpdateTitle": {
+    "message": "A new version of Claude Queue is available"
+  },
+  "notifyUpdateBody": {
+    "message": "Version v{version} is out (you have v{current}). Click here for update steps."
+  },
+  "updateAvailable": {
+    "message": "New version v{version} available"
+  },
+  "updateHowTo": {
+    "message": "How to update"
+  },
+  "updateDone": {
+    "message": "Updated to v{version}"
+  },
+  "updateChanges": {
+    "message": "What's new"
+  },
+  "btnDismiss": {
+    "message": "Don't show again"
+  },
+  "optSectionUpdate": {
+    "message": "Updates"
+  },
+  "optUpdateCheck": {
+    "message": "Check for new versions automatically"
+  },
+  "optUpdateCheckDesc": {
+    "message": "Once a day, only reads the version number on GitHub and sends no data. You get one notification per new version, and the toolbar popup shows a notice. Installs from the Chrome Web Store aren't checked (the store updates automatically)."
+  },
+  "optUpdateNever": {
+    "message": "Not checked yet"
+  },
+  "optUpdateLatest": {
+    "message": "Last checked {time}: up to date (v{version})"
+  },
+  "optUpdateNewer": {
+    "message": "Last checked {time}: new version v{version} available"
+  },
+  "optUpdateError": {
+    "message": "Last checked {time}: check failed ({error}); will try again tomorrow"
+  },
+  "optUpdateStore": {
+    "message": "Installed from the store; Chrome updates it automatically, no check needed"
+  },
+  "optGuide": {
+    "message": "User guide"
+  },
+  "optGuideLink": {
+    "message": "Beginner's guide: from installing to using"
   }
 }

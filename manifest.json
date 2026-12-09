@@ -4,7 +4,7 @@
   "short_name": "Claude Queue",
   "description": "__MSG_extDescription__",
   "version": "0.4.2",
-  "default_locale": "zh_TW",
+  "default_locale": "en",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",

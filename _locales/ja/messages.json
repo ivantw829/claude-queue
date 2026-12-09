@@ -1,0 +1,716 @@
+{
+  "extName": {
+    "message": "Claude Queue"
+  },
+  "extDescription": {
+    "message": "claude.ai の使用量が上限に達したときに送信しようとしたメッセージを保存し、リセット後の送信を手伝います。"
+  },
+  "htmlLang": {
+    "message": "ja"
+  },
+  "estimatedSuffix": {
+    "message": "（推定時刻）"
+  },
+  "countdownDone": {
+    "message": "時間になりました"
+  },
+  "countdownDays": {
+    "message": "{days} 日 {rest}"
+  },
+  "toastQueued": {
+    "message": "使用量が上限に達しました。メッセージをキューに追加しました（{time} ごろリセット予定）"
+  },
+  "toastHasAttachment": {
+    "message": "保存できない添付ファイル（Google Drive のファイル、長文の貼り付けから作られた添付など）があるため、キューに追加せず通常どおり処理しました"
+  },
+  "toastSaveFailed": {
+    "message": "メッセージを保存できませんでした。テキストは入力欄に残っています。タブを閉じないでください"
+  },
+  "toastClearFailed": {
+    "message": "メッセージをキューに追加しましたが、入力欄を空にできませんでした。手動で削除してください"
+  },
+  "toastEditorChangedNotCleared": {
+    "message": "メッセージをキューに追加しました。保存中に入力欄の内容が変わったため、空にしていません"
+  },
+  "toastUsageRecovered": {
+    "message": "再確認したところ使用量が回復しているようです。もう一度送信してください"
+  },
+  "toastManualSendDetected": {
+    "message": "キューと同じ内容が手動で送信されたため、キューから削除しました"
+  },
+  "toastSelectorMissing": {
+    "message": "Claude Queue がページ要素「{name}」を見つけられません。claude.ai の画面が変更された可能性があります。設定ページでデバッグログをオンにして報告してください。"
+  },
+  "toastExtensionReloaded": {
+    "message": "Claude Queue が更新または再読み込みされました。このページを再読み込みしてください"
+  },
+  "toastRestoreError": {
+    "message": "メッセージの復元中にエラーが発生しました。メッセージはキューに残っています"
+  },
+  "toastStillFull": {
+    "message": "使用量はまだリセットされていません（{time} ごろ予定）。メッセージはキューに残ります"
+  },
+  "toastMarkedSent": {
+    "message": "送信済みにしてキューから削除しました"
+  },
+  "toastCopied": {
+    "message": "コピーしました"
+  },
+  "toastCopyFailed": {
+    "message": "コピーに失敗しました。ポップアップから編集を開いて手動でコピーしてください"
+  },
+  "toastCancelled": {
+    "message": "キューから削除しました。テキストは入力欄に残っています"
+  },
+  "toastKeptInQueue": {
+    "message": "メッセージはキューに残っています。あとでツールバーのアイコンから再試行できます"
+  },
+  "toastAlreadyHandled": {
+    "message": "このメッセージはすでに処理されています（送信または削除）"
+  },
+  "toastClaimRejected": {
+    "message": "このメッセージは別のタブで送信中か送信済みのため、重複を避けてスキップしました"
+  },
+  "toastEditorEmpty": {
+    "message": "入力欄が空のため送信していません。メッセージはキューに残っています"
+  },
+  "toastSent": {
+    "message": "キューのメッセージを送信しました"
+  },
+  "toastSentWeak": {
+    "message": "キューのメッセージは送信されたはずです（メッセージの吹き出しを確認できません。画面が変更された可能性があります）"
+  },
+  "toastSendFailed": {
+    "message": "送信を確認できませんでした。キューに残して失敗としてマークしました。会話を確認してください"
+  },
+  "toastWaitingForResponse": {
+    "message": "この会話にはまだキューのメッセージがあります。現在の応答が終わってから続けます"
+  },
+  "barRestored": {
+    "message": "メッセージを復元しました。送信しますか？"
+  },
+  "barAutoSendCountdown": {
+    "message": "メッセージを復元しました。{seconds} 秒後に自動送信します"
+  },
+  "barConversationMissing": {
+    "message": "元の会話が存在しないか URL が変わった可能性があります。この会話で送信しますか？"
+  },
+  "barDuplicate": {
+    "message": "会話に同じ内容がすでにあります。送信済みかもしれません。"
+  },
+  "barEditorNotEmpty": {
+    "message": "入力欄にほかの内容があります。復元すると上書きされます。"
+  },
+  "barFillFailed": {
+    "message": "入力欄に自動入力できませんでした（画面が変更された可能性があります）。テキストをコピーして手動で貼り付けてください。メッセージはキューに残っています。"
+  },
+  "btnSend": {
+    "message": "送信"
+  },
+  "btnSendNow": {
+    "message": "今すぐ送信"
+  },
+  "btnCancel": {
+    "message": "キャンセル"
+  },
+  "btnCancelAutoSend": {
+    "message": "自動送信をキャンセル"
+  },
+  "btnKeepInQueue": {
+    "message": "キューに残す"
+  },
+  "btnSendHere": {
+    "message": "この会話で送信"
+  },
+  "btnMarkSent": {
+    "message": "送信済みにする"
+  },
+  "btnRestoreAnyway": {
+    "message": "それでも復元"
+  },
+  "btnOverwrite": {
+    "message": "上書き"
+  },
+  "btnCopyText": {
+    "message": "テキストをコピー"
+  },
+  "btnClose": {
+    "message": "閉じる"
+  },
+  "notifyReadyTitle": {
+    "message": "Claude の使用量がリセットされました"
+  },
+  "notifyReadyBody": {
+    "message": "キューに送信できるメッセージが {count} 件あります。クリックすると元の会話を開きます。"
+  },
+  "notifyReadyBodyUnverified": {
+    "message": "リセットされたはずです（claude.ai でまだ確認していません）。キューにメッセージが {count} 件あります。クリックすると元の会話を開きます。"
+  },
+  "notifyAutoSendBody": {
+    "message": "キューのメッセージ {count} 件を自動送信しています。"
+  },
+  "notifyCheckFailedTitle": {
+    "message": "Claude Queue：リセットを確認できません"
+  },
+  "notifyCheckFailedBody": {
+    "message": "10 回再試行しても使用量が上限のままです。メッセージはキューに残り、claude.ai を開いたときに再確認します。"
+  },
+  "popupRefresh": {
+    "message": "使用量を再取得（タブがなければ claude.ai を開きます）"
+  },
+  "popupOptions": {
+    "message": "設定"
+  },
+  "popupAutoSendOn": {
+    "message": "⚠「リセット後に自動送信」がオンです"
+  },
+  "popupSaveFailed": {
+    "message": "保存に失敗しました（メッセージが送信中の可能性があります）"
+  },
+  "usageSession": {
+    "message": "セッション（5 時間）"
+  },
+  "usageWeekly": {
+    "message": "週間"
+  },
+  "usageResetAt": {
+    "message": "{time} にリセット · 残り {countdown}"
+  },
+  "usageFullUntil": {
+    "message": "上限に達しています · {time} にリセット（残り {countdown}）"
+  },
+  "usageAvailable": {
+    "message": "利用可能"
+  },
+  "usageUnknown": {
+    "message": "使用量の状態を判断できません"
+  },
+  "usageUnknownOpenClaude": {
+    "message": "使用量データはまだありません。claude.ai を開くと自動で検出します"
+  },
+  "usageSourceLine": {
+    "message": "取得元：{source} · {ago} 分前に更新"
+  },
+  "usageEndpointError": {
+    "message": "使用量エンドポイントを読み取れませんでした"
+  },
+  "usageNeedTab": {
+    "message": "確認するには claude.ai のタブを開いておく必要があります"
+  },
+  "sourceApi": {
+    "message": "使用量エンドポイント"
+  },
+  "sourceApiDom": {
+    "message": "使用量エンドポイント＋ページの表示"
+  },
+  "sourceDom": {
+    "message": "ページの表示テキスト（予備）"
+  },
+  "sourceSimulated": {
+    "message": "シミュレーション（デバッグ）"
+  },
+  "sourceNone": {
+    "message": "なし"
+  },
+  "queueTitle": {
+    "message": "キュー"
+  },
+  "queueEmpty": {
+    "message": "キューにメッセージはありません"
+  },
+  "statusWaiting": {
+    "message": "リセット待ち"
+  },
+  "statusReady": {
+    "message": "送信可能"
+  },
+  "statusFailed": {
+    "message": "失敗"
+  },
+  "statusSending": {
+    "message": "送信中"
+  },
+  "convNew": {
+    "message": "新しいチャット"
+  },
+  "convProject": {
+    "message": "プロジェクトの新しいチャット"
+  },
+  "metaResetAt": {
+    "message": "{time} にリセット予定（残り {countdown}）"
+  },
+  "metaReady": {
+    "message": "リセットされました。「今すぐ試す」か通知から送信してください"
+  },
+  "metaReadyUnverified": {
+    "message": "リセットされたはずです（未確認）"
+  },
+  "metaGaveUp": {
+    "message": "何度確認してもリセットされていません"
+  },
+  "errTabClosed": {
+    "message": "送信中にタブが閉じられました。会話で送信されたか確認してください"
+  },
+  "errInterrupted": {
+    "message": "送信が中断されました。会話で送信されたか確認してください"
+  },
+  "errNotDetected": {
+    "message": "送信を押したあと、会話にメッセージが表示されませんでした"
+  },
+  "errSendButton": {
+    "message": "使える送信ボタンが見つかりません"
+  },
+  "errGeneric": {
+    "message": "エラー：{code}"
+  },
+  "btnEdit": {
+    "message": "編集"
+  },
+  "btnSave": {
+    "message": "保存"
+  },
+  "btnTryNow": {
+    "message": "今すぐ試す"
+  },
+  "btnDelete": {
+    "message": "削除"
+  },
+  "btnDeleteConfirm": {
+    "message": "削除しますか？"
+  },
+  "btnRefresh": {
+    "message": "再読み込み"
+  },
+  "optionsTitle": {
+    "message": "Claude Queue 設定"
+  },
+  "optionsIntro": {
+    "message": "すべてのデータはこのパソコン内（chrome.storage.local）だけに保存され、どのサーバーにもアップロードされません。"
+  },
+  "optSectionSend": {
+    "message": "送信"
+  },
+  "optAutoSend": {
+    "message": "リセット後に自動送信（確認なし）"
+  },
+  "optAutoSendDesc": {
+    "message": "使用量がリセットされたら元の会話を開き、テキストを入力して 3 秒のカウントダウン後に送信します。"
+  },
+  "optAutoSendWarning": {
+    "message": "⚠ 警告：オンにすると、あなたがパソコンの前にいなくてもキューのメッセージが claude.ai に自動送信され、タブが自動で開いたり切り替わったりすることがあります。会話の状況が変わっていると、内容が合わなくなっているかもしれません。送信は取り消せません。初期設定はオフです。必要なときだけオンにしてください。"
+  },
+  "optAutoSendConfirm": {
+    "message": "「リセット後に自動送信」をオンにしますか？\n\nリセット後、キューのメッセージは確認なしで自動送信されます。"
+  },
+  "optNotifications": {
+    "message": "デスクトップ通知"
+  },
+  "optNotificationsDesc": {
+    "message": "リセット時に通知し、クリックで元の会話を開きます。オフにするとツールバーのアイコンに件数だけを表示します。"
+  },
+  "optPollMinutes": {
+    "message": "使用量の確認間隔（分）"
+  },
+  "optPollMinutesDesc": {
+    "message": "claude.ai のタブが開いているときに使用量を確認する間隔（1〜30、初期値 2）。複数のタブで結果を共有します。"
+  },
+  "optSectionDebug": {
+    "message": "デバッグ"
+  },
+  "optDebugLog": {
+    "message": "デバッグログを記録"
+  },
+  "optDebugLogDesc": {
+    "message": "検出・キュー追加・送信などのイベントを記録し、問題の報告に役立てます。"
+  },
+  "optSimulate": {
+    "message": "「使用量の上限」をシミュレート"
+  },
+  "optSimulateDesc": {
+    "message": "実際に使い切らなくてもテストできます。オンの間は送信がキューに入り、指定した分数のあとにリセットされたものとして扱います。"
+  },
+  "optSimulateActive": {
+    "message": "シミュレーション中：{time} にリセット（残り {countdown}）"
+  },
+  "optSimulateEnded": {
+    "message": "シミュレーションのリセット時刻を過ぎたため、利用可能として扱っています。オフにしてからオンにすると再開します。"
+  },
+  "optMinutes": {
+    "message": "分後にリセット"
+  },
+  "optLogs": {
+    "message": "デバッグログ"
+  },
+  "optLogCount": {
+    "message": "{count} 件"
+  },
+  "optLogsPrivacy": {
+    "message": "ログにはイベント、ID、文字数、状態のみを記録し、メッセージの内容は記録しません。"
+  },
+  "btnCopyLogs": {
+    "message": "ログをコピー"
+  },
+  "btnClearLogs": {
+    "message": "ログを消去"
+  },
+  "optSectionData": {
+    "message": "データ"
+  },
+  "optClearAllDesc": {
+    "message": "キューのすべてのメッセージ、使用量のキャッシュ、ログ、設定を削除し、すべてのスケジュールを取り消します。"
+  },
+  "btnClearAll": {
+    "message": "すべてのデータを消去"
+  },
+  "optClearAllConfirm": {
+    "message": "すべてのデータを消去しますか？キューの未送信メッセージは完全に削除されます。"
+  },
+  "optCleared": {
+    "message": "すべてのデータを消去しました"
+  },
+  "optSaved": {
+    "message": "保存しました"
+  },
+  "toastDraftSaved": {
+    "message": "入力欄にあった下書きをキューに保存しました（下書きとしてマークされ、自動送信されません）"
+  },
+  "toastRetryReload": {
+    "message": "ページの状態がまだ更新されていません。再読み込みしてからもう一度試してください"
+  },
+  "toastWrongConversation": {
+    "message": "元の会話ではないため、元の会話を開いてから送信します"
+  },
+  "toastAutoSendGaveUp": {
+    "message": "自動送信できませんでした。メッセージはキューに残し、失敗としてマークしました"
+  },
+  "notifyAutoFailedTitle": {
+    "message": "Claude Queue：自動送信が完了しませんでした"
+  },
+  "notifyAutoFailedBody": {
+    "message": "1 件のメッセージを自動送信できませんでした（{reason}）。キューに残っています。クリックすると元の会話を開きます。"
+  },
+  "reasonConversationMissing": {
+    "message": "元の会話が存在しません"
+  },
+  "reasonSendButton": {
+    "message": "使える送信ボタンが見つかりません"
+  },
+  "reasonNotSent": {
+    "message": "送信を押しても反応がありません"
+  },
+  "reasonUncertain": {
+    "message": "送信されたか確認できません。重複を避けるため自動では再試行しません"
+  },
+  "reasonFillFailed": {
+    "message": "入力欄に入力できません"
+  },
+  "reasonEditor": {
+    "message": "入力欄が見つかりません"
+  },
+  "reasonStaleLimit": {
+    "message": "ページに使用量の上限が表示され続けています"
+  },
+  "reasonGeneric": {
+    "message": "予期しないエラーが発生しました"
+  },
+  "popupDraftTag": {
+    "message": "下書き"
+  },
+  "reasonDuplicate": {
+    "message": "会話に同じ内容がすでにあり、送信済みかもしれません"
+  },
+  "reasonNewChatUrl": {
+    "message": "新しい会話の URL を取得できません。別の会話に送らないよう停止しました"
+  },
+  "optSectionAbout": {
+    "message": "情報"
+  },
+  "optVersion": {
+    "message": "バージョン"
+  },
+  "optGithub": {
+    "message": "GitHub プロジェクト"
+  },
+  "optDeveloper": {
+    "message": "開発者"
+  },
+  "optSectionAutoReset": {
+    "message": "自動リセット"
+  },
+  "optAutoReset": {
+    "message": "セッション終了時にメッセージを自動送信"
+  },
+  "optAutoResetDesc": {
+    "message": "claude.ai の 5 時間セッションは、最初のメッセージを送ったときにカウントダウンが始まります。オンにすると、セッションが終わるたびに専用の会話へ短いメッセージを自動送信し、次のセッションのカウントダウンをすぐに始めます。たとえば寝ている間オンにしておけば、起きてすぐに今のセッションがリセットされ、2 つのセッションを続けて使えます。"
+  },
+  "optAutoResetWarning": {
+    "message": "⚠ 注意：Chrome を開いたままにし、パソコンをスリープさせず（macOS ならターミナルで caffeinate -i を実行するか、「バッテリー／省エネルギー」設定でスリープを防止）、claude.ai にログインしたままにする必要があります。送信時は専用の会話を自動で開くか切り替え、Chrome ウィンドウを最前面に表示します（日中も同様）。送信のたびに使用量を少し消費します。週間の上限に達しているときは送信しません。3 回続けて失敗すると、Claude を再び使うか、この設定をオンにし直すまで一時停止します。"
+  },
+  "optAutoResetConfirm": {
+    "message": "「自動リセット」をオンにしますか？\n\n5 時間セッションが終わるたびに専用の会話でメッセージを自動送信し、Chrome ウィンドウを最前面に表示します。"
+  },
+  "optAutoResetText": {
+    "message": "送信するメッセージ"
+  },
+  "optAutoResetTextDesc": {
+    "message": "短いほど使用量を節約できます（最大 200 文字）"
+  },
+  "optAutoResetModel": {
+    "message": "使用するモデル"
+  },
+  "optAutoResetModelDesc": {
+    "message": "送信前に専用の会話のモデルメニューで切り替えます。この会話だけに適用され、普段のデフォルトモデルは変わりません。専用の会話を作成した最初のメッセージは現在のモデルで送信し、次回から切り替えます。切り替えに失敗しても現在のモデルで送信します。"
+  },
+  "optModelHaiku": {
+    "message": "Haiku（使用量が最も少ない）"
+  },
+  "optModelSonnet": {
+    "message": "Sonnet"
+  },
+  "optModelOpus": {
+    "message": "Opus"
+  },
+  "optModelNone": {
+    "message": "切り替えない"
+  },
+  "optAutoResetEffort": {
+    "message": "エフォート（Effort）"
+  },
+  "optAutoResetEffortDesc": {
+    "message": "claude.ai のモデルメニューの「エフォート」（Effort）に対応します"
+  },
+  "optEffortLow": {
+    "message": "低"
+  },
+  "optEffortMedium": {
+    "message": "中"
+  },
+  "optEffortHigh": {
+    "message": "高"
+  },
+  "optEffortXhigh": {
+    "message": "超高"
+  },
+  "optEffortMax": {
+    "message": "最大"
+  },
+  "optEffortNone": {
+    "message": "変更しない"
+  },
+  "kaModelOk": {
+    "message": "モデル：{model}"
+  },
+  "kaModelNewChat": {
+    "message": "モデル：新しい専用の会話はまず現在のモデルで送信し、次回から切り替えます"
+  },
+  "kaModelFailed": {
+    "message": "モデルの切り替えに失敗しました（{reason}）。現在のモデルで送信しました"
+  },
+  "popupKeepaliveTag": {
+    "message": "自動リセット"
+  },
+  "popupKeepaliveNext": {
+    "message": "自動リセット：オン · {time} ごろ送信"
+  },
+  "popupKeepalivePaused": {
+    "message": "自動リセット：失敗が続いたため一時停止中（Claude を再び使うか、設定をオンにし直すと再開）"
+  },
+  "popupKeepaliveLastError": {
+    "message": "前回の失敗：{reason}"
+  },
+  "toastKeepalive": {
+    "message": "自動リセット：次のセッションのカウントダウンを始めるためメッセージを送信します"
+  },
+  "notifyKeepaliveFailedTitle": {
+    "message": "Claude Queue：自動リセットが完了しませんでした"
+  },
+  "notifyKeepaliveFailedBody": {
+    "message": "自動リセットのメッセージを送信できませんでした（{reason}）。あとで再試行します。"
+  },
+  "notifyKeepalivePausedBody": {
+    "message": "自動リセットが続けて失敗したため（{reason}）一時停止しました。Claude を再び使うか、設定をオンにし直すと再開します。"
+  },
+  "popupKeepaliveWeeklyFull": {
+    "message": "自動リセット：週間の上限に達しています。{time} のリセット後に送信します"
+  },
+  "popupKeepaliveNoData": {
+    "message": "自動リセット：使用量データを読み取れないため判断できません（claude.ai のタブを開いておいてください）"
+  },
+  "popupKeepaliveSoon": {
+    "message": "自動リセット：オン · セッションが終了しました。{time} ごろ送信"
+  },
+  "popupKeepaliveSoonNoTime": {
+    "message": "自動リセット：オン · セッションが終了しました。まもなく送信"
+  },
+  "popupKeepaliveCooldown": {
+    "message": "自動リセット：10 分以内に試したばかりです。{time} ごろ再送信"
+  },
+  "popupKeepaliveSending": {
+    "message": "自動リセット：送信中"
+  },
+  "popupKeepaliveQueueBusy": {
+    "message": "自動リセット：キューのメッセージを送信中で、それが新しいセッションを始めます"
+  },
+  "usageResetPassed": {
+    "message": "リセット時刻を過ぎました。使用量を更新しています…"
+  },
+  "kaLastCheckNone": {
+    "message": "最終確認：まだ記録がありません（claude.ai のタブを開いて数分後に表示されます）"
+  },
+  "kaLastCheck": {
+    "message": "最終確認：{time} · {result}"
+  },
+  "kaSessionEnd": {
+    "message": "セッションは {time} に終了"
+  },
+  "kaLastSent": {
+    "message": "前回の送信：{time}"
+  },
+  "kaResultTriggered": {
+    "message": "自動リセットのメッセージを送信しました"
+  },
+  "kaResultSessionActive": {
+    "message": "セッション中です。終了後に送信します"
+  },
+  "kaResultRecentlySent": {
+    "message": "送信したばかりです。このセッションの終了を待っています"
+  },
+  "kaResultWeeklyFull": {
+    "message": "週間の上限に達しているため送信しません"
+  },
+  "kaResultNoUsageData": {
+    "message": "使用量データを読み取れないため判断できません"
+  },
+  "kaResultCooldown": {
+    "message": "10 分以内に試したばかりです。あとで再試行します"
+  },
+  "kaResultPaused": {
+    "message": "3 回続けて失敗したため一時停止しました"
+  },
+  "kaResultQueueBusy": {
+    "message": "キューのメッセージを送信中で、それが新しいセッションを始めます"
+  },
+  "kaResultAlreadyQueued": {
+    "message": "自動リセットのメッセージはすでに処理中です"
+  },
+  "kaResultDisabled": {
+    "message": "自動リセットはオフです"
+  },
+  "kaResultUnknown": {
+    "message": "{result}"
+  },
+  "toastQueuedWithFiles": {
+    "message": "使用量が上限に達しました。メッセージと添付ファイル {count} 件をキューに追加しました（{time} ごろリセット予定）"
+  },
+  "toastAttachmentTooLarge": {
+    "message": "30MB を超える添付ファイルがあるため、キューに追加できません（通常どおり処理しました）"
+  },
+  "toastAttachmentTooMany": {
+    "message": "添付ファイルが 20 件を超えるため、キューに追加できません（通常どおり処理しました）"
+  },
+  "toastAttachmentStorageFull": {
+    "message": "キューの添付ファイルが上限の 300MB に達したため、このメッセージは追加していません（内容は入力欄に残っています）"
+  },
+  "toastAttachmentSaveFailed": {
+    "message": "添付ファイルをキューに保存できなかったため、このメッセージは追加していません（内容は入力欄に残っています）"
+  },
+  "toastAttachmentsNotRemoved": {
+    "message": "メッセージをキューに追加しましたが、入力欄の添付ファイルを自動で削除できませんでした。手動で削除してください"
+  },
+  "toastAttaching": {
+    "message": "添付ファイル {count} 件を入力欄に戻しています…"
+  },
+  "toastAttachmentsNotReady": {
+    "message": "添付ファイルがアップロード中か数が一致しないため、キューに残しました"
+  },
+  "barFilesSuffix": {
+    "message": "　＋添付 {count} 件"
+  },
+  "barComposerHasAttachments": {
+    "message": "入力欄にすでに添付ファイルがあります。先に削除しますか？それともキューのメッセージと一緒に送信しますか？"
+  },
+  "btnRecheckAttachments": {
+    "message": "削除したので再確認"
+  },
+  "btnSendTogether": {
+    "message": "一緒に送信"
+  },
+  "barAttachmentsMissing": {
+    "message": "このメッセージの添付ファイルが見つかりません（消去された可能性があります）。"
+  },
+  "btnSendTextOnly": {
+    "message": "テキストだけ送信"
+  },
+  "barAttachFailed": {
+    "message": "添付ファイルを自動で入力欄に戻せませんでした。ダウンロードして自分で追加してから「追加したので続ける」を押してください。"
+  },
+  "btnDownloadAttachments": {
+    "message": "添付ファイルをダウンロード"
+  },
+  "btnAttachedManually": {
+    "message": "追加したので続ける"
+  },
+  "reasonAttachFailed": {
+    "message": "添付ファイルを入力欄に戻せないか、アップロードがタイムアウトしました"
+  },
+  "reasonAttachmentsMissing": {
+    "message": "このメッセージの添付ファイルが見つかりません"
+  },
+  "reasonComposerHasAttachments": {
+    "message": "入力欄にほかの添付ファイルがあるため、一緒に送信しないよう停止しました"
+  },
+  "popupFiles": {
+    "message": "📎 添付 {count} 件（{size}）：{names}"
+  },
+  "notifyUpdateTitle": {
+    "message": "Claude Queue の新しいバージョンがあります"
+  },
+  "notifyUpdateBody": {
+    "message": "新しいバージョン v{version} が公開されました（現在 v{current}）。ここをクリックすると更新手順を表示します。"
+  },
+  "updateAvailable": {
+    "message": "新しいバージョン v{version} があります"
+  },
+  "updateHowTo": {
+    "message": "更新方法"
+  },
+  "updateDone": {
+    "message": "v{version} に更新しました"
+  },
+  "updateChanges": {
+    "message": "更新内容を見る"
+  },
+  "btnDismiss": {
+    "message": "今後表示しない"
+  },
+  "optSectionUpdate": {
+    "message": "更新"
+  },
+  "optUpdateCheck": {
+    "message": "新しいバージョンを自動で確認"
+  },
+  "optUpdateCheckDesc": {
+    "message": "1 日 1 回、GitHub 上のバージョン番号だけを読み取り、データは一切送信しません。新しいバージョンがあると 1 回だけ通知し、ツールバーのポップアップにも表示します。Chrome ウェブストアからインストールした場合は確認しません（ストアが自動更新します）。"
+  },
+  "optUpdateNever": {
+    "message": "まだ確認していません"
+  },
+  "optUpdateLatest": {
+    "message": "最終確認：{time}、最新バージョンです（v{version}）"
+  },
+  "optUpdateNewer": {
+    "message": "最終確認：{time}、新しいバージョン v{version} があります"
+  },
+  "optUpdateError": {
+    "message": "最終確認：{time}、確認に失敗しました（{error}）。明日もう一度試します"
+  },
+  "optUpdateStore": {
+    "message": "ストアからインストールされているため、Chrome が自動更新します。確認は不要です"
+  },
+  "optGuide": {
+    "message": "使い方"
+  },
+  "optGuideLink": {
+    "message": "初心者ガイド：インストールから使い方まで"
+  }
+}
