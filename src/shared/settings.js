@@ -14,6 +14,7 @@
     autoResetEffort: 'medium', // 自動重設的投入程度：none（不調整）/ low / medium / high / xhigh / max
     notifications: true, // 桌面通知
     pollMinutes: 2, // 用量輪詢頻率（分鐘）
+    notifySent: false, // 自動送出成功後發一則通知（預設只在失敗時通知）
     usageWarn: true, // 用量預警：用量超過門檻時通知一次
     usageWarnLevels: [80, 95], // 預警門檻（%），最多 3 個
     badgeMode: 'off', // 佇列是空的時候，工具列徽章顯示什麼：off / percent（工作階段用量）/ countdown（離重置多久）

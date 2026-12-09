@@ -748,5 +748,17 @@
   },
   "notifyUsageWarnWeekly": {
     "message": "每週用量已用 {pct}%，{time} 重置。"
+  },
+  "optNotifySent": {
+    "message": "自動送出成功後通知我"
+  },
+  "optNotifySentDesc": {
+    "message": "沒開的話，只有自動送出失敗時才會通知。需要開啟桌面通知。"
+  },
+  "notifySentTitle": {
+    "message": "排隊的訊息已送出"
+  },
+  "notifySentBody": {
+    "message": "已自動送出 {count} 則訊息，點此開啟對話。"
   }
 }
