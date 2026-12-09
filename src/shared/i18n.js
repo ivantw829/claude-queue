@@ -1,7 +1,8 @@
 /*
  * i18n 包裝：文字放在 _locales/<locale>/messages.json，
  * 以 {name} 形式的具名佔位符在這裡替換（避免 chrome.i18n 的 $ 佔位符語法）。
- * 新增語系：複製 _locales/zh_TW/messages.json 到新資料夾並翻譯即可。
+ * 目前有 en（預設語系，Chrome 介面語言沒有對應翻譯時使用）、zh_TW、zh_CN、ja。
+ * 新增語系：複製 _locales/en/messages.json 到新資料夾並翻譯即可（htmlLang 填該語言的 BCP 47 代碼）。
  */
 (function (root) {
   const CQ = (root.CQ = root.CQ || {});
@@ -24,6 +25,10 @@
 
   // 套用到 HTML：data-i18n（textContent）、data-i18n-title、data-i18n-placeholder
   function applyI18n(doc) {
+    if (doc.documentElement) {
+      const lang = t('htmlLang');
+      if (lang !== 'htmlLang') doc.documentElement.lang = lang;
+    }
     doc.querySelectorAll('[data-i18n]').forEach((el) => {
       el.textContent = t(el.getAttribute('data-i18n'));
     });

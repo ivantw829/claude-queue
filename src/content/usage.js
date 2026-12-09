@@ -165,7 +165,13 @@
     /\breached (your|the)\b.{0,30}\blimit\b/i,
     /\blimit (reached|resets?)\b/i,
     /(已達|達到|到達).{0,12}(上限|限制|限額)/,
-    /(用量|額度|訊息).{0,6}(上限|已滿|用完|用盡)/
+    /(用量|額度|訊息).{0,6}(上限|已滿|用完|用盡)/,
+    // 簡體中文
+    /(已达|达到|到达).{0,12}(上限|限制|限额)/,
+    /(用量|额度|消息).{0,6}(上限|已满|用完|用尽)/,
+    // 日文
+    /(上限|制限)に(達|到達)/,
+    /(利用|使用|メッセージ)(上限|制限)/
   ];
 
   function isLimitText(text) {
@@ -203,11 +209,14 @@
 
   const WEEKDAYS_EN = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   const WEEKDAYS_ZH = ['日', '一', '二', '三', '四', '五', '六'];
+  const WEEKDAYS_JA = ['日', '月', '火', '水', '木', '金', '土'];
 
   /**
    * 從提示文字解析重置時間。支援：
    *   "resets at 3:00 PM" / "until 11 PM" / "resets Monday 9:00 AM" / "in 2 hours"
    *   "將於下午3:00重置" / "週一 上午 9:00" / "2 小時後" / "15:30"
+   *   "下午3:00重置" / "周一 9:00" / "2 小时后"（簡體）
+   *   "午後3:00にリセット" / "月曜日 9:00" / "2時間後" / "30分後"（日文）
    * 解析失敗時回傳「5 小時後」並標記 estimated=true。
    */
   function parseResetTimeFromText(text, now = Date.now()) {
@@ -218,9 +227,9 @@
     if (m) return { resetAt: now + (+m[1] * 60 + (+m[3] || 0)) * 60000, estimated: false };
     m = s.match(/\bin\s+(\d+)\s*(minutes?|mins?)\b/i);
     if (m) return { resetAt: now + +m[1] * 60000, estimated: false };
-    m = s.match(/(\d+)\s*小時(?:\s*(\d+)\s*分(?:鐘)?)?\s*後/);
+    m = s.match(/(\d+)\s*(?:小時|小时|時間)(?:\s*(\d+)\s*分(?:鐘|钟)?)?\s*[後后]/);
     if (m) return { resetAt: now + (+m[1] * 60 + (+m[2] || 0)) * 60000, estimated: false };
-    m = s.match(/(\d+)\s*分(?:鐘)?\s*後/);
+    m = s.match(/(\d+)\s*分(?:鐘|钟)?\s*[後后]/);
     if (m) return { resetAt: now + +m[1] * 60000, estimated: false };
 
     // 星期
@@ -231,6 +240,8 @@
     if (wdEn) weekday = WEEKDAYS_EN.indexOf(wdEn[1].toLowerCase());
     const wdZh = s.match(/(?:週|周|星期|禮拜)([日天一二三四五六])/);
     if (wdZh) weekday = WEEKDAYS_ZH.indexOf(wdZh[1] === '天' ? '日' : wdZh[1]);
+    const wdJa = s.match(/([日月火水木金土])曜/);
+    if (wdJa) weekday = WEEKDAYS_JA.indexOf(wdJa[1]);
 
     // 時刻
     let hour = null;
@@ -241,14 +252,14 @@
       minute = +(m[2] || 0);
       if (/^p/i.test(m[3])) hour += 12;
     } else {
-      m = s.match(/(上午|早上|凌晨|中午|下午|傍晚|晚上)?\s*(\d{1,2})\s*[:：點点時]\s*(\d{1,2})?/);
+      m = s.match(/(上午|早上|凌晨|中午|下午|傍晚|晚上|午前|午後)?\s*(\d{1,2})\s*[:：點点時]\s*(\d{1,2})?/);
       if (m) {
         hour = +m[2];
         minute = +(m[3] || 0);
         const period = m[1];
-        if (period && /下午|傍晚|晚上/.test(period) && hour < 12) hour += 12;
+        if (period && /下午|傍晚|晚上|午後/.test(period) && hour < 12) hour += 12;
         if (period && /中午/.test(period) && hour < 11) hour += 12;
-        if (period && /上午|早上|凌晨/.test(period) && hour === 12) hour = 0;
+        if (period && /上午|早上|凌晨|午前/.test(period) && hour === 12) hour = 0;
       } else {
         m = s.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
         if (m) {

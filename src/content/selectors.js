@@ -39,6 +39,10 @@
       'button[aria-label="發送訊息"]',
       'button[aria-label="送出訊息"]',
       'button[aria-label="傳送"]',
+      'button[aria-label="发送消息"]',
+      'button[aria-label="发送"]',
+      'button[aria-label="メッセージを送信"]',
+      'button[aria-label="送信"]',
       'button[data-testid="send-button"]',
       'button[type="submit"]'
     ],
@@ -78,6 +82,7 @@
       'button[data-cds-attachment-remove]',
       'button[aria-label^="Remove" i]',
       'button[aria-label*="移除"]',
+      'button[aria-label*="削除"]',
       'button[aria-label*="Delete" i]',
       'button[data-testid*="remove" i]'
     ],
@@ -109,7 +114,8 @@
     modelSelector: [
       'button[data-testid="model-selector-dropdown"]',
       'button[aria-haspopup="menu"][aria-label^="模型"]',
-      'button[aria-haspopup="menu"][aria-label^="Model" i]'
+      'button[aria-haspopup="menu"][aria-label^="Model" i]',
+      'button[aria-haspopup="menu"][aria-label^="モデル"]'
     ],
 
     // 對話中「使用者的訊息」氣泡（用於確認送出成功、偵測重複）

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Claude Queue: a Chrome MV3 extension in plain JavaScript (no build step, no dependencies). When claude.ai's 5-hour or weekly usage limit is hit, it intercepts the outgoing message, stores it in a local queue, and restores it (or auto-sends it) after the quota resets. Optional "auto reset" sends a short message when a session ends so the next 5-hour session starts immediately.
 
-The UI is Traditional Chinese (`_locales/zh_TW` is the default locale and holds every string). Communicate with the user in Traditional Chinese.
+The UI is localized into English, Traditional Chinese, Simplified Chinese and Japanese (`_locales/en`, `zh_TW`, `zh_CN`, `ja`); `en` is the `default_locale`, used when Chrome's UI language has no translation. Communicate with the user in Traditional Chinese.
 
 ## Commands
 
@@ -89,7 +89,8 @@ All DOM selectors live in `src/content/selectors.js`, each as a list of fallback
 - Never forge or replay claude.ai's internal chat requests. Sending is always done by filling the editor and clicking the real send button.
 - Text plus files the user attached from their computer are queued. Attachments the extension can't capture (Drive/GitHub, long-paste attachments, files attached before the content script loaded) mean the message is left alone. Attachment-only messages (no text) are never queued.
 - Debug logs must not contain message content or attachment file names.
-- New UI strings go in `_locales/zh_TW/messages.json`. They use named `{placeholder}` syntax, substituted by `CQ.t`, not chrome's `$1`.
+- New UI strings go in all four `_locales/*/messages.json` files with the same key (`test/i18n.test.js` fails otherwise). They use named `{placeholder}` syntax, substituted by `CQ.t`, not chrome's `$1`. `htmlLang` sets `<html lang>` of the popup and options pages.
+- claude.ai itself can be in any UI language, so text-based fallbacks (aria-label selectors in `selectors.js`, `LIMIT_PATTERNS` and `parseResetTimeFromText` in `usage.js`) cover English, Traditional/Simplified Chinese and Japanese.
 - Commits and README credit the project as developed by Claude Opus 5.5, with the `Co-Authored-By` trailer.
 
 `GUIDE.md` is the beginner-facing user guide. `HANDOFF.md` (untracked) is a running Chinese-language log of decisions, unverified risks, and open TODOs. Read it when picking up work.

@@ -1,0 +1,81 @@
+/*
+ * 多語系測試：每個語系的 key 與 {佔位符} 都要和預設語系（en）一致；
+ * usage.js 的頁面提示備援要能讀懂 claude.ai 各介面語言的上限提示與重置時間。
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.join(__dirname, '..');
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+const LOCALES = fs.readdirSync(path.join(ROOT, '_locales'));
+const load = (loc) => JSON.parse(fs.readFileSync(path.join(ROOT, '_locales', loc, 'messages.json'), 'utf8'));
+const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort();
+
+test('locales: en, ja, zh_CN, zh_TW exist and the default locale is one of them', () => {
+  for (const loc of ['en', 'ja', 'zh_CN', 'zh_TW']) assert.ok(LOCALES.includes(loc), loc);
+  assert.ok(LOCALES.includes(manifest.default_locale));
+});
+
+test('locales: every locale has the same keys and placeholders as the default', () => {
+  const base = load(manifest.default_locale);
+  for (const loc of LOCALES) {
+    const msgs = load(loc);
+    assert.deepEqual(Object.keys(msgs).sort(), Object.keys(base).sort(), `${loc} keys`);
+    for (const [key, { message }] of Object.entries(msgs)) {
+      assert.ok(message, `${loc}.${key} is empty`);
+      assert.deepEqual(placeholders(message), placeholders(base[key].message), `${loc}.${key} placeholders`);
+      assert.ok(!/\$\d|\$\w+\$/.test(message), `${loc}.${key} uses chrome $ placeholders`);
+    }
+  }
+});
+
+function loadUsage() {
+  const ctx = { console, Date, document: { cookie: '' } };
+  ctx.globalThis = ctx;
+  vm.createContext(ctx);
+  for (const f of ['src/shared/constants.js', 'src/shared/logger.js', 'src/content/usage.js']) {
+    vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
+  }
+  return ctx.CQ.usage;
+}
+
+test('limit banner text is recognized in English, Traditional/Simplified Chinese and Japanese', () => {
+  const usage = loadUsage();
+  for (const text of [
+    "You've reached your usage limit",
+    '你已達到用量上限',
+    '你已达到用量上限',
+    '消息额度已用完',
+    '利用上限に達しました',
+    'メッセージの上限に達しました'
+  ]) {
+    assert.ok(usage.isLimitText(text), text);
+  }
+  assert.ok(!usage.isLimitText('こんにちは'));
+});
+
+test('reset time parsing: Simplified Chinese and Japanese', () => {
+  const usage = loadUsage();
+  const now = new Date(2026, 11, 9, 10, 0, 0).getTime(); // 2026-12-09（週三）10:00 本地時間
+  const at = (text) => {
+    const r = usage.parseResetTimeFromText(text, now);
+    assert.equal(r.estimated, false, text);
+    return new Date(r.resetAt);
+  };
+  assert.equal(at('2 小时后重置').getTime(), now + 2 * 3600e3);
+  assert.equal(at('30 分钟后').getTime(), now + 30 * 60e3);
+  assert.equal(at('2時間30分後にリセット').getTime(), now + 150 * 60e3);
+  assert.equal(at('15分後').getTime(), now + 15 * 60e3);
+
+  let d = at('午後3:00にリセットされます');
+  assert.deepEqual([d.getDate(), d.getHours(), d.getMinutes()], [9, 15, 0]);
+  d = at('下午3:30重置');
+  assert.deepEqual([d.getDate(), d.getHours(), d.getMinutes()], [9, 15, 30]);
+  d = at('月曜日 9:00 にリセット');
+  assert.deepEqual([d.getDay(), d.getHours()], [1, 9]);
+  d = at('周一 午前9時');
+  assert.deepEqual([d.getDay(), d.getHours()], [1, 9]);
+});

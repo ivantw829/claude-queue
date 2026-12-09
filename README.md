@@ -220,8 +220,10 @@ claude.ai 的輸入框是 ProseMirror 富文字編輯器，直接改 DOM 會被�
 ```
 manifest.json
 _locales/
-  zh_TW/messages.json        繁體中文（預設語系，所有介面文字）
-  en/messages.json           英文（目前只有名稱與描述，示範 i18n 結構）
+  en/messages.json           英文（預設語系：Chrome 介面語言沒有對應翻譯時使用）
+  zh_TW/messages.json        繁體中文
+  zh_CN/messages.json        簡體中文
+  ja/messages.json           日文
 icons/                       16/32/48/128 px
 src/
   shared/                    service worker、content script、popup、options 共用
@@ -250,7 +252,11 @@ TESTING.md                   手動測試清單
 ```
 
 ### 新增語系
-複製 `_locales/zh_TW/messages.json` 到 `_locales/<語系代碼>/messages.json`（例如 `ja`），翻譯 `message` 的值即可。`{name}` 是具名佔位符，請保留。缺少的 key 會自動退回 `zh_TW`。
+介面語言跟著 Chrome 的語言設定（`chrome://settings/languages`）自動切換，目前支援英文、繁體中文、簡體中文、日文，其他語言顯示英文。
+
+新增語系：複製 `_locales/en/messages.json` 到 `_locales/<語系代碼>/messages.json`（例如 `ko`），翻譯 `message` 的值即可。`{name}` 是具名佔位符，請保留；`htmlLang` 填該語言的 BCP 47 代碼（例如 `ko`）。`test/i18n.test.js` 會檢查每個語系的 key 與佔位符是否和英文一致。
+
+新增介面文字時，四個語系的 `messages.json` 都要加同一個 key。
 
 ---
 
