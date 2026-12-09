@@ -766,5 +766,17 @@
   },
   "btnMoveDown": {
     "message": "Move down (sent later)"
+  },
+  "btnBulkRetry": {
+    "message": "Retry failed ({count})"
+  },
+  "btnBulkDeleteFailed": {
+    "message": "Remove failed ({count})"
+  },
+  "btnBulkClear": {
+    "message": "Clear queue ({count})"
+  },
+  "bulkRetrySkipped": {
+    "message": "{count} message(s) may already have been sent and were skipped. Check the conversation, then use Try now on each one."
   }
 }
