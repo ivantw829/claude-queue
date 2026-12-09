@@ -8,125 +8,157 @@
 <head>
 <meta charset="UTF-8">
 <style>
+  /* Tokens follow docs/styles.css: paper, ink band, accent. */
   :root {
-    --bg: #faf9f5; --text: #1f1e1d; --text2: #4a4742; --muted: #6b6760;
-    --border: #e6dfd3; --accent: #d97757; --accent-dark: #c4643f;
-    --ok: #2e8b57; --err: #c0392b; --keepalive: #6b7fd7; --track: #efe9df;
+    --bg: #faf9f5; --bg-alt: #f3f0e8; --card: #fff; --text: #1f1e1d; --text2: #45423d; --muted: #6b6760;
+    --border: #e4ddd0; --border-strong: #cfc5b3; --accent: #d97757; --accent-strong: #b9562f; --link: #a84c28;
+    --ok: #2e8b57; --err: #c0392b; --err-soft: rgba(192,57,43,.1); --track: #ebe5da;
+    --ink-bg: #1f1e1d; --ink-text: #f3efe8; --ink-secondary: #d2ccc2; --ink-muted: #a8a298;
+    --ink-line: #46433d; --ink-accent: #e68a6b;
+    --sans: -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
   }
+  :lang(zh-Hans) { --sans: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif; }
+  :lang(ja) { --sans: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
-  body {
-    font-family: -apple-system, "PingFang TC", "Hiragino Sans", "Noto Sans TC", sans-serif;
-    color: var(--text);
-    background:
-      radial-gradient(900px 500px at 100% 0%, rgba(217,119,87,.13), transparent 60%),
-      linear-gradient(rgba(0,0,0,.025) 1px, transparent 1px) 0 0 / 40px 40px,
-      linear-gradient(90deg, rgba(0,0,0,.025) 1px, transparent 1px) 0 0 / 40px 40px,
-      var(--bg);
-    position: relative;
-  }
-  :lang(zh-Hans) body, body:lang(zh-Hans) { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif; }
-  :lang(ja) body, body:lang(ja) { font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; }
+  body { font-family: var(--sans); color: var(--text); background: var(--bg); position: relative;
+         -webkit-font-smoothing: antialiased; }
 
-  .left { position: absolute; left: 72px; top: 0; bottom: 62px; width: 590px; display: flex; flex-direction: column; justify-content: center; }
-  .brand { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
-  .logo { width: 60px; height: 60px; border-radius: 15px; background: var(--accent);
-          display: grid; place-items: center; box-shadow: 0 6px 16px rgba(217,119,87,.35); }
-  .brand-name { font-size: 31px; font-weight: 600; letter-spacing: -.3px; }
-  .brand-sub { font-size: 16px; font-weight: 600; color: var(--accent-dark); margin-top: 4px; }
-  h1 { font-size: 54px; line-height: 1.2; font-weight: 800; letter-spacing: -.5px; }
-  h1 .hl { color: var(--accent); }
-  :lang(en) h1 { font-size: 48px; }
-  .lead { font-size: 20px; line-height: 1.6; color: var(--text2); margin-top: 20px; }
-  .pills { display: flex; gap: 10px; margin-top: 26px; flex-wrap: nowrap; }
-  .pill { background: #fff; border: 1px solid var(--border); border-radius: 999px;
-          padding: 9px 15px; font-size: 16px; font-weight: 600; white-space: nowrap;
-          display: flex; align-items: center; gap: 9px; box-shadow: 0 2px 6px rgba(0,0,0,.04); }
-  .dot { width: 9px; height: 9px; border-radius: 50%; }
-  .foot { position: absolute; left: 72px; bottom: 26px; font-size: 15px; color: var(--muted); }
+  /* Left: copy */
+  .left { position: absolute; left: 72px; top: 0; height: 506px; width: 590px;
+          display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+  .logo { width: 44px; height: 44px; border-radius: 10px; display: block; }
+  .brand-name { font-size: 26px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .brand-sub { display: flex; align-items: center; gap: 10px; margin-left: 6px; padding-left: 18px;
+               border-left: 1px solid var(--border-strong); white-space: nowrap; font-size: 16px; font-weight: 600; color: var(--muted); }
+  .brand-sub::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+  h1 { font-size: 56px; line-height: 1.18; font-weight: 800; letter-spacing: -.015em; }
+  h1 .hl { color: var(--accent-strong); }
+  :lang(en) h1 { font-size: 50px; line-height: 1.1; letter-spacing: -.03em; }
+  :lang(ja) h1 { font-size: 52px; }
+  .lead { font-size: 20px; line-height: 1.6; color: var(--text2); margin-top: 22px; }
+  .meta { display: flex; gap: 26px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border);
+          font-size: 16px; font-weight: 600; color: var(--text2); white-space: nowrap; }
+  .meta span { display: inline-flex; align-items: center; gap: 9px; }
+  .meta span::before { content: ""; width: 11px; height: 6px; border-left: 2px solid var(--ok);
+                       border-bottom: 2px solid var(--ok); transform: translateY(-2px) rotate(-45deg); }
 
-  .card { position: absolute; left: 710px; top: 74px; width: 418px; background: #fbfaf6;
-          border: 1px solid var(--border); border-radius: 22px; padding: 22px;
-          box-shadow: 0 24px 60px rgba(60,40,20,.14); }
-  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .card-title { font-size: 18px; font-weight: 600; }
-  .badge { font-size: 13px; font-weight: 600; color: var(--err); background: rgba(192,57,43,.08);
-           border: 1px solid rgba(192,57,43,.25); border-radius: 999px; padding: 4px 11px; }
-  .box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; }
-  .meter + .meter { margin-top: 14px; }
-  .m-head { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; }
-  .bar { height: 8px; border-radius: 4px; background: var(--track); margin: 8px 0 6px; overflow: hidden; }
-  .bar i { display: block; height: 100%; border-radius: 4px; }
-  .m-sub { font-size: 12.5px; color: var(--muted); }
-  .q-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600;
-            color: var(--text2); margin: 18px 2px 10px; }
-  .item { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px; }
-  .item-top { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-  .tag { color: #fff; font-weight: 600; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; white-space: nowrap; }
-  .conv { font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .time { color: var(--muted); }
-  .msg { font-size: 13.5px; line-height: 1.55; margin: 8px 0 9px; color: var(--text); }
-  .file { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
-  .chip { border: 1px solid var(--border); background: var(--bg); border-radius: 6px; padding: 3px 8px;
-          font-weight: 600; color: var(--text2); }
-  .ready { margin-top: 10px; background: rgba(46,139,87,.06); border-color: rgba(46,139,87,.35); }
+  /* Right: browser toolbar + extension popup, as in the guide's hero */
+  .mock { position: absolute; left: 716px; top: 46px; width: 412px; }
+  .bar-top { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px;
+             background: var(--bg-alt); border: 1px solid var(--border-strong); border-radius: 14px 14px 0 0; }
+  .dots { display: inline-flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+  .url { flex: 1; height: 28px; display: flex; align-items: center; padding: 0 13px; border-radius: 14px;
+         background: var(--card); font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .tb { position: relative; width: 28px; height: 28px; padding: 3px; }
+  .tb img { width: 22px; height: 22px; border-radius: 5px; display: block; }
+  .tb b { position: absolute; right: -4px; bottom: -3px; min-width: 16px; height: 14px; padding: 0 3px;
+          border-radius: 4px; font-size: 10px; font-weight: 700; line-height: 14px; text-align: center;
+          color: #fff; background: var(--accent); }
+  .page { padding: 0 14px 16px; background: var(--bg-alt); border: 1px solid var(--border-strong);
+          border-top: 0; border-radius: 0 0 14px 14px; }
+  .popup { position: relative; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 12px;
+           padding: 16px; font-size: 14.5px; line-height: 1.5;
+           box-shadow: 0 1px 2px rgba(31,30,29,.06), 0 18px 44px rgba(31,30,29,.13); }
+  .popup::before { content: ""; position: absolute; top: -6px; right: 16px; width: 10px; height: 10px;
+                   background: var(--bg); border-left: 1px solid var(--border-strong);
+                   border-top: 1px solid var(--border-strong); transform: rotate(45deg); }
+  .p-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .p-title { display: flex; align-items: center; gap: 8px; font-size: 16.5px; font-weight: 700; }
+  .p-title img { width: 22px; height: 22px; border-radius: 5px; }
+  .pill { font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px;
+          background: var(--err-soft); color: var(--err); white-space: nowrap; }
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+  .m-head { display: flex; justify-content: space-between; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .track { height: 7px; border-radius: 4px; background: var(--track); margin: 5px 0 4px; overflow: hidden; }
+  .track i { display: block; height: 100%; }
+  .m-sub { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .m-sub + .m-head { margin-top: 11px; }
+  .q-head { display: flex; justify-content: space-between; font-weight: 700; margin: 13px 2px 8px; }
+  .q-head span:last-child { color: var(--muted); font-weight: 400; }
+  .item-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .tag { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; color: #fff;
+         background: #c4643f; white-space: nowrap; }
+  .conv { font-size: 13px; font-weight: 600; color: var(--link); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .time { margin-left: auto; font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .msg { margin-bottom: 9px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .file { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; background: var(--bg-alt);
+          border: 1px solid var(--border); padding: 2px 9px; border-radius: 6px; color: var(--text2); }
+
+  /* Bottom: ink band with the timeline (same times as the guide) */
+  .band { position: absolute; left: 0; right: 0; bottom: 0; height: 124px; background: var(--ink-bg);
+          color: var(--ink-text); padding: 0 72px; display: grid;
+          grid-template-columns: 1fr 1fr 1fr auto; align-items: center; }
+  .step { position: relative; padding-top: 22px; }
+  .step::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; border-top: 2px solid var(--ink-line); }
+  .step:nth-child(1)::before { border-top-style: dashed; }
+  .step:nth-child(2)::before { border-color: var(--accent); }
+  .step:nth-child(3)::before { right: 40px; border-color: var(--accent); }
+  .step::after { content: ""; position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%;
+                 background: var(--ink-bg); border: 2px solid var(--ink-muted); }
+  .step:nth-child(n+2)::after { background: var(--accent); border-color: var(--accent); }
+  .step time { display: block; font-family: var(--mono); font-size: 26px; font-weight: 600; line-height: 1.2;
+               letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .step:nth-child(n+2) time { color: var(--ink-accent); }
+  .step span { display: block; margin-top: 3px; font-size: 15.5px; color: var(--ink-secondary); white-space: nowrap; }
+  .info { text-align: right; font-size: 13.5px; line-height: 1.7; color: var(--ink-muted); white-space: nowrap; }
+  .info b { display: block; font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--ink-text); }
 </style>
 </head>
 <body>
   <div class="left">
     <div class="brand">
-      <div class="logo">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
-      </div>
-      <div>
-        <div class="brand-name">Claude Queue</div>
-        <div class="brand-sub" data-k="sub"></div>
-      </div>
+      <img class="logo" src="../../docs/assets/favicon.svg" alt="">
+      <div class="brand-name">Claude Queue</div>
+      <div class="brand-sub" data-k="sub"></div>
     </div>
     <h1><span data-k="h1a"></span><br><span class="hl" data-k="h1b"></span><span data-k="h1p"></span><br><span data-k="h1c"></span></h1>
     <p class="lead" data-k="lead"></p>
-    <div class="pills">
-      <span class="pill"><span class="dot" style="background:var(--accent)"></span><span data-k="p1"></span></span>
-      <span class="pill"><span class="dot" style="background:var(--ok)"></span><span data-k="p2"></span></span>
-      <span class="pill"><span class="dot" style="background:var(--keepalive)"></span><span data-k="p3"></span></span>
+    <div class="meta"><span data-k="p1"></span><span data-k="p2"></span><span data-k="p3"></span></div>
+  </div>
+
+  <div class="mock">
+    <div class="bar-top">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="url">claude.ai</span>
+      <span class="tb"><img src="../../docs/assets/favicon.svg" alt=""><b>1</b></span>
+    </div>
+    <div class="page">
+      <div class="popup">
+        <div class="p-head">
+          <span class="p-title"><img src="../../docs/assets/favicon.svg" alt="">Claude Queue</span>
+          <span class="pill" data-k="full"></span>
+        </div>
+        <div class="box">
+          <div class="m-head"><span data-k="session"></span><span>100%</span></div>
+          <div class="track"><i style="width:100%;background:var(--err)"></i></div>
+          <div class="m-sub" data-k="sessionSub"></div>
+          <div class="m-head"><span data-k="weekly"></span><span>64%</span></div>
+          <div class="track"><i style="width:64%;background:var(--accent)"></i></div>
+          <div class="m-sub" data-k="weeklySub"></div>
+        </div>
+        <div class="q-head"><span data-k="queue"></span><span data-k="count"></span></div>
+        <div class="box">
+          <div class="item-top">
+            <span class="tag" data-k="waiting"></span>
+            <span class="conv" data-k="conv1"></span>
+            <span class="time">18:06</span>
+          </div>
+          <div class="msg" data-k="msg"></div>
+          <span class="file"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l8.6-8.6a3.7 3.7 0 015.2 5.2l-8.6 8.6a1.8 1.8 0 01-2.6-2.6l7.9-7.9"/></svg>spec-v2.pdf</span>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="foot" data-k="foot"></div>
 
-  <div class="card">
-    <div class="card-head">
-      <span class="card-title">Claude Queue</span>
-      <span class="badge" data-k="full"></span>
-    </div>
-    <div class="box">
-      <div class="meter">
-        <div class="m-head"><span data-k="session"></span><span style="color:var(--err)">100%</span></div>
-        <div class="bar"><i style="width:100%;background:var(--err)"></i></div>
-        <div class="m-sub" data-k="sessionSub"></div>
-      </div>
-      <div class="meter">
-        <div class="m-head"><span data-k="weekly"></span><span>64%</span></div>
-        <div class="bar"><i style="width:64%;background:var(--accent)"></i></div>
-        <div class="m-sub" data-k="weeklySub"></div>
-      </div>
-    </div>
-    <div class="q-head"><span data-k="queue"></span><span data-k="count"></span></div>
-    <div class="item">
-      <div class="item-top">
-        <span class="tag" style="background:var(--accent)" data-k="waiting"></span>
-        <span class="conv" style="color:var(--accent-dark)" data-k="conv1"></span>
-        <span class="time">18:06</span>
-      </div>
-      <div class="msg" data-k="msg"></div>
-      <div class="file"><span class="chip">📎 spec-v2.pdf</span><span data-k="remind"></span></div>
-    </div>
-    <div class="item ready">
-      <div class="item-top">
-        <span class="tag" style="background:var(--ok)" data-k="readyTag"></span>
-        <span class="conv" style="color:var(--ok)" data-k="conv2"></span>
-        <span class="time" data-k="fill"></span>
-      </div>
-    </div>
+  <div class="band">
+    <div class="step"><time>18:06</time><span data-k="t1"></span></div>
+    <div class="step"><time>18:30</time><span data-k="t2"></span></div>
+    <div class="step"><time>18:31</time><span data-k="t3"></span></div>
+    <div class="info"><b data-k="foot"></b><span data-k="foot2"></span></div>
   </div>
 
 <script>
@@ -135,42 +167,42 @@ const T = {
     sub: 'Chrome 擴充功能 · 免費開源', h1a: '用量滿了？', h1b: '先排隊', h1p: '，', h1c: '重置後自動送出',
     lead: 'claude.ai 達到 5 小時或每週上限時，自動保存訊息與附件，額度恢復即刻提醒並填回原對話。',
     p1: '100% 本機儲存', p2: '支援圖片與 PDF 附件', p3: '睡前自動重設',
-    foot: 'ivantw829.github.io/claude-queue · MIT License · 非官方社群專案',
+    foot: 'ivantw829.github.io/claude-queue', foot2: 'MIT License · 非官方社群專案',
     full: '已達上限', session: 'Session（5 小時）', sessionSub: '預計 18:30 重置（剩餘 24 分鐘）',
-    weekly: '每週用量', weeklySub: '週四 14:00 重置', queue: '排隊佇列', count: '2 則訊息',
+    weekly: '每週用量', weeklySub: '週四 14:00 重置', queue: '排隊佇列', count: '1 則訊息',
     waiting: '等待重置', conv1: '重構 API 架構討論',
     msg: '請幫我把這份規格書整理成 TypeScript 介面，並列出錯誤處理邊界條件…',
-    remind: '將於 18:30 提醒', readyTag: '可送出', conv2: '前端效能優化筆記', fill: '點通知即填回' },
+    t1: '用量已滿，訊息排進佇列', t2: '額度重置，通知你', t3: '填回原對話，確認送出' },
   'zh-CN': { lang: 'zh-Hans',
     sub: 'Chrome 扩展程序 · 免费开源', h1a: '用量满了？', h1b: '先排队', h1p: '，', h1c: '重置后自动发送',
     lead: 'claude.ai 达到 5 小时或每周上限时，自动保存消息与附件，额度恢复即刻提醒并填回原对话。',
     p1: '100% 本地存储', p2: '支持图片与 PDF 附件', p3: '睡前自动重设',
-    foot: 'ivantw829.github.io/claude-queue/zh-CN · MIT License · 非官方社区项目',
+    foot: 'ivantw829.github.io/claude-queue/zh-CN', foot2: 'MIT License · 非官方社区项目',
     full: '已达上限', session: 'Session（5 小时）', sessionSub: '预计 18:30 重置（剩余 24 分钟）',
-    weekly: '每周用量', weeklySub: '周四 14:00 重置', queue: '排队队列', count: '2 条消息',
+    weekly: '每周用量', weeklySub: '周四 14:00 重置', queue: '排队队列', count: '1 条消息',
     waiting: '等待重置', conv1: '重构 API 架构讨论',
     msg: '请帮我把这份规格书整理成 TypeScript 接口，并列出错误处理边界条件…',
-    remind: '将于 18:30 提醒', readyTag: '可发送', conv2: '前端性能优化笔记', fill: '点通知即填回' },
+    t1: '用量已满，消息进入队列', t2: '额度重置，通知你', t3: '填回原对话，确认发送' },
   'en': { lang: 'en',
     sub: 'Chrome extension · Free & open source', h1a: 'Hit the usage limit?', h1b: 'Queue it', h1p: ',', h1c: 'send it after the reset',
     lead: 'Saves your message and files when claude.ai hits its 5-hour or weekly limit, and restores them to the chat after the reset.',
     p1: '100% local', p2: 'Images & PDFs', p3: 'Overnight auto reset',
-    foot: 'ivantw829.github.io/claude-queue/en · MIT License · Unofficial community project',
+    foot: 'ivantw829.github.io/claude-queue/en', foot2: 'MIT License · Unofficial community project',
     full: 'Limit reached', session: 'Session (5 hours)', sessionSub: 'Resets at 18:30 (in 24 min)',
-    weekly: 'Weekly usage', weeklySub: 'Resets Thu 14:00', queue: 'Queue', count: '2 messages',
+    weekly: 'Weekly usage', weeklySub: 'Resets Thu 14:00', queue: 'Queue', count: '1 message',
     waiting: 'Waiting', conv1: 'API refactor discussion',
     msg: 'Turn this spec into TypeScript interfaces and list the error-handling edge cases…',
-    remind: 'Reminder at 18:30', readyTag: 'Ready', conv2: 'Frontend performance notes', fill: 'Click to restore' },
+    t1: 'Limit hit, message queued', t2: 'Quota resets, you get notified', t3: 'Restored to the chat, sent' },
   'ja': { lang: 'ja',
     sub: 'Chrome 拡張機能 · 無料・オープンソース', h1a: '使用量の上限？', h1b: 'まずキューへ', h1p: '、', h1c: 'リセット後に送信',
     lead: '上限に達したらメッセージと添付ファイルを保存し、リセット後すぐ通知して元の会話に戻します。',
     p1: '100% ローカル保存', p2: '画像・PDF 対応', p3: '就寝中の自動リセット',
-    foot: 'ivantw829.github.io/claude-queue/ja · MIT License · 非公式コミュニティプロジェクト',
+    foot: 'ivantw829.github.io/claude-queue/ja', foot2: 'MIT License · 非公式コミュニティプロジェクト',
     full: '上限に到達', session: 'セッション（5 時間）', sessionSub: '18:30 にリセット予定（残り 24 分）',
-    weekly: '週間使用量', weeklySub: '木曜 14:00 にリセット', queue: 'キュー', count: '2 件',
+    weekly: '週間使用量', weeklySub: '木曜 14:00 にリセット', queue: 'キュー', count: '1 件',
     waiting: 'リセット待ち', conv1: 'API リファクタリングの相談',
     msg: 'この仕様書を TypeScript のインターフェースにまとめて、エラー処理の境界条件を挙げてください…',
-    remind: '18:30 に通知', readyTag: '送信可能', conv2: 'フロントエンド高速化メモ', fill: '通知から復元' },
+    t1: '上限に到達、キューに保存', t2: 'リセット、通知が届く', t3: '元の会話に戻して送信' },
 };
 const key = new URLSearchParams(location.search).get('lang') || 'zh-TW';
 const t = T[key] || T['zh-TW'];
