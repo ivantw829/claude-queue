@@ -805,5 +805,29 @@
   },
   "metaStale": {
     "message": "{days} 日以上残っているため、自動送信されません。送信するには「今すぐ試す」を押してください。"
+  },
+  "optAutoResetWindow": {
+    "message": "この時間帯だけ自動リセット"
+  },
+  "optAutoResetWindowDesc": {
+    "message": "時間帯の外では送信しません。セッションが時間帯の外で終了した場合は、時間帯の開始時に送信するので、その日の最初のセッションはその時刻に始まります。この PC の時刻を使います。終了を開始より早くすると日付をまたぎます。"
+  },
+  "optAutoResetWeeklyMax": {
+    "message": "週間使用量がこの値に達したら一時停止"
+  },
+  "optAutoResetWeeklyMaxDesc": {
+    "message": "自動リセットのメッセージは週間の上限を少しずつ消費します。この割合を超えると、週間の上限がリセットされるまで送信しません。0 で無制限。"
+  },
+  "popupKeepaliveWeeklyThreshold": {
+    "message": "自動リセット：週間使用量が {pct}% 以上のため一時停止中"
+  },
+  "popupKeepaliveOutsideWindow": {
+    "message": "自動リセット：オン · 設定した時間帯の外です。{time} ごろ送信します"
+  },
+  "kaResultWeeklyThreshold": {
+    "message": "週間使用量が設定した割合を超えているため送信しません"
+  },
+  "kaResultOutsideWindow": {
+    "message": "設定した時間帯の外のため送信しません"
   }
 }

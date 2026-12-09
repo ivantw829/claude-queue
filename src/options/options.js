@@ -29,6 +29,10 @@
     if (document.activeElement !== $('autoResetText')) $('autoResetText').value = s.autoResetText;
     $('autoResetModel').value = s.autoResetModel;
     $('autoResetEffort').value = s.autoResetEffort;
+    $('autoResetWindow').checked = s.autoResetWindow;
+    $('autoResetFrom').value = s.autoResetFrom;
+    $('autoResetTo').value = s.autoResetTo;
+    $('autoResetWeeklyMax').value = s.autoResetWeeklyMax;
     $('pollMinutes').value = s.pollMinutes;
     $('badgeMode').value = s.badgeMode;
     $('staleDays').value = s.staleDays;
@@ -77,6 +81,10 @@
   $('autoResetText').addEventListener('change', (e) => save({ autoResetText: e.target.value }));
   $('autoResetModel').addEventListener('change', (e) => save({ autoResetModel: e.target.value }));
   $('autoResetEffort').addEventListener('change', (e) => save({ autoResetEffort: e.target.value }));
+  $('autoResetWindow').addEventListener('change', (e) => save({ autoResetWindow: e.target.checked }));
+  $('autoResetFrom').addEventListener('change', (e) => save({ autoResetFrom: e.target.value }));
+  $('autoResetTo').addEventListener('change', (e) => save({ autoResetTo: e.target.value }));
+  $('autoResetWeeklyMax').addEventListener('change', (e) => save({ autoResetWeeklyMax: Number(e.target.value) || 0 }));
   $('notifications').addEventListener('change', (e) => save({ notifications: e.target.checked }));
   $('updateCheck').addEventListener('change', (e) => save({ updateCheck: e.target.checked }));
   $('pollMinutes').addEventListener('change', (e) => save({ pollMinutes: Number(e.target.value) }));
@@ -110,6 +118,8 @@
     'session-active': 'kaResultSessionActive',
     'recently-sent': 'kaResultRecentlySent',
     'weekly-full': 'kaResultWeeklyFull',
+    'weekly-threshold': 'kaResultWeeklyThreshold',
+    'outside-window': 'kaResultOutsideWindow',
     'no-usage-data': 'kaResultNoUsageData',
     cooldown: 'kaResultCooldown',
     paused: 'kaResultPaused',

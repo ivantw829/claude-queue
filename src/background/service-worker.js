@@ -523,8 +523,11 @@ function setKeepaliveState(patch) {
  * 自動重設的狀態判斷（CQ.session.keepaliveCheck，只看 API，不看頁面上的上限提示）。
  * 結果寫進 keepalive.lastCheck，就算沒開 debug log，也能在設定頁看到最後一次檢查的結論。
  */
+function keepaliveOpts() {
+  return CQ.session.keepaliveOptions(CQ.settings.get());
+}
 function checkKeepalive(snap, state, now = Date.now()) {
-  return CQ.session.keepaliveCheck(snap, state, now);
+  return CQ.session.keepaliveCheck(snap, state, now, keepaliveOpts());
 }
 
 async function recordCheck(why, result, extra = {}) {
@@ -544,9 +547,11 @@ async function scheduleKeepaliveAlarm(snap) {
   let when = null;
   if (c.result === 'session-active' || c.result === 'recently-sent') {
     when = c.endAt + TIMING.KEEPALIVE_BUFFER_MS;
-  } else if (c.result === 'weekly-full') {
-    // 每週上限已滿 → 等它重置後再看（不知道時間就每小時看一次）
+  } else if (c.result === 'weekly-full' || c.result === 'weekly-threshold') {
+    // 每週上限已滿（或超過設定的門檻）→ 等它重置後再看（不知道時間就每小時看一次）
     when = c.endAt ? c.endAt + TIMING.KEEPALIVE_BUFFER_MS : now + 60 * 60 * 1000;
+  } else if (c.result === 'outside-window') {
+    when = c.endAt;
   } else if (c.result === 'no-usage-data' && state.lastKnownEnd > now) {
     // 讀不到用量，但知道上一個工作階段何時結束 → 到時候再看
     when = state.lastKnownEnd + TIMING.KEEPALIVE_BUFFER_MS;
@@ -558,6 +563,9 @@ async function scheduleKeepaliveAlarm(snap) {
     await chrome.alarms.clear(ALARMS.KEEPALIVE);
     return;
   }
+  // 排到的時間不在設定的時段內 → 改排到時段開始（時段外不需要一直醒來檢查）
+  const win = CQ.session.windowState(keepaliveOpts(), when);
+  if (!win.inside) when = win.nextStart;
   const existing = await chrome.alarms.get(ALARMS.KEEPALIVE);
   if (!existing || Math.abs(existing.scheduledTime - when) > 1000) {
     await chrome.alarms.create(ALARMS.KEEPALIVE, { when });
@@ -576,6 +584,8 @@ async function triggerKeepalive(why, { unverified = false, force = false } = {})
   const state = await getKeepaliveState();
   const now = Date.now();
   if (state.failCount >= KEEPALIVE_MAX_FAILS) return 'paused';
+  // 沒有 API 資料時不會經過 keepaliveCheck 的時段判斷，在這裡再擋一次
+  if (!CQ.session.windowState(keepaliveOpts(), now).inside) return 'outside-window';
   if (!force && now - state.lastAttemptAt < TIMING.KEEPALIVE_COOLDOWN_MS) return 'cooldown';
 
   const item = await locked(async () => {
@@ -1051,7 +1061,21 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
   const before = !!(ch.oldValue && ch.oldValue.autoReset);
   const after = !!(ch.newValue && ch.newValue.autoReset);
-  if (before === after) return;
+  if (before === after) {
+    // 改了時段或每週門檻 → 依新設定重新評估（可能現在就該送，或要改排時間）
+    const keys = ['autoResetWindow', 'autoResetFrom', 'autoResetTo', 'autoResetWeeklyMax'];
+    if (after && keys.some((k) => (ch.oldValue || {})[k] !== (ch.newValue || {})[k])) {
+      CQ.settings
+        .load()
+        .then(async () => {
+          const snap = await getVal(K.USAGE, null);
+          if (snap) await evaluateKeepalive(snap, 'settings');
+          else await scheduleKeepaliveAlarm(null);
+        })
+        .catch((e) => log.error('keepalive reschedule failed', e));
+    }
+    return;
+  }
   onKeepaliveToggled(after).catch((e) => log.error('keepalive toggle failed', e));
 });
 

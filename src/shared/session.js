@@ -32,9 +32,47 @@
     return r && r > now ? r : null;
   }
 
+  function parseHM(s) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim());
+    if (!m) return null;
+    const h = Number(m[1]);
+    const min = Number(m[2]);
+    return h > 23 || min > 59 ? null : h * 60 + min;
+  }
+
+  /** 從設定取出自動重設的限制條件（keepaliveCheck 的第四個參數） */
+  function keepaliveOptions(settings) {
+    const s = settings || {};
+    return {
+      window: s.autoResetWindow ? { from: s.autoResetFrom, to: s.autoResetTo } : null,
+      weeklyMax: Number(s.autoResetWeeklyMax) || 0
+    };
+  }
+
+  /**
+   * 現在是不是在自動重設的時段內（電腦的本地時間）。時段可以跨過午夜（例如 22:00 到 06:00）。
+   * 沒設定時段、時間格式不對、開始和結束相同 → 一律視為時段內。
+   * @returns {{ inside: boolean, nextStart: number|null }}  nextStart：時段外時，下一次時段開始的時間
+   */
+  function windowState(opts, now = Date.now()) {
+    const w = opts && opts.window;
+    const from = w ? parseHM(w.from) : null;
+    const to = w ? parseHM(w.to) : null;
+    if (from == null || to == null || from === to) return { inside: true, nextStart: null };
+    const d = new Date(now);
+    const cur = d.getHours() * 60 + d.getMinutes();
+    const inside = from < to ? cur >= from && cur < to : cur >= from || cur < to;
+    if (inside) return { inside: true, nextStart: null };
+    const start = new Date(now);
+    start.setHours(Math.floor(from / 60), from % 60, 0, 0);
+    if (start.getTime() <= now) start.setDate(start.getDate() + 1);
+    return { inside: false, nextStart: start.getTime() };
+  }
+
   /**
    * 自動重設要不要送出。
    * state：{ lastSentAt }（SW 的自動重設狀態；content 端可以傳 {}）
+   * opts：keepaliveOptions(settings)；不傳表示沒有時段與每週用量的限制
    * @returns {{ idle: boolean, result: string, endAt: number|null }}
    *   result：
    *     'idle'            工作階段已歸零，可以送
@@ -42,12 +80,20 @@
    *     'recently-sent'   剛送過，API 還沒反映（endAt＝估計結束時間）
    *     'weekly-full'     每週上限已滿（endAt＝每週重置時間，可能為 null）
    *     'no-usage-data'   讀不到用量 API，無法判斷
+   *     'weekly-threshold' 每週用量超過設定的門檻，先不送（endAt＝每週重置時間，可能為 null）
+   *     'outside-window'  已歸零，但現在不在設定的時段內（endAt＝下一次時段開始）
    */
-  function keepaliveCheck(snap, state = {}, now = Date.now()) {
+  function keepaliveCheck(snap, state = {}, now = Date.now(), opts = null) {
     if (!hasApiData(snap)) return { idle: false, result: 'no-usage-data', endAt: null };
     if (isBlocking(snap.weekly, now)) {
       const r = Number(snap.weekly.resetsAt);
       return { idle: false, result: 'weekly-full', endAt: r > now ? r : null };
+    }
+    const weeklyMax = opts ? Number(opts.weeklyMax) || 0 : 0;
+    if (weeklyMax > 0 && snap.weekly && snap.weekly.pct != null && snap.weekly.pct >= weeklyMax) {
+      const r = Number(snap.weekly.resetsAt);
+      // 每週的重置時間已經過了 → 這個數字是舊的，不擋
+      if (!r || r > now) return { idle: false, result: 'weekly-threshold', endAt: r > now ? r : null };
     }
     const end = sessionEndAt(snap, now);
     if (end) return { idle: false, result: 'session-active', endAt: end };
@@ -63,6 +109,8 @@
       (endedAt > state.lastSentAt || (knownEnd > state.lastSentAt && knownEnd <= now));
     const est = state.lastSentAt && !superseded ? state.lastSentAt + len : 0;
     if (est > now) return { idle: false, result: 'recently-sent', endAt: est };
+    const win = windowState(opts, now);
+    if (!win.inside) return { idle: false, result: 'outside-window', endAt: win.nextStart };
     return { idle: true, result: 'idle', endAt: null };
   }
 
@@ -84,7 +132,8 @@
    * Popup 顯示的自動重設狀態（依照 SW 實際會怎麼做，而不是只看用量）。
    * opts：{ now, queue, alarmAt（cq-keepalive 的排程時間）, pollMs（用量輪詢間隔）, maxFails }
    * @returns {{ kind: string, time: number|null }}
-   *   kind：paused / sending / next / weekly-full / no-data / queue-busy / cooldown / soon
+   *   kind：paused / sending / next / weekly-full / weekly-threshold / outside-window / no-data / queue-busy / cooldown / soon
+   *   opts.check：keepaliveOptions(settings)
    */
   function keepaliveStatus(snap, state = {}, opts = {}) {
     const now = opts.now || Date.now();
@@ -93,11 +142,16 @@
     const T = CQ.TIMING || {};
     if ((state.failCount || 0) >= maxFails) return { kind: 'paused', time: null };
     if (queue.some((i) => i.keepalive)) return { kind: 'sending', time: null };
-    const c = keepaliveCheck(snap, state, now);
+    const c = keepaliveCheck(snap, state, now, opts.check || null);
     if (c.endAt && (c.result === 'session-active' || c.result === 'recently-sent')) {
-      return { kind: 'next', time: c.endAt + (T.KEEPALIVE_BUFFER_MS || 90 * 1000) };
+      // 工作階段結束時如果不在時段內，要等到時段開始才送
+      const at = c.endAt + (T.KEEPALIVE_BUFFER_MS || 90 * 1000);
+      const win = windowState(opts.check, at);
+      return win.inside ? { kind: 'next', time: at } : { kind: 'outside-window', time: win.nextStart };
     }
     if (c.result === 'weekly-full') return { kind: 'weekly-full', time: c.endAt };
+    if (c.result === 'weekly-threshold') return { kind: 'weekly-threshold', time: c.endAt };
+    if (c.result === 'outside-window') return { kind: 'outside-window', time: c.endAt };
     if (c.result === 'no-usage-data') return { kind: 'no-data', time: null };
     // 已歸零：SW 會在下一次收到用量（輪詢）或 alarm 時送出，除非被下面的情況擋住
     if (queue.some((i) => i.claim || i.restoring)) return { kind: 'queue-busy', time: null };
@@ -181,5 +235,5 @@
     return since > 0 && now - since > days * 24 * 60 * 60 * 1000;
   }
 
-  CQ.session = { isStale, warnCheck, hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus, badgeInfo };
+  CQ.session = { keepaliveOptions, windowState, isStale, warnCheck, hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus, badgeInfo };
 })(globalThis);

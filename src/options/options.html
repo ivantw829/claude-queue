@@ -128,6 +128,29 @@
             <option value="none" data-i18n="optEffortNone"></option>
           </select>
         </label>
+        <label class="row">
+          <input type="checkbox" id="autoResetWindow" />
+          <span class="grow">
+            <strong data-i18n="optAutoResetWindow"></strong>
+            <span class="desc" data-i18n="optAutoResetWindowDesc"></span>
+          </span>
+          <span class="inline">
+            <input type="time" id="autoResetFrom" />
+            <span>–</span>
+            <input type="time" id="autoResetTo" />
+          </span>
+        </label>
+
+        <label class="row">
+          <span class="grow">
+            <strong data-i18n="optAutoResetWeeklyMax"></strong>
+            <span class="desc" data-i18n="optAutoResetWeeklyMaxDesc"></span>
+          </span>
+          <span class="inline">
+            <input type="number" id="autoResetWeeklyMax" min="0" max="99" step="1" />
+            <span>%</span>
+          </span>
+        </label>
         <p class="muted small" id="keepaliveLastCheck"></p>
       </section>
 

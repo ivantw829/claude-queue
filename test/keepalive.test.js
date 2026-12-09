@@ -24,7 +24,7 @@ function mkEvent() {
   return { addListener: (f) => ls.push(f), fire: (...a) => ls.map((f) => f(...a)), ls };
 }
 
-function createEnv({ autoReset = true, autoSend = false, now = T0 } = {}) {
+function createEnv({ autoReset = true, autoSend = false, now = T0, settings = {} } = {}) {
   const clock = { now };
   const store = {};
   const onChanged = mkEvent();
@@ -160,7 +160,7 @@ function createEnv({ autoReset = true, autoSend = false, now = T0 } = {}) {
 
   const ready = (async () => {
     await settle();
-    await chrome.storage.local.set({ settings: { autoReset, autoSend, notifications: true } });
+    await chrome.storage.local.set({ settings: { autoReset, autoSend, notifications: true, ...settings } });
     await settle();
     calls.created.length = 0;
   })();
@@ -418,4 +418,126 @@ test('lastKnownEnd from before the last send does not cancel the 5h guard', asyn
   await env.pushSnapshot(env.snap({ five_hour: null, seven_day: weekly(env.clock.now) }));
   assert.equal(env.keepaliveItems().length, 0);
   assert.equal(env.store.keepalive.lastCheck.result, 'recently-sent');
+});
+
+// ─────────────── 時段與每週用量門檻 ───────────────
+
+/** 時間戳在這台電腦時區的 HH:MM（時段設定用本地時間，測試不依賴特定時區） */
+const hm = (ms) => {
+  const d = new Date(ms);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+};
+/** 時間戳所在那一分鐘的開頭 */
+const minuteStart = (ms) => {
+  const d = new Date(ms);
+  d.setSeconds(0, 0);
+  return d.getTime();
+};
+const idleApi = (now) => ({ five_hour: { utilization: 0, resets_at: null }, seven_day: weekly(now) });
+
+test('window: idle outside the hours → does not send, alarm waits for the window to open', async () => {
+  const win = { autoResetWindow: true, autoResetFrom: hm(T0 + 2 * H), autoResetTo: hm(T0 + 6 * H) };
+  const env = createEnv({ settings: win });
+  await env.ready;
+  await env.pushSnapshot(env.snap(idleApi(T0)));
+  assert.equal(env.keepaliveItems().length, 0);
+  assert.equal(env.store.keepalive.lastCheck.result, 'outside-window');
+  assert.equal(env.alarms['cq-keepalive'].scheduledTime, minuteStart(T0 + 2 * H));
+
+  // 時段開始 → alarm 觸發 → 送出
+  env.clock.now = minuteStart(T0 + 2 * H) + 1000;
+  env.setTabs([{ id: 1, url: 'https://claude.ai/chat/x', active: true }]);
+  env.setResponder(() => ({ snapshot: env.snap(idleApi(env.clock.now)) }));
+  env.chrome.alarms.onAlarm.fire({ name: 'cq-keepalive' });
+  await env.settle();
+  await env.settle();
+  assert.equal(env.keepaliveItems().length, 1);
+});
+
+test('window: idle inside the hours → sends as usual', async () => {
+  const win = { autoResetWindow: true, autoResetFrom: hm(T0 - H), autoResetTo: hm(T0 + 3 * H) };
+  const env = createEnv({ settings: win });
+  await env.ready;
+  await env.pushSnapshot(env.snap(idleApi(T0)));
+  assert.equal(env.keepaliveItems().length, 1);
+});
+
+test('window crossing midnight is handled (end earlier than start)', () => {
+  const env = createEnv();
+  const W = env.ctx.CQ.session.windowState;
+  const at = (h, m = 0) => new Date(2026, 10, 12, h, m, 0, 0).getTime();
+  const night = { window: { from: '22:00', to: '06:00' } };
+  assert.equal(W(night, at(23)).inside, true);
+  assert.equal(W(night, at(3)).inside, true);
+  assert.equal(W(night, at(6)).inside, false);
+  assert.equal(W(night, at(12)).nextStart, at(22));
+  const day = { window: { from: '06:00', to: '23:00' } };
+  assert.equal(W(day, at(23, 30)).nextStart, new Date(2026, 10, 13, 6, 0, 0, 0).getTime());
+  assert.equal(W(day, at(5, 59)).nextStart, at(6));
+  assert.equal(W({ window: { from: '08:00', to: '08:00' } }, at(3)).inside, true, 'same start and end means always');
+  assert.equal(W({ window: null }, at(3)).inside, true);
+  assert.equal(W(null, at(3)).inside, true);
+});
+
+test('window: a session that ends outside the hours is followed up when the window opens, not at session end', async () => {
+  const win = { autoResetWindow: true, autoResetFrom: hm(T0 + 4 * H), autoResetTo: hm(T0 + 10 * H) };
+  const env = createEnv({ settings: win });
+  await env.ready;
+  await env.pushSnapshot(
+    env.snap({ five_hour: { utilization: 40, resets_at: iso(T0 + H) }, seven_day: weekly(T0) })
+  );
+  assert.equal(env.store.keepalive.lastCheck.result, 'session-active');
+  assert.equal(env.alarms['cq-keepalive'].scheduledTime, minuteStart(T0 + 4 * H));
+});
+
+test('window: no usage data and no open tab outside the hours → alarm does not open a tab', async () => {
+  const win = { autoResetWindow: true, autoResetFrom: hm(T0 + 2 * H), autoResetTo: hm(T0 + 6 * H) };
+  const env = createEnv({ settings: win });
+  await env.ready;
+  env.store.keepalive = { lastKnownEnd: T0 - H, lastSentAt: T0 - 6 * H, failCount: 0, lastAttemptAt: 0 };
+  env.chrome.alarms.onAlarm.fire({ name: 'cq-keepalive' });
+  await env.settle();
+  await env.settle();
+  assert.equal(env.keepaliveItems().length, 0);
+  assert.deepEqual(env.calls.created, []);
+  assert.equal(env.store.keepalive.lastCheck.result, 'outside-window');
+  assert.equal(env.alarms['cq-keepalive'].scheduledTime, minuteStart(T0 + 2 * H), 'no minute-by-minute wakeups overnight');
+});
+
+test('weekly threshold: at or above the set percentage → pauses until the weekly reset', async () => {
+  const env = createEnv({ settings: { autoResetWeeklyMax: 80 } });
+  await env.ready;
+  const end = T0 + 30 * H;
+  await env.pushSnapshot(
+    env.snap({ five_hour: { utilization: 0, resets_at: null }, seven_day: { utilization: 85, resets_at: iso(end) } })
+  );
+  assert.equal(env.keepaliveItems().length, 0);
+  assert.equal(env.store.keepalive.lastCheck.result, 'weekly-threshold');
+  assert.equal(env.alarms['cq-keepalive'].scheduledTime, end + 90 * 1000);
+});
+
+test('weekly threshold: below it → sends; 0 means no limit', async () => {
+  const below = createEnv({ settings: { autoResetWeeklyMax: 80 } });
+  await below.ready;
+  await below.pushSnapshot(below.snap(idleApi(T0)));
+  assert.equal(below.keepaliveItems().length, 1);
+
+  const off = createEnv({ settings: { autoResetWeeklyMax: 0 } });
+  await off.ready;
+  await off.pushSnapshot(
+    off.snap({ five_hour: { utilization: 0, resets_at: null }, seven_day: { utilization: 99, resets_at: iso(T0 + 30 * H) } })
+  );
+  assert.equal(off.keepaliveItems().length, 1);
+});
+
+test('changing the hours re-evaluates right away', async () => {
+  const win = { autoResetWindow: true, autoResetFrom: hm(T0 + 2 * H), autoResetTo: hm(T0 + 6 * H) };
+  const env = createEnv({ settings: win });
+  await env.ready;
+  await env.pushSnapshot(env.snap(idleApi(T0)));
+  assert.equal(env.keepaliveItems().length, 0);
+  await env.chrome.storage.local.set({ settings: { ...env.store.settings, autoResetWindow: false } });
+  await env.settle();
+  await env.settle();
+  assert.equal(env.keepaliveItems().length, 1);
 });
