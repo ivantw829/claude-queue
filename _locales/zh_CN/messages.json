@@ -760,5 +760,11 @@
   },
   "notifySentBody": {
     "message": "已自动发送 {count} 条消息，点击打开对话。"
+  },
+  "btnMoveUp": {
+    "message": "上移（较早发送）"
+  },
+  "btnMoveDown": {
+    "message": "下移（较晚发送）"
   }
 }

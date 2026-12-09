@@ -161,6 +161,11 @@
     });
     list.textContent = '';
 
+    // 上移／下移：新對話群組整組一起動，所以用區塊的位置決定能不能再移
+    const blocks = CQ.text.queueBlocks(active);
+    const blockIndex = new Map();
+    blocks.forEach((b, idx) => b.forEach((i) => blockIndex.set(i.id, idx)));
+
     for (const item of active) {
       const li = tpl.content.firstElementChild.cloneNode(true);
       CQ.i18n.applyI18n(li);
@@ -215,6 +220,10 @@
 
       const sending = !!item.claim;
       li.querySelectorAll('button').forEach((btn) => (btn.disabled = sending));
+      const pos = blockIndex.get(item.id);
+      li.querySelector('.move').hidden = pos === undefined || blocks.length < 2;
+      if (pos === 0) li.querySelector('.btn-up').disabled = true;
+      if (pos === blocks.length - 1) li.querySelector('.btn-down').disabled = true;
       wireItem(li, item);
       if (editing.has(item.id)) enterEdit(li, item, drafts[item.id]);
       list.appendChild(li);
@@ -250,6 +259,9 @@
       else alert(t('popupSaveFailed'));
       renderQueue();
     });
+    for (const [sel, dir] of [['.btn-up', 'up'], ['.btn-down', 'down']]) {
+      li.querySelector(sel).addEventListener('click', () => send(MSG.QUEUE_MOVE, { id: item.id, dir }));
+    }
     li.querySelector('.btn-try').addEventListener('click', async () => {
       await send(MSG.QUEUE_TRY_NOW, { id: item.id });
       window.close();

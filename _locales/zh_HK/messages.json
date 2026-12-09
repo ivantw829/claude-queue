@@ -760,5 +760,11 @@
   },
   "notifySentBody": {
     "message": "已自動送出 {count} 則訊息，點此開啟對話。"
+  },
+  "btnMoveUp": {
+    "message": "上移（較早送出）"
+  },
+  "btnMoveDown": {
+    "message": "下移（較晚送出）"
   }
 }

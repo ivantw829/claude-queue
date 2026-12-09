@@ -760,5 +760,11 @@
   },
   "notifySentBody": {
     "message": "{count} 件のメッセージを自動送信しました。クリックすると会話を開きます。"
+  },
+  "btnMoveUp": {
+    "message": "上へ移動（先に送信）"
+  },
+  "btnMoveDown": {
+    "message": "下へ移動（後で送信）"
   }
 }

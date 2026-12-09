@@ -760,5 +760,11 @@
   },
   "notifySentBody": {
     "message": "{count} message(s) were sent automatically. Click to open the conversation."
+  },
+  "btnMoveUp": {
+    "message": "Move up (sent earlier)"
+  },
+  "btnMoveDown": {
+    "message": "Move down (sent later)"
   }
 }
