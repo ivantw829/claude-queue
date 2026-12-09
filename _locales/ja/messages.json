@@ -913,5 +913,35 @@
   },
   "sentTruncated": {
     "message": "このメッセージは長いため、先頭部分だけを保持しています。"
+  },
+  "scheduleTitle": {
+    "message": "時刻を指定して送信"
+  },
+  "scheduleDesc": {
+    "message": "表示中の claude.ai タブでメッセージを入力してから、ここで時刻を選びます。メッセージはキューに移動します。時刻になると通常どおり使用量を確認し、自動送信がオンなら送信、オフなら通知します。"
+  },
+  "btnSchedule": {
+    "message": "この時刻に予約"
+  },
+  "scheduleBadTime": {
+    "message": "30 日以内の未来の時刻を選んでください。"
+  },
+  "scheduleNoTab": {
+    "message": "先に claude.ai のタブに切り替えてメッセージを入力し、もう一度このポップアップを開いてください。"
+  },
+  "scheduleNotReady": {
+    "message": "claude.ai のタブの準備ができていません。再読み込みしてからもう一度お試しください。"
+  },
+  "scheduleEmpty": {
+    "message": "入力欄が空です。先にメッセージを入力してください。"
+  },
+  "scheduleDone": {
+    "message": "{time} に予約しました。"
+  },
+  "toastScheduled": {
+    "message": "メッセージを {time} に予約し、キューに移動しました"
+  },
+  "metaScheduledAt": {
+    "message": "{time} に送信予約（残り {countdown}）"
   }
 }

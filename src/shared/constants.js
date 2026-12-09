@@ -66,6 +66,7 @@
     MAX_SENT_IDS: 200,
     PASTE_FALLBACK_MAX_CHARS: 2000, // 過長的貼上會被 claude.ai 轉為附件，故限制
     MAX_USAGE_STATS: 60, // 用量統計保留的工作階段數（約兩週）
+    MAX_SCHEDULE_AHEAD_MS: 30 * 24 * 60 * 60 * 1000, // 定時送出最遠可以排到多久以後
     MAX_SENT_LOG: 50, // 已送出紀錄保留的則數
     MAX_SENT_LOG_CHARS: 20000, // 每則紀錄保留的文字長度（超過的部分不存，避免占滿儲存空間）
     MAX_IMPORT_ITEMS: 200, // 一次匯入的佇列項目上限
@@ -108,6 +109,8 @@
     DATA_IMPORT: 'data:import', // 設定頁：匯入備份檔（設定＋佇列文字）
     UPDATE_DISMISS: 'update:dismiss', // popup 關掉「有新版本」或「已更新」提示
     LOG: 'log',
+    // popup -> content
+    SCHEDULE_FROM_EDITOR: 'schedule:fromEditor', // 定時送出：把這個分頁輸入框裡的訊息排到指定時間
     // service worker -> content
     USAGE_REFRESH: 'usage:refresh',
     RESTORE_START: 'restore:start'

@@ -913,5 +913,35 @@
   },
   "sentTruncated": {
     "message": "這則訊息太長，只保留了前面的部分。"
+  },
+  "scheduleTitle": {
+    "message": "定時送出"
+  },
+  "scheduleDesc": {
+    "message": "先在你正在看的 claude.ai 分頁把訊息打好，再在這裡選時間。訊息會移進佇列；到時間後照常先確認用量：開著自動送出就直接送，否則發通知給你。"
+  },
+  "btnSchedule": {
+    "message": "排到這個時間"
+  },
+  "scheduleBadTime": {
+    "message": "請選一個未來的時間，最遠 30 天內。"
+  },
+  "scheduleNoTab": {
+    "message": "請先切到 claude.ai 分頁，在輸入框打好訊息，再打開這個小視窗。"
+  },
+  "scheduleNotReady": {
+    "message": "claude.ai 分頁還沒準備好，請重新整理後再試。"
+  },
+  "scheduleEmpty": {
+    "message": "輸入框是空的，請先打好訊息。"
+  },
+  "scheduleDone": {
+    "message": "已排到 {time} 送出。"
+  },
+  "toastScheduled": {
+    "message": "訊息已排到 {time} 送出，並移進佇列"
+  },
+  "metaScheduledAt": {
+    "message": "排定 {time} 送出（剩 {countdown}）"
   }
 }

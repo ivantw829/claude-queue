@@ -47,6 +47,15 @@
     <section>
       <h2><span data-i18n="queueTitle"></span> <span id="queueCount" class="count"></span></h2>
       <div id="autoSendWarning" class="warn-box small" hidden data-i18n="popupAutoSendOn"></div>
+      <details id="scheduleBox" class="schedule">
+        <summary data-i18n="scheduleTitle"></summary>
+        <p class="muted small" data-i18n="scheduleDesc"></p>
+        <div class="schedule-row">
+          <input type="datetime-local" id="scheduleAt" />
+          <button id="scheduleBtn" class="primary" data-i18n="btnSchedule"></button>
+        </div>
+        <div id="scheduleNote" class="small" hidden></div>
+      </details>
       <div id="bulkBar" class="bulk-bar" hidden>
         <button id="bulkRetry" data-bulk="retryFailed" hidden></button>
         <button id="bulkDeleteFailed" class="danger" data-bulk="deleteFailed" hidden></button>

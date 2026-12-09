@@ -1121,14 +1121,23 @@ const handlers = {
     if (!text.trim()) return { ok: false, error: 'empty text' };
     if (text.length > 200000) return { ok: false, error: 'text too long' };
     const now = Date.now();
+    // 定時送出：使用者指定的送出時間。到時間後仍照一般流程再確認用量，不會提早放行
+    let scheduledAt = null;
+    if (item.scheduledAt !== undefined && item.scheduledAt !== null) {
+      scheduledAt = Number(item.scheduledAt);
+      if (!(scheduledAt > now) || scheduledAt > now + LIMITS.MAX_SCHEDULE_AHEAD_MS) {
+        return { ok: false, error: 'bad schedule time' };
+      }
+    }
     const newItem = {
       id: CQ.text.uuid(),
       text,
       url: String(item.url || 'https://claude.ai/new'),
       createdAt: now,
-      resetAt: Number(item.resetAt) > now ? Number(item.resetAt) : now + TIMING.FALLBACK_RESET_MS,
-      resetEstimated: !!item.resetEstimated || !(Number(item.resetAt) > now),
-      reasons: Array.isArray(item.reasons) ? item.reasons.slice(0, 5) : [],
+      scheduledAt,
+      resetAt: scheduledAt || (Number(item.resetAt) > now ? Number(item.resetAt) : now + TIMING.FALLBACK_RESET_MS),
+      resetEstimated: scheduledAt ? false : !!item.resetEstimated || !(Number(item.resetAt) > now),
+      reasons: scheduledAt ? ['scheduled'] : Array.isArray(item.reasons) ? item.reasons.slice(0, 5) : [],
       // 草稿：自動送出時從輸入框救下來的你的草稿，不會被自動送出
       draft: !!item.draft,
       // 新對話群組：同一次在新對話頁排的多則，之後要依序送進同一個新對話
@@ -1581,6 +1590,8 @@ const handlers = {
       const q = await getQueue();
       const ids = q
         .filter((i) => i.status === STATUS.WAITING)
+        // 定時送出的項目要等到指定時間，用量沒滿也不提早送
+        .filter((i) => !(i.scheduledAt && i.scheduledAt > now))
         // 只因頁面提示（DOM）被擋的項目，API 未滿不代表能送（可能是模型別上限），等到預估時間再說
         .filter((i) => !(i.reasons && i.reasons.length === 1 && i.reasons[0] === 'dom') || i.resetAt <= now)
         .map((i) => i.id);

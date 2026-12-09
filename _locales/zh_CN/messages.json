@@ -913,5 +913,35 @@
   },
   "sentTruncated": {
     "message": "这条消息太长，只保留了前面的部分。"
+  },
+  "scheduleTitle": {
+    "message": "定时发送"
+  },
+  "scheduleDesc": {
+    "message": "先在你正在看的 claude.ai 标签页把消息打好，再在这里选时间。消息会移进队列；到时间后照常先确认用量：开着自动发送就直接发送，否则发通知给你。"
+  },
+  "btnSchedule": {
+    "message": "排到这个时间"
+  },
+  "scheduleBadTime": {
+    "message": "请选一个未来的时间，最远 30 天内。"
+  },
+  "scheduleNoTab": {
+    "message": "请先切到 claude.ai 标签页，在输入框打好消息，再打开这个小窗口。"
+  },
+  "scheduleNotReady": {
+    "message": "claude.ai 标签页还没准备好，请刷新后再试。"
+  },
+  "scheduleEmpty": {
+    "message": "输入框是空的，请先打好消息。"
+  },
+  "scheduleDone": {
+    "message": "已排到 {time} 发送。"
+  },
+  "toastScheduled": {
+    "message": "消息已排到 {time} 发送，并移进队列"
+  },
+  "metaScheduledAt": {
+    "message": "排定 {time} 发送（剩 {countdown}）"
   }
 }

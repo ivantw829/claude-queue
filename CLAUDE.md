@@ -60,9 +60,17 @@ Keep these guarantees when changing the send path.
 - `draft`: never auto-sent.
 - `newChatGroup` / `awaitRebind`: several messages queued on `/new` are sent in order into the conversation the first one creates.
 - `restoring`: the item is assigned to a tab and must not be opened twice.
+- `order`: manual position set by `QUEUE_MOVE` (`sortKey` falls back to `createdAt`). A new-chat group moves as one block (`CQ.text.queueBlocks`).
+- `manualOnly`: never auto-sent even with `autoSend` on, but still opened by the notification click and "try now" (unlike `draft`).
+- `model`: the model family (`haiku` / `sonnet` / `opus`) selected when the item was queued. With `restoreModel` on, the restore flow switches back to it before filling, except on `/new`; a failed switch never blocks the send. Effort is not stored.
+- `scheduledAt`: "send at a set time" (`SCHEDULE_FROM_EDITOR` → `CQ.interceptor.scheduleFromEditor`). `resetAt` is set to it and the usual flow runs at that time; a usage snapshot showing free quota must not release it early.
 - `keepalive`: an auto-reset message. It is removed instead of being marked failed or waiting, and it is excluded from the badge and from manual `openNext`. State lives in the `keepalive` storage key: `conversationUrl`, `lastSentAt`, `lastKnownEnd`, `failCount`, `lastCheck`, `lastModelSwitch` (shown on the options page even without debug log).
 
 Whether to send an auto-reset message is decided by `CQ.session.keepaliveCheck()` in `src/shared/session.js`, shared by the SW, restore flow and popup. It reads only the usage API buckets, never the page's limit banner: a stale banner stays on an unrefreshed tab after the session ends, and its reset time re-parses as the next day. After a session ends the API may return `five_hour: null`, `{0, null}`, or 100% with a past `resets_at`; all count as idle (`test/keepalive.test.js` covers each).
+
+`isAutoEligible` in the SW is the single gate for auto mode: it excludes drafts, `manualOnly` items and items older than `staleDays` after their reset (`CQ.session.isStale`). `keepaliveCheck` also takes the auto-reset time window and weekly threshold (`CQ.session.keepaliveOptions`) and can return `outside-window` / `weekly-threshold`.
+
+**Other state kept by the SW**, all numbers or opt-in: `usageWarn` (thresholds already notified this session), `sentNotice` (batching of "auto-sent N" notifications), `usageStats` (peak % and limit-hit time per session, max 60), `sentLog` (text of the last 50 sent messages, only while the `sentHistory` setting is on; turning it off deletes the log). `DATA_IMPORT` (backup restore) turns every imported message into a draft and never changes `autoSend`, `autoReset` or the debug-simulate settings.
 
 **Attachments** (`src/content/attachments.js`, `src/background/filestore.js`):
 - Capture: trusted `change` / `drop` / `paste` events record `File` objects as they are attached; `collect()` (synchronous, called by the interceptor) maps each composer attachment card to a recorded file, by filename when visible, else by count. Any mismatch → not queueable.

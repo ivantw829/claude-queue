@@ -451,6 +451,30 @@
       const label = pickerBtn.getAttribute('aria-label');
       return { pass: lastMsg() === 'hello world' && !call('keepalive:model') && label === '模型：Opus 5.5 高', label, types: types() };
     },
+    // ── 定時送出 ──
+    async scheduleFromEditorQueuesAndClears() {
+      await reset('/chat/aaa', { draft: 'send this at eight' });
+      const at = Date.now() + 3 * 3600e3;
+      const r = await CQ.interceptor.scheduleFromEditor(at);
+      await sleep(300);
+      const add = call('queue:add');
+      return {
+        pass: r.ok && !!add && add.item.scheduledAt === at && add.item.resetAt === at && add.item.text === 'send this at eight' &&
+          add.item.reasons.join() === 'scheduled' && editorText() === '' && lastMsg() === null,
+        r, item: add && add.item, editor: editorText()
+      };
+    },
+    async scheduleEmptyEditorRefused() {
+      await reset('/chat/aaa');
+      const r = await CQ.interceptor.scheduleFromEditor(Date.now() + 3600e3);
+      return { pass: r.ok === false && r.error === 'empty' && !call('queue:add'), r };
+    },
+    async scheduleUntrackedAttachmentRefused() {
+      await reset('/chat/aaa', { draft: 'with a drive file' });
+      addCards([{ name: 'from-drive.pdf' }]);
+      const r = await CQ.interceptor.scheduleFromEditor(Date.now() + 3600e3);
+      return { pass: r.ok === false && r.error === 'attachments' && !call('queue:add') && editorText() === 'with a drive file', r };
+    },
     // ── 頁面右下角的用量小標 ──
     async pageChipShowsUsageAndHides() {
       await reset('/chat/aaa');

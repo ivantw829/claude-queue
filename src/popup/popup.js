@@ -205,8 +205,10 @@
       }
 
       const meta = li.querySelector('.meta');
+      const scheduled = !!item.scheduledAt && item.resetAt === item.scheduledAt;
+      meta.dataset.scheduled = scheduled ? '1' : '';
       if (item.status === STATUS.WAITING) {
-        meta.textContent = t('metaResetAt', {
+        meta.textContent = t(scheduled ? 'metaScheduledAt' : 'metaResetAt', {
           time: formatClock(item.resetAt),
           countdown: formatCountdown(item.resetAt - Date.now())
         });
@@ -362,6 +364,65 @@
     });
   }
 
+  // ───────────── 定時送出 ─────────────
+
+  /** datetime-local 要的格式（本地時間，到分鐘） */
+  function localInputValue(ts) {
+    const d = new Date(ts);
+    const two = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`;
+  }
+
+  function initSchedule() {
+    const input = document.getElementById('scheduleAt');
+    const btn = document.getElementById('scheduleBtn');
+    const note = document.getElementById('scheduleNote');
+    const say = (key, kind, subs) => {
+      note.hidden = false;
+      note.className = 'small ' + kind;
+      note.textContent = t(key, subs);
+    };
+    // 預設：下一個整點
+    const next = new Date(Date.now() + 60 * 60 * 1000);
+    next.setMinutes(0, 0, 0);
+    input.value = localInputValue(next.getTime());
+    input.min = localInputValue(Date.now());
+    input.max = localInputValue(Date.now() + CQ.LIMITS.MAX_SCHEDULE_AHEAD_MS);
+
+    btn.addEventListener('click', async () => {
+      const at = new Date(input.value).getTime();
+      if (!at || at <= Date.now() + 30 * 1000 || at > Date.now() + CQ.LIMITS.MAX_SCHEDULE_AHEAD_MS) {
+        say('scheduleBadTime', 'err');
+        return;
+      }
+      btn.disabled = true;
+      try {
+        // 有 claude.ai 的 host 權限，所以查得到目前視窗裡正在看的 claude.ai 分頁
+        const tabs = await chrome.tabs.query({ active: true, currentWindow: true, url: 'https://claude.ai/*' });
+        if (!tabs.length) {
+          say('scheduleNoTab', 'err');
+          return;
+        }
+        let res = null;
+        try {
+          res = await chrome.tabs.sendMessage(tabs[0].id, { type: MSG.SCHEDULE_FROM_EDITOR, at });
+        } catch (_) {
+          say('scheduleNotReady', 'err');
+          return;
+        }
+        if (res && res.ok) {
+          say('scheduleDone', 'ok', { time: formatClock(res.resetAt) });
+          return;
+        }
+        const key = { empty: 'scheduleEmpty', attachments: 'toastHasAttachment', busy: 'scheduleNotReady' }[res && res.error];
+        say(key || 'toastSaveFailed', 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+  initSchedule();
+
   // ───────────── 已送出紀錄（選用） ─────────────
 
   let sentLog = [];
@@ -476,7 +537,7 @@
       const li = meta.closest('.item');
       const item = queue.find((i) => i.id === li.dataset.id);
       if (!item) return;
-      meta.textContent = t('metaResetAt', {
+      meta.textContent = t(meta.dataset.scheduled ? 'metaScheduledAt' : 'metaResetAt', {
         time: formatClock(resetAt),
         countdown: formatCountdown(resetAt - Date.now())
       });
