@@ -75,10 +75,10 @@
         "alternateName": "Claude Queue Chrome Extension",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "Chrome 116+ (macOS, Windows, Linux)",
-        "softwareVersion": "0.5.1",
+        "softwareVersion": "0.5.2",
         "inLanguage": "zh-TW",
         "url": "https://ivantw829.github.io/claude-queue/",
-        "downloadUrl": "https://github.com/ivantw829/claude-queue",
+        "downloadUrl": "https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb",
         "codeRepository": "https://github.com/ivantw829/claude-queue",
         "license": "https://opensource.org/licenses/MIT",
         "image": "https://ivantw829.github.io/claude-queue/assets/og-image.png",
@@ -100,23 +100,13 @@
       {
         "@type": "HowTo",
         "name": "如何安裝 Claude Queue 到 Google Chrome",
-        "description": "透過 Chrome 開發人員模式的載入未封裝項目，5 分鐘內完成 Claude Queue 安裝。",
+        "description": "從 Chrome 線上應用程式商店安裝 Claude Queue。",
         "totalTime": "PT5M",
         "step": [
           {
             "@type": "HowToStep",
-            "name": "下載原始碼",
-            "text": "前往 GitHub 專案頁面下載 ZIP 並解壓縮至固定資料夾，或使用 git clone 下載。"
-          },
-          {
-            "@type": "HowToStep",
-            "name": "開啟 Chrome 擴充功能頁",
-            "text": "在 Chrome 網址列輸入 chrome://extensions，開啟右上角的「開發人員模式」。"
-          },
-          {
-            "@type": "HowToStep",
-            "name": "載入未封裝項目",
-            "text": "點擊「載入未封裝項目」，選擇包含 manifest.json 的專案資料夾。"
+            "name": "前往 Chrome 線上應用程式商店",
+            "text": "開啟 Claude Queue 的商店頁面，按「加到 Chrome」。"
           },
           {
             "@type": "HowToStep",
@@ -183,7 +173,7 @@
       <a href="#" class="brand" aria-label="Claude Queue 首頁">
         <img src="./assets/favicon.svg" alt="" class="brand-icon" width="32" height="32">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.5.1</span>
+        <span class="version-tag">v0.5.2</span>
       </a>
 
       <nav aria-label="主要導覽">
@@ -230,7 +220,7 @@
           </p>
 
           <div class="hero-cta">
-            <a href="#install" class="btn btn-primary">免費安裝到 Chrome</a>
+            <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb" class="btn btn-primary" target="_blank" rel="noopener noreferrer">免費安裝到 Chrome</a>
             <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">前往 GitHub 原始碼</a>
             <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Discord 社群</a>
           </div>
@@ -257,7 +247,7 @@
               <div class="popup-sim-title">
                 <img src="./assets/favicon.svg" alt="" width="20" height="20" style="border-radius:5px">
                 <span>Claude Queue</span>
-                <span class="version-tag">v0.5.1</span>
+                <span class="version-tag">v0.5.2</span>
               </div>
               <span id="sim-status-pill" class="sim-status-pill full">已達上限</span>
             </div>
@@ -407,78 +397,32 @@
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Installation</span>
-          <h2>5 分鐘完成安裝，零建置步驟</h2>
-          <p>純 JavaScript 撰寫、不需要 Node.js 或任何打包工具，載入 Chrome 即可直接使用。</p>
+          <h2>從 Chrome 線上應用程式商店安裝</h2>
+          <p>一鍵加入 Chrome，之後商店會自動幫你更新。</p>
         </div>
 
         <div class="install-box">
-          <div class="tabs" role="tablist" aria-label="選擇下載方式">
-            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="zip">方式 A：下載 ZIP（推薦新手）</button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="git">方式 B：Git Clone（開發者）</button>
-          </div>
-
-          <div class="tab-panel active" data-tab-panel="zip" role="tabpanel">
+          <div class="tab-panel active" role="tabpanel">
             <ol class="install-steps">
               <li>
                 <span class="install-step-badge">1</span>
                 <div class="install-step-body">
-                  <strong>下載並解壓縮原始碼</strong>
-                  <p>前往 <a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub 專案頁面</a>，按綠色的 <strong>Code → Download ZIP</strong>，解壓縮得到 <code>claude-queue-main</code> 資料夾，並移到固定位置（例如「文件」資料夾，安裝後請勿刪除或移動）。</p>
+                  <strong>前往 Chrome 線上應用程式商店</strong>
+                  <p>開啟 <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb" target="_blank" rel="noopener noreferrer">Claude Queue 的商店頁面</a>，按 <strong>加到 Chrome</strong>，再於跳出的視窗按「新增擴充功能」（需要 Chrome 116 以上）。</p>
                 </div>
               </li>
               <li>
                 <span class="install-step-badge">2</span>
-                <div class="install-step-body">
-                  <strong>開啟 Chrome 擴充功能管理頁</strong>
-                  <p>在 Chrome（版本 116 以上）網址列輸入以下網址並按 Enter，開啟右上角「開發人員模式」開關：</p>
-                  <div class="code-copy">
-                    <span>chrome://extensions</span>
-                    <button type="button" class="copy-btn" data-copy="chrome://extensions">複製</button>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">3</span>
-                <div class="install-step-body">
-                  <strong>載入未封裝項目</strong>
-                  <p>點擊左上角「載入未封裝項目」，選擇剛剛解壓縮的資料夾（注意：要選<strong>裡面直接包含 <code>manifest.json</code></strong> 的那一層）。</p>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">4</span>
                 <div class="install-step-body">
                   <strong>釘選圖示並重新整理 claude.ai</strong>
                   <p>點 Chrome 右上角拼圖圖示 🧩 將 Claude Queue 釘選 📌 到工具列，然後<strong>重新整理已經開啟的 claude.ai 分頁</strong>（<code>⌘R</code> / <code>Ctrl+R</code>），點工具列圖示看到用量百分比即安裝成功！</p>
                 </div>
               </li>
-            </ol>
-          </div>
-
-          <div class="tab-panel" data-tab-panel="git" role="tabpanel">
-            <ol class="install-steps">
-              <li>
-                <span class="install-step-badge">1</span>
-                <div class="install-step-body">
-                  <strong>Clone 儲存庫至本機</strong>
-                  <p>在終端機執行以下指令，之後要更新只要 <code>git pull</code> 並在擴充功能頁點重新整理即可：</p>
-                  <div class="code-copy">
-                    <span>git clone https://github.com/ivantw829/claude-queue.git</span>
-                    <button type="button" class="copy-btn" data-copy="git clone https://github.com/ivantw829/claude-queue.git">複製</button>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">2</span>
-                <div class="install-step-body">
-                  <strong>載入至 Chrome</strong>
-                  <p>前往 <code>chrome://extensions</code> → 開啟「開發人員模式」→ 按「載入未封裝項目」→ 選取 <code>claude-queue</code> 資料夾。</p>
-                </div>
-              </li>
               <li>
                 <span class="install-step-badge">3</span>
                 <div class="install-step-body">
-                  <strong>釘選圖示並重新整理分頁</strong>
-                  <p>釘選 Claude Queue 至工具列，重新整理已開啟的 claude.ai 分頁。想搶先體驗流程，可在設定頁開啟「模擬用量已滿」進行測試。</p>
+                  <strong>之後的更新</strong>
+                  <p>由 Chrome 線上應用程式商店自動更新，不需要手動下載。</p>
                 </div>
               </li>
             </ol>

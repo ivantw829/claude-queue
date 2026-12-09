@@ -75,10 +75,10 @@
         "alternateName": "Claude Queue Chrome Extension",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "Chrome 116+ (macOS, Windows, Linux)",
-        "softwareVersion": "0.5.1",
+        "softwareVersion": "0.5.2",
         "inLanguage": "ja",
         "url": "https://ivantw829.github.io/claude-queue/ja/",
-        "downloadUrl": "https://github.com/ivantw829/claude-queue",
+        "downloadUrl": "https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb",
         "codeRepository": "https://github.com/ivantw829/claude-queue",
         "license": "https://opensource.org/licenses/MIT",
         "image": "https://ivantw829.github.io/claude-queue/assets/og-image.png",
@@ -100,23 +100,13 @@
       {
         "@type": "HowTo",
         "name": "Claude Queue を Google Chrome にインストールする方法",
-        "description": "Chrome のデベロッパーモードで「パッケージ化されていない拡張機能を読み込む」を使い、5 分以内にインストールできます。",
+        "description": "Chrome ウェブストアから Claude Queue をインストールします。",
         "totalTime": "PT5M",
         "step": [
           {
             "@type": "HowToStep",
-            "name": "ソースコードをダウンロード",
-            "text": "GitHub のプロジェクトページから ZIP をダウンロードして固定のフォルダに展開するか、git clone でダウンロードします。"
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Chrome の拡張機能ページを開く",
-            "text": "Chrome のアドレスバーに chrome://extensions と入力し、右上の「デベロッパー モード」をオンにします。"
-          },
-          {
-            "@type": "HowToStep",
-            "name": "パッケージ化されていない拡張機能を読み込む",
-            "text": "「パッケージ化されていない拡張機能を読み込む」をクリックし、manifest.json を含むプロジェクトフォルダを選択します。"
+            "name": "Chrome ウェブストアを開く",
+            "text": "Claude Queue のストアページを開き、「Chrome に追加」をクリックします。"
           },
           {
             "@type": "HowToStep",
@@ -183,7 +173,7 @@
       <a href="#" class="brand" aria-label="Claude Queue ホーム">
         <img src="../assets/favicon.svg" alt="" class="brand-icon" width="32" height="32">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.5.1</span>
+        <span class="version-tag">v0.5.2</span>
       </a>
 
       <nav aria-label="メインナビゲーション">
@@ -230,7 +220,7 @@
           </p>
 
           <div class="hero-cta">
-            <a href="#install" class="btn btn-primary">Chrome に無料でインストール</a>
+            <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Chrome に無料でインストール</a>
             <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">GitHub でソースを見る</a>
             <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Discord コミュニティ</a>
           </div>
@@ -257,7 +247,7 @@
               <div class="popup-sim-title">
                 <img src="../assets/favicon.svg" alt="" width="20" height="20" style="border-radius:5px">
                 <span>Claude Queue</span>
-                <span class="version-tag">v0.5.1</span>
+                <span class="version-tag">v0.5.2</span>
               </div>
               <span id="sim-status-pill" class="sim-status-pill full">上限に到達</span>
             </div>
@@ -407,78 +397,32 @@
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Installation</span>
-          <h2>5 分でインストール、ビルド不要</h2>
-          <p>純粋な JavaScript で書かれており、Node.js やバンドラーは不要。Chrome に読み込めばすぐ使えます。</p>
+          <h2>Chrome ウェブストアからインストール</h2>
+          <p>ワンクリックで Chrome に追加でき、更新はウェブストアが自動で行います。</p>
         </div>
 
         <div class="install-box">
-          <div class="tabs" role="tablist" aria-label="ダウンロード方法を選択">
-            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="zip">方法 A：ZIP をダウンロード（初心者向け）</button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="git">方法 B：Git Clone（開発者向け）</button>
-          </div>
-
-          <div class="tab-panel active" data-tab-panel="zip" role="tabpanel">
+          <div class="tab-panel active" role="tabpanel">
             <ol class="install-steps">
               <li>
                 <span class="install-step-badge">1</span>
                 <div class="install-step-body">
-                  <strong>ソースコードをダウンロードして展開</strong>
-                  <p><a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub のプロジェクトページ</a>で緑色の <strong>Code → Download ZIP</strong> を押し、展開して <code>claude-queue-main</code> フォルダを取り出します。固定の場所（「書類」フォルダなど）に移動してください。インストール後は削除や移動をしないでください。</p>
+                  <strong>Chrome ウェブストアを開く</strong>
+                  <p><a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb" target="_blank" rel="noopener noreferrer">Claude Queue のストアページ</a>を開き、<strong>Chrome に追加</strong>をクリックして「拡張機能を追加」で確定します（Chrome 116 以降）。</p>
                 </div>
               </li>
               <li>
                 <span class="install-step-badge">2</span>
-                <div class="install-step-body">
-                  <strong>Chrome の拡張機能ページを開く</strong>
-                  <p>Chrome（バージョン 116 以降）のアドレスバーに次のアドレスを入力して Enter を押し、右上の「デベロッパー モード」をオンにします：</p>
-                  <div class="code-copy">
-                    <span>chrome://extensions</span>
-                    <button type="button" class="copy-btn" data-copy="chrome://extensions">コピー</button>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">3</span>
-                <div class="install-step-body">
-                  <strong>パッケージ化されていない拡張機能を読み込む</strong>
-                  <p>左上の「パッケージ化されていない拡張機能を読み込む」をクリックし、展開したフォルダを選択します（<strong><code>manifest.json</code> が直接入っている階層</strong>を選んでください）。</p>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">4</span>
                 <div class="install-step-body">
                   <strong>アイコンを固定して claude.ai を再読み込み</strong>
-                  <p>Chrome 右上のパズルアイコン 🧩 から Claude Queue をツールバーに固定 📌 し、<strong>開いている claude.ai のタブを再読み込み</strong>します（<code>⌘R</code> / <code>Ctrl+R</code>）。ツールバーのアイコンをクリックして使用量の割合が表示されればインストール完了です！</p>
-                </div>
-              </li>
-            </ol>
-          </div>
-
-          <div class="tab-panel" data-tab-panel="git" role="tabpanel">
-            <ol class="install-steps">
-              <li>
-                <span class="install-step-badge">1</span>
-                <div class="install-step-body">
-                  <strong>リポジトリをクローン</strong>
-                  <p>ターミナルで次のコマンドを実行します。更新するときは <code>git pull</code> して拡張機能ページで再読み込みするだけです：</p>
-                  <div class="code-copy">
-                    <span>git clone https://github.com/ivantw829/claude-queue.git</span>
-                    <button type="button" class="copy-btn" data-copy="git clone https://github.com/ivantw829/claude-queue.git">コピー</button>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">2</span>
-                <div class="install-step-body">
-                  <strong>Chrome に読み込む</strong>
-                  <p><code>chrome://extensions</code> を開き →「デベロッパー モード」をオン →「パッケージ化されていない拡張機能を読み込む」→ <code>claude-queue</code> フォルダを選択します。</p>
+                  <p>Chrome 右上のパズルアイコン 🧩 から Claude Queue を固定 📌 し、<strong>すでに開いている claude.ai のタブを再読み込み</strong>（<code>⌘R</code> / <code>Ctrl+R</code>）します。ツールバーのアイコンに使用率が表示されれば成功です！</p>
                 </div>
               </li>
               <li>
                 <span class="install-step-badge">3</span>
                 <div class="install-step-body">
-                  <strong>アイコンを固定してタブを再読み込み</strong>
-                  <p>Claude Queue をツールバーに固定し、開いている claude.ai のタブを再読み込みします。すぐに流れを試したい場合は、設定ページで「『使用量の上限』をシミュレート」をオンにしてください。</p>
+                  <strong>以降の更新</strong>
+                  <p>Chrome ウェブストアが自動で更新するため、手動でダウンロードする必要はありません。</p>
                 </div>
               </li>
             </ol>

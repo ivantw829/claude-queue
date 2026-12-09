@@ -49,17 +49,17 @@ claude.ai 用量達上限（5 小時 session 上限或每週上限）時，把�
 
 ---
 
-## 安裝（載入未封裝項目）
+## 安裝
+
+從 Chrome 線上應用程式商店安裝：<https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb>
 
 > 📖 第一次安裝？看 **[新手教學：從安裝到使用](https://ivantw829.github.io/claude-queue/)**，有更詳細的步驟、睡前自動重設檢查清單與疑難排解。
 
-1. 開啟 `chrome://extensions`
-2. 打開右上角「開發人員模式」
-3. 按「載入未封裝項目」，選擇這個資料夾（裡面有 `manifest.json` 的那層）
-4. 把 Claude Queue 釘選到工具列（拼圖圖示 → 圖釘）
-5. **已經開著的 claude.ai 分頁要重新整理一次**，content script 才會載入
+1. 打開上面的商店頁面，按「加到 Chrome」
+2. 把 Claude Queue 釘選到工具列（拼圖圖示 → 圖釘）
+3. **已經開著的 claude.ai 分頁要重新整理一次**，content script 才會載入
 
-更新程式碼後：在 `chrome://extensions` 按 Claude Queue 的重新整理鈕，再重新整理 claude.ai 分頁。
+商店版會自動更新。開發者想從原始碼測試：在 `chrome://extensions` 打開「開發人員模式」→「載入未封裝項目」選這個資料夾；改了程式碼後按重新整理鈕，再重新整理 claude.ai 分頁。
 
 ## 使用方式
 

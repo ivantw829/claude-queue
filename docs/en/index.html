@@ -75,10 +75,10 @@
         "alternateName": "Claude Queue Chrome Extension",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "Chrome 116+ (macOS, Windows, Linux)",
-        "softwareVersion": "0.5.1",
+        "softwareVersion": "0.5.2",
         "inLanguage": "en",
         "url": "https://ivantw829.github.io/claude-queue/en/",
-        "downloadUrl": "https://github.com/ivantw829/claude-queue",
+        "downloadUrl": "https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb",
         "codeRepository": "https://github.com/ivantw829/claude-queue",
         "license": "https://opensource.org/licenses/MIT",
         "image": "https://ivantw829.github.io/claude-queue/assets/og-image.png",
@@ -100,23 +100,13 @@
       {
         "@type": "HowTo",
         "name": "How to install Claude Queue in Google Chrome",
-        "description": "Install Claude Queue in under 5 minutes with Chrome's developer mode and Load unpacked.",
+        "description": "Install Claude Queue from the Chrome Web Store.",
         "totalTime": "PT5M",
         "step": [
           {
             "@type": "HowToStep",
-            "name": "Download the source",
-            "text": "Download the ZIP from the GitHub project page and extract it to a permanent folder, or use git clone."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Open Chrome's extensions page",
-            "text": "Enter chrome://extensions in Chrome's address bar and turn on Developer mode in the top-right corner."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Load unpacked",
-            "text": "Click Load unpacked and select the project folder that contains manifest.json."
+            "name": "Go to the Chrome Web Store",
+            "text": "Open the Claude Queue Web Store page and click Add to Chrome."
           },
           {
             "@type": "HowToStep",
@@ -183,7 +173,7 @@
       <a href="#" class="brand" aria-label="Claude Queue home">
         <img src="../assets/favicon.svg" alt="" class="brand-icon" width="32" height="32">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.5.1</span>
+        <span class="version-tag">v0.5.2</span>
       </a>
 
       <nav aria-label="Main navigation">
@@ -230,7 +220,7 @@
           </p>
 
           <div class="hero-cta">
-            <a href="#install" class="btn btn-primary">Install free in Chrome</a>
+            <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Install free in Chrome</a>
             <a href="https://github.com/ivantw829/claude-queue" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
             <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Discord community</a>
           </div>
@@ -257,7 +247,7 @@
               <div class="popup-sim-title">
                 <img src="../assets/favicon.svg" alt="" width="20" height="20" style="border-radius:5px">
                 <span>Claude Queue</span>
-                <span class="version-tag">v0.5.1</span>
+                <span class="version-tag">v0.5.2</span>
               </div>
               <span id="sim-status-pill" class="sim-status-pill full">Limit reached</span>
             </div>
@@ -407,78 +397,32 @@
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Installation</span>
-          <h2>Installed in 5 minutes, no build step</h2>
-          <p>Plain JavaScript, no Node.js or bundler needed. Load it into Chrome and it's ready.</p>
+          <h2>Install from the Chrome Web Store</h2>
+          <p>Add it to Chrome in one click; the Web Store keeps it updated for you.</p>
         </div>
 
         <div class="install-box">
-          <div class="tabs" role="tablist" aria-label="Choose a download method">
-            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="zip">Option A: Download ZIP (recommended)</button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="git">Option B: Git clone (developers)</button>
-          </div>
-
-          <div class="tab-panel active" data-tab-panel="zip" role="tabpanel">
+          <div class="tab-panel active" role="tabpanel">
             <ol class="install-steps">
               <li>
                 <span class="install-step-badge">1</span>
                 <div class="install-step-body">
-                  <strong>Download and extract the source</strong>
-                  <p>Go to the <a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub project page</a>, click the green <strong>Code → Download ZIP</strong> button and extract it to get the <code>claude-queue-main</code> folder. Move it somewhere permanent (for example your Documents folder) and don't delete or move it after installing.</p>
+                  <strong>Go to the Chrome Web Store</strong>
+                  <p>Open the <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld?utm_source=item-share-cb" target="_blank" rel="noopener noreferrer">Claude Queue Web Store page</a>, click <strong>Add to Chrome</strong>, then confirm with "Add extension" (Chrome 116 or later).</p>
                 </div>
               </li>
               <li>
                 <span class="install-step-badge">2</span>
-                <div class="install-step-body">
-                  <strong>Open Chrome's extensions page</strong>
-                  <p>In Chrome (version 116 or later), enter this address and press Enter, then turn on "Developer mode" in the top-right corner:</p>
-                  <div class="code-copy">
-                    <span>chrome://extensions</span>
-                    <button type="button" class="copy-btn" data-copy="chrome://extensions">Copy</button>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">3</span>
-                <div class="install-step-body">
-                  <strong>Load unpacked</strong>
-                  <p>Click "Load unpacked" in the top-left and select the folder you just extracted (pick the level that <strong>directly contains <code>manifest.json</code></strong>).</p>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">4</span>
                 <div class="install-step-body">
                   <strong>Pin the icon and refresh claude.ai</strong>
-                  <p>Click the puzzle icon 🧩 in Chrome's top-right corner and pin 📌 Claude Queue to the toolbar, then <strong>refresh any claude.ai tabs that are already open</strong> (<code>⌘R</code> / <code>Ctrl+R</code>). Click the toolbar icon — if you see your usage percentage, you're all set!</p>
-                </div>
-              </li>
-            </ol>
-          </div>
-
-          <div class="tab-panel" data-tab-panel="git" role="tabpanel">
-            <ol class="install-steps">
-              <li>
-                <span class="install-step-badge">1</span>
-                <div class="install-step-body">
-                  <strong>Clone the repository</strong>
-                  <p>Run this in a terminal. To update later, just <code>git pull</code> and click reload on the extensions page:</p>
-                  <div class="code-copy">
-                    <span>git clone https://github.com/ivantw829/claude-queue.git</span>
-                    <button type="button" class="copy-btn" data-copy="git clone https://github.com/ivantw829/claude-queue.git">Copy</button>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <span class="install-step-badge">2</span>
-                <div class="install-step-body">
-                  <strong>Load it into Chrome</strong>
-                  <p>Go to <code>chrome://extensions</code> → turn on "Developer mode" → click "Load unpacked" → select the <code>claude-queue</code> folder.</p>
+                  <p>Click the puzzle icon 🧩 at the top right of Chrome and pin 📌 Claude Queue, then <strong>refresh any claude.ai tabs that are already open</strong> (<code>⌘R</code> / <code>Ctrl+R</code>). If the toolbar icon shows your usage percentage, it works!</p>
                 </div>
               </li>
               <li>
                 <span class="install-step-badge">3</span>
                 <div class="install-step-body">
-                  <strong>Pin the icon and refresh your tabs</strong>
-                  <p>Pin Claude Queue to the toolbar and refresh any open claude.ai tabs. To try the flow right away, turn on "Simulate usage limit reached" in settings.</p>
+                  <strong>Updates</strong>
+                  <p>The Chrome Web Store updates it automatically; there is nothing to download.</p>
                 </div>
               </li>
             </ol>
