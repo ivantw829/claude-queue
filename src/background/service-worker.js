@@ -56,6 +56,8 @@ const FAIL_REASON_KEYS = {
 // 使用者仍然可以逐則按「立即嘗試」（還原流程會先檢查對話裡有沒有同一則訊息）。
 const UNCERTAIN_ERRORS = ['uncertain', 'tab-closed-during-send', 'send-interrupted', 'not-detected'];
 
+const QUEUE_MODELS = ['haiku', 'sonnet', 'opus'];
+
 // ─────────────────────────── mutex ───────────────────────────
 
 let chain = Promise.resolve();
@@ -1100,6 +1102,8 @@ const handlers = {
       // 新對話群組：同一次在新對話頁排的多則，之後要依序送進同一個新對話
       newChatGroup: typeof item.newChatGroup === 'string' ? item.newChatGroup.slice(0, 64) : null,
       attachments: [],
+      // 排隊當下選的模型；還原時在原對話切回去
+      model: QUEUE_MODELS.includes(item.model) ? item.model : null,
       status: item.draft ? STATUS.READY : STATUS.WAITING,
       attempts: 0,
       lastError: null,

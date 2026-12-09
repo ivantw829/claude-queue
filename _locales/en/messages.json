@@ -829,5 +829,20 @@
   },
   "kaResultOutsideWindow": {
     "message": "Outside the set hours; not sending"
+  },
+  "optRestoreModel": {
+    "message": "Remember the model of queued messages"
+  },
+  "optRestoreModelDesc": {
+    "message": "Before a queued message is sent, the conversation is switched back to the model (Haiku, Sonnet or Opus) that was selected when you queued it. Not done on the new-chat page, where switching would change your default model."
+  },
+  "toastModelNewChat": {
+    "message": "This message was queued with {model}. The model is not switched on a new chat; change it yourself before sending if you want."
+  },
+  "toastModelFailed": {
+    "message": "Could not switch back to {model}. Check the model before sending."
+  },
+  "popupModelTitle": {
+    "message": "Queued with {model}"
   }
 }

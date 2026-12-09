@@ -829,5 +829,20 @@
   },
   "kaResultOutsideWindow": {
     "message": "設定した時間帯の外のため送信しません"
+  },
+  "optRestoreModel": {
+    "message": "キューに入れたときのモデルを記憶"
+  },
+  "optRestoreModelDesc": {
+    "message": "キューのメッセージを送信する前に、キューに入れたときに選んでいたモデル（Haiku、Sonnet、Opus）に会話を戻します。新規チャットのページでは既定のモデルが変わってしまうため切り替えません。"
+  },
+  "toastModelNewChat": {
+    "message": "このメッセージは {model} でキューに入れました。新規チャットではモデルを自動で切り替えません。必要なら送信前に切り替えてください。"
+  },
+  "toastModelFailed": {
+    "message": "{model} に戻せませんでした。送信前にモデルを確認してください。"
+  },
+  "popupModelTitle": {
+    "message": "キューに入れたときのモデル：{model}"
   }
 }
