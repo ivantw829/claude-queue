@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<title>Claude Queue store screenshot: popup</title>
+<!--
+  Chrome Web Store 截圖 #2（1280×800）：左邊是標語，右邊是工具列加上「真的」popup。
+  popup 用 test/harness/preview.html?page=popup&demo=1 載入（示範資料在 chrome-stub.js），
+  所以 popup 的外觀改了以後重跑 build.sh 就會跟著更新。
+  要透過 http 伺服器開（iframe 裡要 fetch），不能用 file://。build.sh 會自己啟動伺服器。
+  標語文字沿用 scripts/og-image/template.html 的 T 表。
+-->
+<link rel="stylesheet" href="/src/shared/ui.css" />
+<style>
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; color-scheme: light; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; display: flex; }
+  .copy { flex: 1; padding: 0 0 0 80px; display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; margin-bottom: 36px; }
+  .brand img { border-radius: 9px; }
+  .brand small { font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+  h1 { font-size: 52px; line-height: 1.22; letter-spacing: -0.02em; margin: 0 0 24px; text-wrap: balance; word-break: auto-phrase; }
+  h1 em { font-style: normal; color: var(--accent-strong); }
+  .lead { font-size: 20px; line-height: 1.7; color: var(--text-secondary); margin: 0 0 32px; max-width: 560px; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 18px; font-weight: 600; }
+  li { display: flex; align-items: center; gap: 12px; }
+  li::before {
+    content: ""; width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; background: var(--ok);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm5.2 8.3-6 6a1 1 0 0 1-1.4 0l-3-3 1.4-1.4 2.3 2.3 5.3-5.3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  .stage { width: 540px; padding: 20px 60px 0 0; display: flex; flex-direction: column; align-items: flex-end; }
+  /* 瀏覽器工具列的一角 */
+  .toolbar {
+    width: 100%; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 14px;
+    background: var(--card); border: 1px solid var(--border-strong); border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(31, 30, 29, 0.05);
+  }
+  .url { flex: 1; height: 30px; border-radius: 15px; background: var(--bg-alt); display: flex; align-items: center; padding: 0 14px; font-size: 13px; color: var(--muted); }
+  .ext { position: relative; width: 32px; height: 32px; border-radius: 8px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; margin-right: 4px; }
+  .ext img { border-radius: 5px; }
+  .ext b { position: absolute; right: -6px; bottom: -5px; min-width: 17px; height: 15px; padding: 0 4px; border-radius: 4px; background: #c4643f; color: #fff; font: 700 10.5px/15px var(--font-sans); text-align: center; }
+  .dots { display: flex; flex-direction: column; gap: 3px; padding: 0 4px; }
+  .dots i { width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--muted); }
+  .popup {
+    position: relative; margin-top: 12px; margin-right: 22px; width: 380px;
+    border: 1px solid var(--border-strong); border-radius: 12px; background: var(--bg);
+    box-shadow: 0 1px 2px rgba(31, 30, 29, 0.06), 0 18px 44px rgba(31, 30, 29, 0.13);
+  }
+  .popup::before {
+    content: ""; position: absolute; top: -6px; right: 32px; width: 10px; height: 10px; transform: rotate(45deg);
+    background: var(--bg); border-left: 1px solid var(--border-strong); border-top: 1px solid var(--border-strong);
+  }
+  iframe { display: block; width: 380px; height: 600px; border: 0; border-radius: 12px; position: relative; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand"><img src="/icons/icon128.png" width="40" height="40" alt="" />Claude Queue <small data-k="sub"></small></div>
+    <h1><span data-k="h1a"></span><br /><em data-k="h1b"></em><span data-k="h1p"></span><br /><span data-k="h1c"></span></h1>
+    <p class="lead" data-k="lead"></p>
+    <ul><li data-k="p1"></li><li data-k="p2"></li><li data-k="p3"></li></ul>
+  </div>
+  <div class="stage">
+    <div class="toolbar">
+      <div class="url">claude.ai</div>
+      <div class="ext"><img src="/icons/icon48.png" width="20" height="20" alt="" /><b>2</b></div>
+      <div class="dots"><i></i><i></i><i></i></div>
+    </div>
+    <div class="popup"><iframe id="popup" title="popup"></iframe></div>
+  </div>
+<script>
+const T = {
+  zh_TW: { lang: 'zh-Hant', sub: 'Chrome 擴充功能 · 免費開源', h1a: '用量滿了？', h1b: '先排隊', h1p: '，', h1c: '重置後自動送出',
+    lead: 'claude.ai 達到 5 小時或每週上限時，自動保存訊息與附件，額度恢復即刻提醒並填回原對話。',
+    p1: '100% 本機儲存', p2: '支援圖片與 PDF 附件', p3: '睡前自動重設' },
+  zh_CN: { lang: 'zh-Hans', sub: 'Chrome 扩展程序 · 免费开源', h1a: '用量满了？', h1b: '先排队', h1p: '，', h1c: '重置后自动发送',
+    lead: 'claude.ai 达到 5 小时或每周上限时，自动保存消息与附件，额度恢复即刻提醒并填回原对话。',
+    p1: '100% 本地存储', p2: '支持图片与 PDF 附件', p3: '睡前自动重设' },
+  en: { lang: 'en', sub: 'Chrome extension · Free & open source', h1a: 'Hit the usage limit?', h1b: 'Queue it', h1p: ',', h1c: 'send it after the reset',
+    lead: 'Saves your message and files when claude.ai hits its 5-hour or weekly limit, and restores them to the chat after the reset.',
+    p1: '100% local', p2: 'Images & PDFs', p3: 'Overnight auto reset' },
+  ja: { lang: 'ja', sub: 'Chrome 拡張機能 · 無料・オープンソース', h1a: '使用量の上限？', h1b: 'まずキューへ', h1p: '、', h1c: 'リセット後に送信',
+    lead: '上限に達したらメッセージと添付ファイルを保存し、リセット後すぐ通知して元の会話に戻します。',
+    p1: '100% ローカル保存', p2: '画像・PDF 対応', p3: '就寝中の自動リセット' }
+};
+const key = new URLSearchParams(location.search).get('lang') || 'zh_TW';
+const t = T[key] || T.zh_TW;
+document.documentElement.lang = t.lang;
+document.querySelectorAll('[data-k]').forEach((el) => { el.textContent = t[el.dataset.k]; });
+
+// 真的 popup；載入後把 iframe 高度調成內容高度（上限 700，避免超出畫面）
+const frame = document.getElementById('popup');
+frame.src = '/test/harness/preview.html?page=popup&demo=1&lang=' + encodeURIComponent(key);
+let tries = 0;
+const fit = setInterval(() => {
+  const doc = frame.contentDocument;
+  if (doc && doc.body && doc.getElementById('queueList') && doc.getElementById('queueList').children.length) {
+    doc.documentElement.style.colorScheme = 'light';
+    frame.style.height = Math.min(700, doc.body.scrollHeight) + 'px';
+    document.title = 'ready';
+  }
+  if (++tries > 40) clearInterval(fit);
+}, 100);
+</script>
+</body>
+</html>
