@@ -4,21 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Claude Queue</title>
+    <link rel="stylesheet" href="../shared/ui.css" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <header>
-      <h1>Claude Queue <span id="version" class="version"></span></h1>
+      <h1><img src="../../icons/icon48.png" width="22" height="22" alt="" />Claude Queue <span id="version" class="version"></span></h1>
       <div class="head-actions">
-        <button id="refresh" class="icon" data-i18n-title="popupRefresh" aria-label="refresh">⟳</button>
-        <button id="openOptions" class="icon" data-i18n-title="popupOptions" aria-label="options">⚙</button>
+        <button id="refresh" class="icon" data-i18n-title="popupRefresh" aria-label="refresh"><i class="ico ico-refresh" aria-hidden="true"></i></button>
+        <button id="openOptions" class="icon" data-i18n-title="popupOptions" aria-label="options"><i class="ico ico-settings" aria-hidden="true"></i></button>
       </div>
     </header>
 
     <div id="updateNotice" class="update-notice small" hidden>
       <span class="msg"></span>
       <a class="link" target="_blank" rel="noopener noreferrer"></a>
-      <button class="close" data-i18n-title="btnDismiss" aria-label="dismiss">×</button>
+      <button class="close" data-i18n-title="btnDismiss" aria-label="dismiss"><i class="ico ico-x" aria-hidden="true"></i></button>
     </div>
 
     <section class="card" id="usageCard">
@@ -97,12 +98,12 @@
           <span class="model muted small" hidden></span>
           <span class="time muted small"></span>
           <span class="move">
-            <button class="btn-up mini" data-i18n-title="btnMoveUp" aria-label="up">▲</button>
-            <button class="btn-down mini" data-i18n-title="btnMoveDown" aria-label="down">▼</button>
+            <button class="btn-up mini" data-i18n-title="btnMoveUp" aria-label="up"><i class="ico ico-up" aria-hidden="true"></i></button>
+            <button class="btn-down mini" data-i18n-title="btnMoveDown" aria-label="down"><i class="ico ico-down" aria-hidden="true"></i></button>
           </span>
         </div>
         <div class="text"></div>
-        <div class="files small" hidden></div>
+        <div class="files ico-clip small" hidden></div>
         <textarea class="editor" rows="5" hidden></textarea>
         <div class="meta small"></div>
         <div class="note small" hidden></div>
