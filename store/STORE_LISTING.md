@@ -2,23 +2,15 @@
 
 這份文件整理「開發人員主控台」表單需要填的所有文字與數值，照抄貼上即可。最後更新：2026-12-10。
 
-## 這次要上傳的：0.8.2（2026-12-10）
+## 這次要上傳的：0.8.3（2026-12-10）
 
 商店頁面：<https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld>
 
-0.8.1 與 0.8.2 只改了設定頁與工具列小視窗的外觀（左側導覽、切換開關、線條圖示），功能、權限、資料處理都沒變，所以**說明文字、單一用途、權限理由、資料使用揭露都不用改**。
+0.8.3 只改了兩個連結：小視窗「已更新到」的「看更新內容」改開說明網站上對應語言的更新紀錄頁（原本是 GitHub 的 commit 列表），設定頁「關於」多了「更新紀錄」連結。功能、權限、資料處理都沒變，連結的網站本來就在說明網站上，所以**說明文字、單一用途、權限理由、資料使用揭露都不用改**。
 
-1. 開[開發人員主控台](https://chrome.google.com/webstore/devconsole) → Claude Queue →「套件」→「上傳新套件」，選 `dist/claude-queue-0.8.2.zip`
-2. 「商店資訊」→ 螢幕截圖：加入（或換掉舊的）`store/screenshots/<語言>/2-popup.png` 與 `4-options.png`。主控台右上角可以切換語言，各語言傳各自資料夾裡的圖；只想傳一組就用 `zh_TW`（或 `en`）
+1. 開[開發人員主控台](https://chrome.google.com/webstore/devconsole) → Claude Queue →「套件」→「上傳新套件」，選 `dist/claude-queue-0.8.3.zip`
+2. 0.8.2 的螢幕截圖如果還沒上傳，「商店資訊」→ 螢幕截圖：加入 `store/screenshots/<語言>/2-popup.png` 與 `4-options.png`（設定頁截圖裡還沒有新的「更新紀錄」那一列，「關於」區塊不在畫面內，不必重拍）
 3. 其他欄位不動，按「送審」
-
-套件已經確認過：
-
-- `dist/claude-queue-0.8.2.zip` 的內容和 GitHub `main`（`184ca23`）逐檔相同，`manifest.json` 版本是 0.8.2，權限仍是 `storage`、`alarms`、`notifications` 與 `https://claude.ai/*`
-- 把這個 zip 解開後實際載入 Chrome：設定頁與小視窗都正常顯示、沒有主控台錯誤，切換設定會寫入並顯示「已儲存」
-- 137 個單元測試通過
-
-沒確認到的：新介面沒有在登入 claude.ai 的狀態下跑過完整流程（攔截、還原、送出）。這兩版沒有改那些程式，但如果想保險，上傳前在 `chrome://extensions` 用「載入未封裝項目」開一次。
 
 ## 0. 打包上傳檔
 
@@ -35,7 +27,7 @@ zip 只含 `manifest.json`、`_locales/`、`icons/`、`src/`、`LICENSE`。在�
 | 名稱 | Claude Queue |
 | 類別 (Category) | Productivity（生產力工具） |
 | 語言 (Language) | 介面支援 English、繁體中文、简体中文、日本語（`_locales`），商店說明可分別填入各語言 |
-| 版本 | 0.8.2（照 `manifest.json`） |
+| 版本 | 0.8.3（照 `manifest.json`） |
 
 ## 2. 單一用途說明（Single purpose）
 
