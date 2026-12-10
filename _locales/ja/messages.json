@@ -672,7 +672,7 @@
     "message": "入力欄にほかの添付ファイルがあるため、一緒に送信しないよう停止しました"
   },
   "popupFiles": {
-    "message": "📎 添付 {count} 件（{size}）：{names}"
+    "message": "添付 {count} 件（{size}）：{names}"
   },
   "notifyUpdateTitle": {
     "message": "Claude Queue の新しいバージョンがあります"

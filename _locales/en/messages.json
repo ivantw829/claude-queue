@@ -672,7 +672,7 @@
     "message": "the input area already has other attachments; stopped to avoid sending them together"
   },
   "popupFiles": {
-    "message": "📎 {count} attachment(s) ({size}): {names}"
+    "message": "{count} attachment(s) ({size}): {names}"
   },
   "notifyUpdateTitle": {
     "message": "A new version of Claude Queue is available"

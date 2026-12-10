@@ -368,7 +368,7 @@ src/
     text.js                  文字比對、對話網址正規化、uuid
     session.js               工作階段狀態、是否該送自動重設訊息、訊息是否放太久
     version.js               版本比較、使用教學與版本檢查的網址
-    ui.css                   設定頁的顏色、各語言字型、線條圖示（與 docs/styles.css 同一套）
+    ui.css                   設定頁與小視窗共用的顏色、各語言字型、線條圖示（與 docs/styles.css 同一套）
   background/
     service-worker.js        佇列（唯一寫入者）、alarms、通知、分頁協調
     filestore.js             佇列附件的存放（擴充功能的 IndexedDB）

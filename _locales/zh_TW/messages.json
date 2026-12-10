@@ -672,7 +672,7 @@
     "message": "輸入區已有其他附件，為避免一起送出已停止"
   },
   "popupFiles": {
-    "message": "📎 {count} 個附件（{size}）：{names}"
+    "message": "{count} 個附件（{size}）：{names}"
   },
   "notifyUpdateTitle": {
     "message": "Claude Queue 有新版本"
