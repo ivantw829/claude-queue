@@ -11,6 +11,8 @@
   $('version').textContent = 'v' + chrome.runtime.getManifest().version;
   $('guideLink').href = CQ.version.GUIDE_URL;
   $('guideLink').textContent = t('optGuideLink');
+  $('changelogLink').href = CQ.version.CHANGES_URL;
+  $('changelogLink').textContent = t('optChangelogLink');
 
   // ───────────── 區塊導覽：標示目前捲到哪一區 ─────────────
 

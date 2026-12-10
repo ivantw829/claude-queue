@@ -725,6 +725,12 @@
   "optGuideLink": {
     "message": "Beginner's guide: from installing to using"
   },
+  "optChangelog": {
+    "message": "Changelog"
+  },
+  "optChangelogLink": {
+    "message": "What changed in each version"
+  },
   "planLine": {
     "message": "Plan: {plan}"
   },

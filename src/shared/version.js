@@ -44,6 +44,14 @@
     return 0;
   }
 
+  /** 各語言說明網站的更新紀錄頁 */
+  const CHANGES_URL = GUIDE_URL + 'changelog/';
+
+  /** 更新紀錄頁上某一版的位置（每一版都有 #v<版本號> 錨點）；版本號不合法時給整頁 */
+  function changesUrl(version) {
+    return isValid(version) ? CHANGES_URL + '#v' + version.trim() : CHANGES_URL;
+  }
+
   CQ.version = Object.freeze({
     parse,
     isValid,
@@ -51,7 +59,8 @@
     GUIDE_URL,
     UPDATE_GUIDE_URL: GUIDE_URL + '#install', // 說明頁「安裝與更新」區塊（每個語言版本都有這個錨點）
     MANIFEST_URL: 'https://raw.githubusercontent.com/ivantw829/claude-queue/main/manifest.json',
-    CHANGES_URL: 'https://github.com/ivantw829/claude-queue/commits/main',
+    CHANGES_URL,
+    changesUrl,
     CHECK_INTERVAL_MS: 24 * 60 * 60 * 1000
   });
 })(globalThis);
