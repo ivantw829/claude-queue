@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>更新履歴 — Claude Queue</title>
+  <meta name="description" content="Claude Queue の各バージョンで追加・改善・修正された内容（0.1.0 から最新版まで）。">
+  <meta name="application-name" content="Claude Queue">
+  <meta name="author" content="ivantw829">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ivantw829.github.io/claude-queue/ja/changelog/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://ivantw829.github.io/claude-queue/changelog/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://ivantw829.github.io/claude-queue/zh-CN/changelog/">
+  <link rel="alternate" hreflang="en" href="https://ivantw829.github.io/claude-queue/en/changelog/">
+  <link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/claude-queue/ja/changelog/">
+  <link rel="alternate" hreflang="x-default" href="https://ivantw829.github.io/claude-queue/en/changelog/">
+
+  <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)">
+
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="128x128" href="../../assets/icon128.png">
+  <link rel="apple-touch-icon" href="../../assets/icon128.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ivantw829.github.io/claude-queue/ja/changelog/">
+  <meta property="og:site_name" content="Claude Queue">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:title" content="更新履歴 — Claude Queue">
+  <meta property="og:description" content="Claude Queue の各バージョンで追加・改善・修正された内容（0.1.0 から最新版まで）。">
+  <meta property="og:image" content="https://ivantw829.github.io/claude-queue/assets/og-image-ja.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="更新履歴 — Claude Queue">
+  <meta name="twitter:description" content="Claude Queue の各バージョンで追加・改善・修正された内容（0.1.0 から最新版まで）。">
+  <meta name="twitter:image" content="https://ivantw829.github.io/claude-queue/assets/og-image-ja.png">
+
+  <link rel="stylesheet" href="../../styles.css">
+
+  <script>
+    (function () {
+      var saved = localStorage.getItem('claude-queue-docs-theme');
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">メインコンテンツへ移動</a>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="../" class="brand" aria-label="Claude Queue ホーム">
+        <img src="../../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
+        <span>Claude Queue</span>
+        <span class="version-tag">v0.8.2</span>
+      </a>
+
+      <nav aria-label="メインナビゲーション">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="../#how-it-works">しくみ</a></li>
+          <li><a href="../#features">特長</a></li>
+          <li><a href="../#install">インストール</a></li>
+          <li><a href="../#advanced">高度な機能</a></li>
+          <li><a href="../#privacy">プライバシー</a></li>
+          <li><a href="../#faq">よくある質問</a></li>
+          <li class="nav-changelog"><a href="./" class="active" aria-current="page">更新履歴</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="lang-select" class="lang-select" aria-label="言語 / Language">
+          <option value="../../changelog/" data-lang="zh-TW" lang="zh-Hant">繁體中文</option>
+          <option value="../../zh-CN/changelog/" data-lang="zh-CN" lang="zh-Hans">简体中文</option>
+          <option value="../../en/changelog/" data-lang="en" lang="en">English</option>
+          <option value="./" data-lang="ja" lang="ja" selected>日本語</option>
+        </select>
+        <a href="https://github.com/ivantw829/claude-queue" class="icon-btn" target="_blank" rel="noopener noreferrer" aria-label="GitHub プロジェクトページ" title="GitHub">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+        </a>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="ライト／ダークテーマを切り替え" title="テーマを切り替え"><span class="ico ico-theme" aria-hidden="true"></span></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="メニューを開く" aria-expanded="false" aria-controls="nav-links"><span class="ico ico-menu" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 更新紀錄：最新的版本在最上面。新增版本時四種語言的頁面都要改。 -->
+    <section class="section changelog">
+      <div class="container section-grid">
+        <div class="section-header">
+          <span class="section-kicker">Changelog</span>
+          <h1>更新履歴</h1>
+          <p>Claude Queue の各バージョンで追加・修正された内容です。Chrome ウェブストアからインストールした場合は自動で更新されます。お使いのバージョンは、拡張機能のポップアップを開くと名前の横に表示されています。</p>
+          <p class="changelog-note">バージョン番号は 0.5.2 から 0.8.0 に飛んでおり、0.6 と 0.7 はありません。</p>
+          <a href="../" class="btn btn-secondary">ガイドのトップへ戻る</a>
+        </div>
+
+        <div class="section-body">
+          <article class="release" id="v0.8.2">
+            <h3 class="release-version"><a href="#v0.8.2">v0.8.2</a></h3>
+            <time class="release-date" datetime="2026-12-10">2026年12月10日</time>
+            <span class="release-latest">最新</span>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">改善</span><p>ポップアップの見た目を設定ページと揃えました。線画アイコン、ピル型のバッジ、時刻とパーセントの等幅数字を使い、ダークモードも合わせて調整しています。更新中は再読み込みアイコンが回転します。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.8.1">
+            <h3 class="release-version"><a href="#v0.8.1">v0.8.1</a></h3>
+            <time class="release-date" datetime="2026-12-10">2026年12月10日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">改善</span><p>設定ページを作り直しました。左側にセクションメニュー（画面が狭いときは上部の横並び）を置き、送信・通知・表示・自動リセット・使用量の記録・データ・デバッグ・概要の 8 つに分けています。チェックボックスはスイッチになりました。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>使用量の記録表のピーク列にバーを追加し、使用量の多かったセッションがひと目でわかるようにしました。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.8.0">
+            <h3 class="release-version"><a href="#v0.8.0">v0.8.0</a></h3>
+            <time class="release-date" datetime="2026-12-09">2026年12月9日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新機能</span><p>予約送信：ポップアップから、claude.ai の入力欄のテキスト（添付ファイルを含む）を最大 30 日先の指定時刻に送信するよう予約できます。使用量に余裕があっても、その時刻まで待ちます。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>キューに入れたときのモデルを記憶：そのとき選んでいたモデル（Haiku・Sonnet・Opus）をメッセージと一緒に保存し、送信前にそのモデルへ切り替えます。アカウントの既定モデルが変わってしまうため新しいチャット画面では切り替えず、切り替えに失敗しても送信は続けます。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>上限前の警告：5 時間または週間の使用量がしきい値（既定は 80% と 95%、変更可）を超えるたびに、1 回ずつ通知します。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>ツールバーのアイコンに、現在のセッション使用量かリセットまでの残り時間を表示できます（既定ではオフ）。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>claude.ai の画面右下に、使用量・リセットまでの時間・キュー内のメッセージ数を示す小さなラベルを表示できます（既定ではオフ）。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>自動送信後の通知（既定ではオフ）：10 分以内の送信はまとめて 1 件の通知になり、クリックすると最後の会話を開きます。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>ポップアップの上下ボタンでキューの順番を変えられます。同じ新しいチャット向けの複数のメッセージは、ひとまとまりで移動します。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>一括操作：失敗したメッセージをすべて再試行、すべて削除、キューを空にする、が使えます。送信済みの可能性がある失敗は再試行しないので、二重送信は起きません。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>メッセージごとに「先に確認する」を設定できます。自動送信がオンでも、そのメッセージは「今すぐ試す」を押して確認したときだけ送信されます。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>古いメッセージは自動送信しません：リセットから設定日数（既定 3 日、0 で無効）が過ぎても未送信のメッセージは、「今すぐ試す」を押したときに送ります。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>自動リセットを特定の時間帯（たとえば就寝中だけ）に限定したり、週間使用量が設定した割合に達したら止めたりできます。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>バックアップ：設定ページで、設定とキュー内メッセージのテキストをファイルに書き出し、あとで読み込めます。添付ファイルは含まれません。読み込んだメッセージはすべて下書きになり、自動送信や自動リセットがオンになることはありません。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>ローカルの使用量記録：5 時間セッションごとのピーク使用量と上限に達した時刻を記録します（数値のみ、約 2 週間保存）。設定ページに直近 7 日の概要と最近 10 セッションを表示します。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>送信済みメッセージの履歴（既定ではオフ）：直近 50 件の送信テキストをパソコン内に保存し、ポップアップからコピーしたり下書きとしてキューに戻したりできます。設定をオフにすると履歴は削除されます。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>Chrome の言語が香港の中国語の場合、英語ではなく繁体字中国語で表示するようにしました。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.5.2">
+            <h3 class="release-version"><a href="#v0.5.2">v0.5.2</a></h3>
+            <time class="release-date" datetime="2026-12-09">2026年12月9日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">改善</span><p>Claude Queue が Chrome ウェブストアで公開されました。ストアからインストールすると自動で更新され、手動でダウンロードする必要はありません。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.5.1">
+            <h3 class="release-version"><a href="#v0.5.1">v0.5.1</a></h3>
+            <time class="release-date" datetime="2026-12-09">2026年12月9日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新機能</span><p>ポップアップにご利用中のプランを表示します。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>ガイドサイトに英語版・日本語版・簡体字中国語版ができました。拡張機能は表示言語に合ったページを開きます。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.5.0">
+            <h3 class="release-version"><a href="#v0.5.0">v0.5.0</a></h3>
+            <time class="release-date" datetime="2026-12-09">2026年12月9日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新機能</span><p>表示言語に英語・日本語・簡体字中国語を追加しました。Chrome の言語が対応していない場合は英語で表示します。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>claude.ai 自体が日本語や簡体字中国語で表示されている場合も、上限の表示とリセット時刻を読み取れるようにしました。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.4.2">
+            <h3 class="release-version"><a href="#v0.4.2">v0.4.2</a></h3>
+            <time class="release-date" datetime="2026-12-04">2026年12月4日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">改善</span><p>claude.ai のタブが開いていないときにポップアップの再読み込みを押すと、使用量を読み取るために claude.ai のタブを開きます。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.4.1">
+            <h3 class="release-version"><a href="#v0.4.1">v0.4.1</a></h3>
+            <time class="release-date" datetime="2026-11-26">2026年11月26日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">改善</span><p>使い方ガイドをこのウェブサイトに移し、拡張機能内のガイドへのリンクもここを指すようにしました。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.4.0">
+            <h3 class="release-version"><a href="#v0.4.0">v0.4.0</a></h3>
+            <time class="release-date" datetime="2026-11-23">2026年11月23日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新機能</span><p>自動リセットは送信前に、専用の会話を使用量の少ないモデル（既定は Haiku・思考レベル中、設定ページで変更可）に切り替えます。切り替えに失敗しても送信は行い、結果は設定ページに表示されます。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.3.1">
+            <h3 class="release-version"><a href="#v0.3.1">v0.3.1</a></h3>
+            <time class="release-date" datetime="2026-11-20">2026年11月20日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新機能</span><p>新しいバージョンのお知らせ（手動でインストールした場合）：1 日 1 回新しいバージョンを確認し、見つかれば 1 回通知して、ポップアップに更新手順を表示します。設定でオフにできます。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>初めてインストールしたときに、使い方ガイドを自動で開きます。</p></li>
+              <li><span class="release-kind kind-fixed">修正</span><p>自動リセットの送信がリセット時刻より 2〜3 分遅れることがありましたが、セッション終了と同時に送るようになりました。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.3.0">
+            <h3 class="release-version"><a href="#v0.3.0">v0.3.0</a></h3>
+            <time class="release-date" datetime="2026-11-13">2026年11月13日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新機能</span><p>添付ファイルもキューに入れられるようになりました。パソコンから選択・ドラッグ・貼り付けした画像やファイルをメッセージと一緒に保存し、リセット後に添付し直して、アップロードが終わってからテキストを入力します。自動送信では、ファイルが欠けていたりアップロードに失敗したりした場合は送信しません。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.2.0">
+            <h3 class="release-version"><a href="#v0.2.0">v0.2.0</a></h3>
+            <time class="release-date" datetime="2026-11-12">2026年11月12日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新機能</span><p>自動リセット：セッションが終わったら、専用の会話で短いメッセージを自動送信し、次の 5 時間セッションをすぐに始めます。ポップアップには、自動リセットが次に何をするか、なぜ待っているかを表示します。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>自動送信の信頼性を高めました。必ず元の会話に送信し、送信できたか不確かなときは再送しません。カウントダウン中に別の会話へ移動すると中止し、元の会話を開き直します。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>新しいチャット画面でキューに入れた複数のメッセージは、同じ新しい会話に順番に送信します。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>メッセージを復元するとき入力欄に下書きがあれば、上書きせずに先にキューへ保存します。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>ポップアップに現在のバージョンを表示し、設定ページに「概要」セクションを追加しました。</p></li>
+              <li><span class="release-kind kind-fixed">修正</span><p>自動リセットが夜間に動作しなかった問題を修正しました。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.1.0">
+            <h3 class="release-version"><a href="#v0.1.0">v0.1.0</a></h3>
+            <time class="release-date" datetime="2026-11-03">2026年11月3日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新機能</span><p>最初のバージョンです。claude.ai の使用量が上限に達したとき、送ろうとしたメッセージを止めてパソコン内のキューに保存します。リセット後に通知し、元の会話に入力し直して確認バーを表示します。自動送信も選べます。ポップアップには使用量、リセットまでのカウントダウン、キューを表示します。</p></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="../" class="brand">
+            <img src="../../assets/favicon.svg" alt="" class="brand-icon" width="26" height="26">
+            <span>Claude Queue</span>
+          </a>
+          <div class="footer-tagline">claude.ai の使用量上限でメッセージを自動キューし、リセットをお知らせするツール</div>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">初心者ガイド（中国語）</a>
+          <a href="./" aria-current="page">更新履歴</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">テストチェックリスト</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT ライセンス</a>
+          <a href="https://discord.gg/yEpS7vSJtv" target="_blank" rel="noopener noreferrer">Discord</a>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        本プロジェクトは MIT License のオープンソースで、「現状のまま」提供され、いかなる保証もありません。Claude Queue は非公式のコミュニティプロジェクトで、Anthropic とは提携・協力・承認の関係にありません。「Claude」は Anthropic の商標です。
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../app.js" defer></script>
+</body>
+</html>

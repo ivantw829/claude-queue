@@ -1313,9 +1313,91 @@ th:first-child, td:first-child {
 }
 
 /* 版面調整 */
+
+/* 更新紀錄頁（changelog/index.html，四種語言） */
+.changelog { padding-top: 72px; }
+.changelog .section-header h1 {
+  margin: 0 0 14px;
+  font-size: clamp(30px, 3.6vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+:lang(en) .changelog .section-header h1 { letter-spacing: -0.025em; }
+.changelog .section-header p + p { margin-top: 12px; }
+.changelog-note { font-size: 14.5px !important; }
+.release {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 28px 0 30px;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 88px;
+}
+.release:first-child { padding-top: 0; border-top: 0; }
+.release-version {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.release-version a { color: var(--text); text-decoration: none; }
+.release-version a:hover { color: var(--link); }
+.release-date {
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.release-latest {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+.release-list {
+  flex-basis: 100%;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.release-list li {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+}
+:lang(en) .release-list li { grid-template-columns: 6.5em minmax(0, 1fr); }
+.release-list p { margin: 0; color: var(--text-secondary); }
+.release-kind {
+  justify-self: start;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.kind-new { color: var(--accent-strong); background: var(--accent-soft); }
+.kind-improved { color: var(--ok); background: var(--ok-soft); }
+.kind-fixed { color: var(--err); background: var(--err-soft); }
+@media (max-width: 480px) {
+  .release-list li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+
 @media (max-width: 1080px) {
   .nav-links a { padding: 6px 7px; font-size: 13.5px; }
   .site-header .version-tag { display: none; }
+}
+/* 導覽列放不下第七項時先收起「更新紀錄」（頁尾仍有連結；860px 以下的選單照常顯示） */
+@media (min-width: 861px) and (max-width: 1080px) {
+  .nav-links .nav-changelog { display: none; }
 }
 
 @media (max-width: 980px) {
