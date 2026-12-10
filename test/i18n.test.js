@@ -105,5 +105,17 @@ test('guide: CQ.version.GUIDE_URL follows the UI language', () => {
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/shared/version.js'), 'utf8'), ctx);
     assert.equal(ctx.CQ.version.GUIDE_URL, 'https://ivantw829.github.io/claude-queue/' + suffix);
     assert.equal(ctx.CQ.version.UPDATE_GUIDE_URL, ctx.CQ.version.GUIDE_URL + '#install');
+    assert.equal(ctx.CQ.version.CHANGES_URL, ctx.CQ.version.GUIDE_URL + 'changelog/');
+    assert.equal(ctx.CQ.version.changesUrl('0.8.2'), ctx.CQ.version.GUIDE_URL + 'changelog/#v0.8.2');
+    assert.equal(ctx.CQ.version.changesUrl('bad'), ctx.CQ.version.GUIDE_URL + 'changelog/');
+  }
+});
+
+test('guide: every locale has a changelog page with an anchor for the current version', () => {
+  const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version;
+  for (const dir of ['', 'en/', 'ja/', 'zh-CN/']) {
+    const file = path.join(ROOT, 'docs', dir, 'changelog', 'index.html');
+    assert.ok(fs.existsSync(file), `${file} exists`);
+    assert.match(fs.readFileSync(file, 'utf8'), new RegExp(`<article class="release" id="v${version.replace(/\./g, '\\.')}">`), `${file} has #v${version}`);
   }
 });

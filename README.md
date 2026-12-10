@@ -6,7 +6,7 @@
 
 Claude Queue 是 Chrome 擴充功能。claude.ai 用量達上限（5 小時工作階段上限或每週上限）時，你照常按下送出，訊息和附件會先存進佇列，等額度重置後通知你，並把訊息填回原本的對話，由你確認後送出。
 
-**[從 Chrome 線上應用程式商店安裝](https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld)** ・ [使用教學](https://ivantw829.github.io/claude-queue/) ・ [版本紀錄](https://github.com/ivantw829/claude-queue/releases) ・ [Discord 討論群組](https://discord.gg/yEpS7vSJtv)
+**[從 Chrome 線上應用程式商店安裝](https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld)** ・ [使用教學](https://ivantw829.github.io/claude-queue/) ・ [更新紀錄](https://ivantw829.github.io/claude-queue/changelog/) ・ [Discord 討論群組](https://discord.gg/yEpS7vSJtv)
 
 使用教學另有 [English](https://ivantw829.github.io/claude-queue/en/)、[日本語](https://ivantw829.github.io/claude-queue/ja/)、[简体中文](https://ivantw829.github.io/claude-queue/zh-CN/)版本。
 
@@ -32,7 +32,7 @@ Claude Queue 是 Chrome 擴充功能。claude.ai 用量達上限（5 小時工�
 2. 把 Claude Queue 釘選到工具列（拼圖圖示 → 圖釘）
 3. 已經開著的 claude.ai 分頁要重新整理一次，擴充功能才會生效
 
-商店版會自動更新。第一次安裝可以看[使用教學](https://ivantw829.github.io/claude-queue/)，裡面有更詳細的步驟、睡前自動重設的檢查清單與疑難排解。
+商店版會自動更新，每個版本改了什麼可以看[更新紀錄](https://ivantw829.github.io/claude-queue/changelog/)。第一次安裝可以看[使用教學](https://ivantw829.github.io/claude-queue/)，裡面有更詳細的步驟、睡前自動重設的檢查清單與疑難排解。
 
 需要 Google Chrome 116 以上，並在 Chrome 裡登入 claude.ai。只支援 claude.ai 網頁版（含 Projects），不支援 Claude 桌面 App、手機 App 與 Claude Code。
 
@@ -239,6 +239,8 @@ scripts/store-screenshots/build.sh                              # 重新產生�
 
 使用教學發布在 GitHub Pages，推送 `main` 就會重新部署。四種語言各是一份手寫的頁面：`docs/index.html`（繁體中文）、`docs/en/`、`docs/ja/`、`docs/zh-CN/`，共用 `docs/styles.css` 與 `docs/app.js`。改內容時四個頁面都要改。
 
+每種語言另有一頁給使用者看的更新紀錄（`docs/changelog/`、`docs/en/changelog/`、`docs/ja/changelog/`、`docs/zh-CN/changelog/`），最新版在最上面。發版時四頁都要在最上面補一筆，用一般使用者看得懂的說法寫，並把「最新」標籤移到新版本。
+
 - 配色沿用工具列視窗（`src/popup/popup.css`），圖示是 CSS mask，不用 emoji
 - 首頁示意圖、時間軸與 `app.js` 的模擬文字都用同一組時間（18:06 用量已滿、18:30 重置），改其中一個要一起改
 - 每頁的 JSON-LD `FAQPage` 必須和頁面上的常見問題逐字一致
@@ -389,6 +391,7 @@ src/
 test/                        單元測試與瀏覽器測試頁（test/harness/）
 docs/                        使用教學網站（GitHub Pages）
   index.html                 繁體中文（en/、ja/、zh-CN/ 是其他語言）
+  changelog/                 更新紀錄（每種語言資料夾下各有一份）
   styles.css、app.js         四個語言共用的樣式與互動
   assets/                    圖示與各語言的預覽圖（og-image*.png）
 scripts/

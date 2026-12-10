@@ -570,7 +570,7 @@
     } else {
       box.querySelector('.msg').textContent = t('updateDone', { version: current });
       link.textContent = t('updateChanges');
-      link.href = CQ.version.CHANGES_URL;
+      link.href = CQ.version.changesUrl(current);
     }
     box.dataset.kind = kind;
   }

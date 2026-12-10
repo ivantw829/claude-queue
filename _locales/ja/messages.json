@@ -725,6 +725,12 @@
   "optGuideLink": {
     "message": "初心者ガイド：インストールから使い方まで"
   },
+  "optChangelog": {
+    "message": "更新履歴"
+  },
+  "optChangelogLink": {
+    "message": "各バージョンの変更内容"
+  },
   "planLine": {
     "message": "プラン: {plan}"
   },

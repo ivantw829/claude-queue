@@ -725,6 +725,12 @@
   "optGuideLink": {
     "message": "新手教学：从安装到使用"
   },
+  "optChangelog": {
+    "message": "更新记录"
+  },
+  "optChangelogLink": {
+    "message": "每个版本新增和修复的内容"
+  },
   "planLine": {
     "message": "方案：{plan}"
   },
