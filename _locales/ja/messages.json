@@ -293,6 +293,15 @@
   "optSectionSend": {
     "message": "送信"
   },
+  "optSectionNotify": {
+    "message": "通知"
+  },
+  "optSectionDisplay": {
+    "message": "表示"
+  },
+  "optNavLabel": {
+    "message": "設定セクション"
+  },
   "optAutoSend": {
     "message": "リセット後に自動送信（確認なし）"
   },

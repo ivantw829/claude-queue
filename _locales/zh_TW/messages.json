@@ -293,6 +293,15 @@
   "optSectionSend": {
     "message": "送出"
   },
+  "optSectionNotify": {
+    "message": "通知"
+  },
+  "optSectionDisplay": {
+    "message": "顯示"
+  },
+  "optNavLabel": {
+    "message": "設定區塊"
+  },
   "optAutoSend": {
     "message": "重置後自動送出（不需確認）"
   },
