@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Changelog — Claude Queue</title>
+  <meta name="description" content="What changed in each version of Claude Queue, from 0.1.0 to the latest release.">
+  <meta name="application-name" content="Claude Queue">
+  <meta name="author" content="ivantw829">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ivantw829.github.io/claude-queue/en/changelog/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://ivantw829.github.io/claude-queue/changelog/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://ivantw829.github.io/claude-queue/zh-CN/changelog/">
+  <link rel="alternate" hreflang="en" href="https://ivantw829.github.io/claude-queue/en/changelog/">
+  <link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/claude-queue/ja/changelog/">
+  <link rel="alternate" hreflang="x-default" href="https://ivantw829.github.io/claude-queue/en/changelog/">
+
+  <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)">
+
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="128x128" href="../../assets/icon128.png">
+  <link rel="apple-touch-icon" href="../../assets/icon128.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ivantw829.github.io/claude-queue/en/changelog/">
+  <meta property="og:site_name" content="Claude Queue">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Changelog — Claude Queue">
+  <meta property="og:description" content="What changed in each version of Claude Queue, from 0.1.0 to the latest release.">
+  <meta property="og:image" content="https://ivantw829.github.io/claude-queue/assets/og-image-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Changelog — Claude Queue">
+  <meta name="twitter:description" content="What changed in each version of Claude Queue, from 0.1.0 to the latest release.">
+  <meta name="twitter:image" content="https://ivantw829.github.io/claude-queue/assets/og-image-en.png">
+
+  <link rel="stylesheet" href="../../styles.css">
+
+  <script>
+    (function () {
+      var saved = localStorage.getItem('claude-queue-docs-theme');
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="../" class="brand" aria-label="Claude Queue home">
+        <img src="../../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
+        <span>Claude Queue</span>
+        <span class="version-tag">v0.8.2</span>
+      </a>
+
+      <nav aria-label="Main navigation">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="../#how-it-works">How it works</a></li>
+          <li><a href="../#features">Features</a></li>
+          <li><a href="../#install">Install</a></li>
+          <li><a href="../#advanced">Advanced</a></li>
+          <li><a href="../#privacy">Privacy</a></li>
+          <li><a href="../#faq">FAQ</a></li>
+          <li class="nav-changelog"><a href="./" class="active" aria-current="page">Changelog</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="../../changelog/" data-lang="zh-TW" lang="zh-Hant">繁體中文</option>
+          <option value="../../zh-CN/changelog/" data-lang="zh-CN" lang="zh-Hans">简体中文</option>
+          <option value="./" data-lang="en" lang="en" selected>English</option>
+          <option value="../../ja/changelog/" data-lang="ja" lang="ja">日本語</option>
+        </select>
+        <a href="https://github.com/ivantw829/claude-queue" class="icon-btn" target="_blank" rel="noopener noreferrer" aria-label="GitHub project page" title="GitHub">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+        </a>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle light/dark theme" title="Toggle theme"><span class="ico ico-theme" aria-hidden="true"></span></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span class="ico ico-menu" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 更新紀錄：最新的版本在最上面。新增版本時四種語言的頁面都要改。 -->
+    <section class="section changelog">
+      <div class="container section-grid">
+        <div class="section-header">
+          <span class="section-kicker">Changelog</span>
+          <h1>Changelog</h1>
+          <p>What each version of Claude Queue added and fixed. Copies installed from the Chrome Web Store update automatically. To see which version you have, open the extension’s popup: the number is next to its name.</p>
+          <p class="changelog-note">Version numbers jump from 0.5.2 to 0.8.0; there was no 0.6 or 0.7.</p>
+          <a href="../" class="btn btn-secondary">Back to the guide</a>
+        </div>
+
+        <div class="section-body">
+          <article class="release" id="v0.8.2">
+            <h3 class="release-version"><a href="#v0.8.2">v0.8.2</a></h3>
+            <time class="release-date" datetime="2026-12-10">December 10, 2026</time>
+            <span class="release-latest">Latest</span>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">Improved</span><p>The popup has a new look that matches the settings page: line icons, pill badges, and fixed-width digits for times and percentages, with dark mode updated to match. The refresh icon spins while usage is being updated.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.8.1">
+            <h3 class="release-version"><a href="#v0.8.1">v0.8.1</a></h3>
+            <time class="release-date" datetime="2026-12-10">December 10, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">Improved</span><p>The settings page has been redesigned. A section menu on the left (a strip across the top on narrow screens) leads to eight sections: Sending, Notifications, Display, Auto reset, Usage history, Data, Debug and About. Checkboxes are now switches.</p></li>
+              <li><span class="release-kind kind-improved">Improved</span><p>The peak column of the usage history table now has a bar, so the heaviest sessions stand out.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.8.0">
+            <h3 class="release-version"><a href="#v0.8.0">v0.8.0</a></h3>
+            <time class="release-date" datetime="2026-12-09">December 9, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">New</span><p>Scheduled send: from the popup, move the text (and attachments) in the claude.ai editor into the queue and pick a time up to 30 days ahead. It waits for that time even if you still have usage left.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>Queued messages remember their model: the model you had selected (Haiku, Sonnet or Opus) is saved with the message and switched back before sending. It is never switched on the new-chat page, where it would change your account default, and a failed switch does not stop the send.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>Warnings before you run out: one notification each time your 5-hour or weekly usage passes a threshold (80% and 95% by default, editable).</p></li>
+              <li><span class="release-kind kind-new">New</span><p>The toolbar icon can show your current session usage or the time until it resets (off by default).</p></li>
+              <li><span class="release-kind kind-new">New</span><p>An optional label in the bottom-right corner of claude.ai shows usage, time until reset and the number of queued messages (off by default).</p></li>
+              <li><span class="release-kind kind-new">New</span><p>Optional notification after automatic sends (off by default). Sends within ten minutes are grouped into one notification, which opens the last conversation.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>Reorder queued messages in the popup with up and down buttons. Messages queued for the same new chat move together as one group.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>Bulk actions: retry all failed messages, remove all failed messages, or clear the queue. Failures that may already have been sent are skipped by retry, so nothing is sent twice.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>A single message can be set to “ask me first”: even with auto-send on, it is only sent after you press Try now and confirm.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>Old messages are no longer sent automatically: a message still unsent a set number of days after its reset (3 by default, 0 turns this off) waits for you to press Try now.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>Auto reset can be limited to certain hours (for example, only overnight) and can pause once weekly usage reaches a set percentage.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>Backup: export your settings and the text of queued messages to a file on the settings page and import it later. Attachments are not included, imported messages come in as drafts, and an import never turns on auto-send or auto reset.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>Local usage history: the peak usage of each 5-hour session and when the limit was reached are recorded (numbers only, about two weeks kept). The settings page shows a seven-day summary and the last ten sessions.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>Optional history of sent messages (off by default): the text of the last 50 sent messages is kept on your computer, and the popup can copy one or queue it again as a draft. Turning the setting off deletes the history.</p></li>
+              <li><span class="release-kind kind-improved">Improved</span><p>When Chrome is set to Hong Kong Chinese, the interface now appears in Traditional Chinese instead of English.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.5.2">
+            <h3 class="release-version"><a href="#v0.5.2">v0.5.2</a></h3>
+            <time class="release-date" datetime="2026-12-09">December 9, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">Improved</span><p>Claude Queue is now on the Chrome Web Store. Installed from the store, it updates automatically, with no manual downloads.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.5.1">
+            <h3 class="release-version"><a href="#v0.5.1">v0.5.1</a></h3>
+            <time class="release-date" datetime="2026-12-09">December 9, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">New</span><p>The popup shows your subscription plan.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>The guide site is now available in English, Japanese and Simplified Chinese, and the extension opens the page in its interface language.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.5.0">
+            <h3 class="release-version"><a href="#v0.5.0">v0.5.0</a></h3>
+            <time class="release-date" datetime="2026-12-09">December 9, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">New</span><p>The interface is now available in English, Japanese and Simplified Chinese. If Chrome's language is not supported, English is used.</p></li>
+              <li><span class="release-kind kind-improved">Improved</span><p>Limit messages and reset times are also recognised when claude.ai itself is in Japanese or Simplified Chinese.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.4.2">
+            <h3 class="release-version"><a href="#v0.4.2">v0.4.2</a></h3>
+            <time class="release-date" datetime="2026-12-04">December 4, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">Improved</span><p>If no claude.ai tab is open, pressing refresh in the popup opens one to read your usage.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.4.1">
+            <h3 class="release-version"><a href="#v0.4.1">v0.4.1</a></h3>
+            <time class="release-date" datetime="2026-11-26">November 26, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">Improved</span><p>The user guide moved to this website, and the guide links in the extension now point here.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.4.0">
+            <h3 class="release-version"><a href="#v0.4.0">v0.4.0</a></h3>
+            <time class="release-date" datetime="2026-11-23">November 23, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">New</span><p>Before sending, auto reset switches its dedicated conversation to a cheaper model (Haiku with medium effort by default, changeable on the settings page). If the switch fails the message is still sent, and the settings page shows what happened.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.3.1">
+            <h3 class="release-version"><a href="#v0.3.1">v0.3.1</a></h3>
+            <time class="release-date" datetime="2026-11-20">November 20, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">New</span><p>New-version notices for manually installed copies: once a day the extension checks for a newer version, notifies you once, and shows the update steps in the popup. This can be turned off in settings.</p></li>
+              <li><span class="release-kind kind-new">New</span><p>The user guide opens automatically after the first install.</p></li>
+              <li><span class="release-kind kind-fixed">Fixed</span><p>Auto reset often went out 2–3 minutes after the reset; it now sends as soon as the session ends.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.3.0">
+            <h3 class="release-version"><a href="#v0.3.0">v0.3.0</a></h3>
+            <time class="release-date" datetime="2026-11-13">November 13, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">New</span><p>Attachments can be queued too. Images and files you pick, drag in or paste from your computer are saved with the message, re-attached after the reset, and finish uploading before the text is filled in. In auto mode, a missing file or a failed upload means the message is not sent.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.2.0">
+            <h3 class="release-version"><a href="#v0.2.0">v0.2.0</a></h3>
+            <time class="release-date" datetime="2026-11-12">November 12, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">New</span><p>Auto reset: when a session ends, a short message is sent in a dedicated conversation so the next 5-hour session starts right away. The popup explains what auto reset will do next and why it is waiting.</p></li>
+              <li><span class="release-kind kind-improved">Improved</span><p>Auto-send is more reliable: it always sends into the message's own conversation and never re-sends when delivery is uncertain. Switching to another chat during the countdown stops it and reopens the original one.</p></li>
+              <li><span class="release-kind kind-improved">Improved</span><p>Several messages queued on the new-chat page are sent in order into the same new conversation.</p></li>
+              <li><span class="release-kind kind-improved">Improved</span><p>If the editor already holds a draft when a message is restored, the draft is saved to the queue first instead of being overwritten.</p></li>
+              <li><span class="release-kind kind-improved">Improved</span><p>The popup shows the installed version, and the settings page has a new About section.</p></li>
+              <li><span class="release-kind kind-fixed">Fixed</span><p>Auto reset now fires overnight; before this fix it never did.</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.1.0">
+            <h3 class="release-version"><a href="#v0.1.0">v0.1.0</a></h3>
+            <time class="release-date" datetime="2026-11-03">November 3, 2026</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">New</span><p>First release. When claude.ai usage runs out, the message you try to send is caught and saved in a queue on your computer. After the reset you get a notification, and the message is filled back into its conversation with a confirm bar, or sent automatically if you choose. The popup shows usage, the reset countdown and the queue.</p></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="../" class="brand">
+            <img src="../../assets/favicon.svg" alt="" class="brand-icon" width="26" height="26">
+            <span>Claude Queue</span>
+          </a>
+          <div class="footer-tagline">Queue claude.ai messages at the usage limit and get notified when it resets</div>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">Beginner's guide (中文)</a>
+          <a href="./" aria-current="page">Changelog</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy policy</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">Test checklist</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+          <a href="https://discord.gg/yEpS7vSJtv" target="_blank" rel="noopener noreferrer">Discord</a>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Open source under the MIT License, provided "as is" without warranty of any kind. Claude Queue is an unofficial community project, not affiliated with, partnered with or endorsed by Anthropic; "Claude" is a trademark of Anthropic.
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../app.js" defer></script>
+</body>
+</html>

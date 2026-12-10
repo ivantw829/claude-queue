@@ -56,4 +56,48 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/claude-queue/ja/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ivantw829.github.io/claude-queue/en/"/>
   </url>
+  <url>
+    <loc>https://ivantw829.github.io/claude-queue/changelog/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ivantw829.github.io/claude-queue/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://ivantw829.github.io/claude-queue/zh-CN/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ivantw829.github.io/claude-queue/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/claude-queue/ja/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ivantw829.github.io/claude-queue/en/changelog/"/>
+  </url>
+  <url>
+    <loc>https://ivantw829.github.io/claude-queue/zh-CN/changelog/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ivantw829.github.io/claude-queue/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://ivantw829.github.io/claude-queue/zh-CN/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ivantw829.github.io/claude-queue/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/claude-queue/ja/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ivantw829.github.io/claude-queue/en/changelog/"/>
+  </url>
+  <url>
+    <loc>https://ivantw829.github.io/claude-queue/en/changelog/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ivantw829.github.io/claude-queue/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://ivantw829.github.io/claude-queue/zh-CN/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ivantw829.github.io/claude-queue/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/claude-queue/ja/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ivantw829.github.io/claude-queue/en/changelog/"/>
+  </url>
+  <url>
+    <loc>https://ivantw829.github.io/claude-queue/ja/changelog/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://ivantw829.github.io/claude-queue/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://ivantw829.github.io/claude-queue/zh-CN/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ivantw829.github.io/claude-queue/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/claude-queue/ja/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ivantw829.github.io/claude-queue/en/changelog/"/>
+  </url>
 </urlset>

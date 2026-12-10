@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>更新紀錄 — Claude Queue</title>
+  <meta name="description" content="Claude Queue 每個版本的新功能、改善與修正，從 0.1.0 到最新版。">
+  <meta name="application-name" content="Claude Queue">
+  <meta name="author" content="ivantw829">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ivantw829.github.io/claude-queue/changelog/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://ivantw829.github.io/claude-queue/changelog/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://ivantw829.github.io/claude-queue/zh-CN/changelog/">
+  <link rel="alternate" hreflang="en" href="https://ivantw829.github.io/claude-queue/en/changelog/">
+  <link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/claude-queue/ja/changelog/">
+  <link rel="alternate" hreflang="x-default" href="https://ivantw829.github.io/claude-queue/en/changelog/">
+
+  <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/icon128.png">
+  <link rel="apple-touch-icon" href="../assets/icon128.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ivantw829.github.io/claude-queue/changelog/">
+  <meta property="og:site_name" content="Claude Queue">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="更新紀錄 — Claude Queue">
+  <meta property="og:description" content="Claude Queue 每個版本的新功能、改善與修正，從 0.1.0 到最新版。">
+  <meta property="og:image" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="更新紀錄 — Claude Queue">
+  <meta name="twitter:description" content="Claude Queue 每個版本的新功能、改善與修正，從 0.1.0 到最新版。">
+  <meta name="twitter:image" content="https://ivantw829.github.io/claude-queue/assets/og-image.png">
+
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    (function () {
+      var saved = localStorage.getItem('claude-queue-docs-theme');
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">跳至主要內容</a>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="../" class="brand" aria-label="Claude Queue 首頁">
+        <img src="../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
+        <span>Claude Queue</span>
+        <span class="version-tag">v0.8.2</span>
+      </a>
+
+      <nav aria-label="主要導覽">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="../#how-it-works">運作流程</a></li>
+          <li><a href="../#features">核心特色</a></li>
+          <li><a href="../#install">安裝教學</a></li>
+          <li><a href="../#advanced">進階功能</a></li>
+          <li><a href="../#privacy">隱私安全</a></li>
+          <li><a href="../#faq">常見問題</a></li>
+          <li class="nav-changelog"><a href="./" class="active" aria-current="page">更新紀錄</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="lang-select" class="lang-select" aria-label="語言 / Language">
+          <option value="./" data-lang="zh-TW" lang="zh-Hant" selected>繁體中文</option>
+          <option value="../zh-CN/changelog/" data-lang="zh-CN" lang="zh-Hans">简体中文</option>
+          <option value="../en/changelog/" data-lang="en" lang="en">English</option>
+          <option value="../ja/changelog/" data-lang="ja" lang="ja">日本語</option>
+        </select>
+        <a href="https://github.com/ivantw829/claude-queue" class="icon-btn" target="_blank" rel="noopener noreferrer" aria-label="GitHub 專案頁面" title="GitHub">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+        </a>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="切換深淺色主題" title="切換主題"><span class="ico ico-theme" aria-hidden="true"></span></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="開啟選單" aria-expanded="false" aria-controls="nav-links"><span class="ico ico-menu" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 更新紀錄：最新的版本在最上面。新增版本時四種語言的頁面都要改。 -->
+    <section class="section changelog">
+      <div class="container section-grid">
+        <div class="section-header">
+          <span class="section-kicker">Changelog</span>
+          <h1>更新紀錄</h1>
+          <p>Claude Queue 每個版本新增和修正了哪些東西。從 Chrome 線上應用程式商店安裝的版本會自動更新；想知道自己用的是哪一版，打開擴充功能的彈出視窗，名稱旁邊就是版本號。</p>
+          <p class="changelog-note">版本號從 0.5.2 直接跳到 0.8.0，中間沒有 0.6 和 0.7。</p>
+          <a href="../" class="btn btn-secondary">回到說明首頁</a>
+        </div>
+
+        <div class="section-body">
+          <article class="release" id="v0.8.2">
+            <h3 class="release-version"><a href="#v0.8.2">v0.8.2</a></h3>
+            <time class="release-date" datetime="2026-12-10">2026 年 12 月 10 日</time>
+            <span class="release-latest">最新</span>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">改善</span><p>彈出視窗換上和設定頁一致的新外觀：線條圖示、膠囊狀標籤、等寬的時間與百分比數字，深色模式也一起調整。按下重新整理時圖示會轉動，看得出正在更新。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.8.1">
+            <h3 class="release-version"><a href="#v0.8.1">v0.8.1</a></h3>
+            <time class="release-date" datetime="2026-12-10">2026 年 12 月 10 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">改善</span><p>設定頁重新設計：左側新增分區導覽（螢幕較窄時改成上方的橫向列），設定分成送出、通知、顯示、自動重設、用量紀錄、資料、除錯、關於八個區塊，勾選框改成開關。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>用量紀錄表的尖峰用量欄加上長條，一眼看出哪個工作階段用得最多。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.8.0">
+            <h3 class="release-version"><a href="#v0.8.0">v0.8.0</a></h3>
+            <time class="release-date" datetime="2026-12-09">2026 年 12 月 9 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新功能</span><p>定時送出：在彈出視窗把 claude.ai 編輯器裡的文字（連同附件）排到指定時間送出，最多可排到 30 天後。即使額度還有剩，也會等到那個時間才送。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>記住排隊時選的模型：訊息排隊時使用的模型（Haiku、Sonnet 或 Opus）會一起保存，送出前先切回該模型。在新對話頁不會切換，以免改到帳號的預設模型；切換失敗也照常送出。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>用量快用完前提醒：5 小時或每週用量超過設定的門檻（預設 80% 與 95%，可自訂）時，各通知一次。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>工具列圖示可以顯示目前的工作階段用量，或距離重置的倒數時間（預設關閉）。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>claude.ai 頁面右下角可以顯示一個小標籤，列出用量、距離重置的時間與排隊中的訊息數（預設關閉）。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>自動送出後通知（預設關閉）：十分鐘內自動送出的多則訊息合併成一則通知，點一下就打開最後那段對話。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>在彈出視窗用上下按鈕調整排隊訊息的順序；同一個新對話裡的多則訊息會整組一起移動。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>批次操作：全部重試失敗的訊息、移除全部失敗的訊息、清空佇列。可能已經送出的失敗項目不會被重試，避免重複送出。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>單則訊息可以設成「先問我」：即使開啟自動送出，這則訊息也要你按「立即嘗試」並確認才會送出。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>擱置太久的訊息不再自動送出：重置後超過設定天數（預設 3 天，設 0 可關閉）仍沒送出的訊息，要你自己按「立即嘗試」。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>自動重設可以限定時段（例如只在睡覺時間），也可以在每週用量達到設定百分比時暫停。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>備份：在設定頁把設定與排隊訊息的文字匯出成檔案，之後再匯入。附件不包含在內；匯入的訊息一律成為草稿，也不會因此開啟自動送出或自動重設。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>本機用量紀錄：記下每個 5 小時工作階段的尖峰用量與達到上限的時間（只有數字，約保留兩週），在設定頁顯示近七天摘要與最近十個工作階段。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>已送出訊息紀錄（預設關閉）：保留最近 50 則送出訊息的文字，可以在彈出視窗複製，或再次排入佇列成為草稿。關閉這個設定時紀錄會一併刪除。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>Chrome 語言設為香港中文時，介面改為顯示繁體中文（之前會顯示英文）。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.5.2">
+            <h3 class="release-version"><a href="#v0.5.2">v0.5.2</a></h3>
+            <time class="release-date" datetime="2026-12-09">2026 年 12 月 9 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">改善</span><p>Claude Queue 上架 Chrome 線上應用程式商店。從商店安裝後會自動更新，不必再手動下載。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.5.1">
+            <h3 class="release-version"><a href="#v0.5.1">v0.5.1</a></h3>
+            <time class="release-date" datetime="2026-12-09">2026 年 12 月 9 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新功能</span><p>彈出視窗會顯示你的訂閱方案。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>說明網站推出英文、日文與簡體中文版，擴充功能會開啟與介面語言相符的那一頁。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.5.0">
+            <h3 class="release-version"><a href="#v0.5.0">v0.5.0</a></h3>
+            <time class="release-date" datetime="2026-12-09">2026 年 12 月 9 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新功能</span><p>介面支援英文、日文與簡體中文。Chrome 的語言不在支援清單中時，會顯示英文。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>claude.ai 使用日文或簡體中文介面時，也能辨認用量上限的提示與重置時間。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.4.2">
+            <h3 class="release-version"><a href="#v0.4.2">v0.4.2</a></h3>
+            <time class="release-date" datetime="2026-12-04">2026 年 12 月 4 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">改善</span><p>沒有開著 claude.ai 分頁時，按彈出視窗的重新整理會自動開一個 claude.ai 分頁來讀取用量。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.4.1">
+            <h3 class="release-version"><a href="#v0.4.1">v0.4.1</a></h3>
+            <time class="release-date" datetime="2026-11-26">2026 年 11 月 26 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">改善</span><p>使用說明搬到新的說明網站（就是這個網站），擴充功能裡的說明連結也改指向這裡。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.4.0">
+            <h3 class="release-version"><a href="#v0.4.0">v0.4.0</a></h3>
+            <time class="release-date" datetime="2026-11-23">2026 年 11 月 23 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新功能</span><p>自動重設送出前，會先把專用對話切換成比較省額度的模型（預設 Haiku、中等思考強度，可在設定頁更改）。切換失敗時仍會送出，結果會顯示在設定頁。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.3.1">
+            <h3 class="release-version"><a href="#v0.3.1">v0.3.1</a></h3>
+            <time class="release-date" datetime="2026-11-20">2026 年 11 月 20 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新功能</span><p>新版本通知（適用於手動安裝的版本）：每天檢查一次有沒有新版本，有的話通知一次，並在彈出視窗顯示更新步驟。可以在設定頁關閉。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>第一次安裝時會自動打開使用說明。</p></li>
+              <li><span class="release-kind kind-fixed">修正</span><p>自動重設常常比實際重置時間晚 2 到 3 分鐘才送出，現在工作階段一結束就會送。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.3.0">
+            <h3 class="release-version"><a href="#v0.3.0">v0.3.0</a></h3>
+            <time class="release-date" datetime="2026-11-13">2026 年 11 月 13 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新功能</span><p>附件也能排隊：從電腦選檔、拖放或貼上的圖片與檔案會跟訊息一起保存，額度重置後重新附加，並等上傳完成才填入文字。自動送出模式下，只要有檔案缺漏或上傳失敗就不會送出。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.2.0">
+            <h3 class="release-version"><a href="#v0.2.0">v0.2.0</a></h3>
+            <time class="release-date" datetime="2026-11-12">2026 年 11 月 12 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新功能</span><p>自動重設：工作階段結束時，在專用對話裡自動送出一則短訊息，讓下一個 5 小時工作階段馬上開始計時。彈出視窗會說明自動重設接下來要做什麼、為什麼還在等。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>自動送出更可靠：一定送回訊息原本所在的對話，無法確定是否送出時絕不重送。倒數期間切到別的對話會中止，並重新打開原對話。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>在新對話頁排隊的多則訊息，會依序送進同一個新對話。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>填回訊息時如果編輯器裡已經有草稿，會先把草稿存進佇列，不會蓋掉。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>彈出視窗顯示目前的版本號，設定頁新增「關於」區塊。</p></li>
+              <li><span class="release-kind kind-fixed">修正</span><p>修正自動重設在夜間不會觸發的問題。</p></li>
+            </ul>
+          </article>
+
+          <article class="release" id="v0.1.0">
+            <h3 class="release-version"><a href="#v0.1.0">v0.1.0</a></h3>
+            <time class="release-date" datetime="2026-11-03">2026 年 11 月 3 日</time>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新功能</span><p>第一個版本。claude.ai 用量用完時攔下你要送出的訊息，存在本機的佇列裡；額度重置後發出通知，填回原本的對話並顯示確認列。也可以選擇自動送出。彈出視窗顯示用量、重置倒數與佇列。</p></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="../" class="brand">
+            <img src="../assets/favicon.svg" alt="" class="brand-icon" width="26" height="26">
+            <span>Claude Queue</span>
+          </a>
+          <div class="footer-tagline">claude.ai 用量上限自動排隊與額度重置提醒工具</div>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/ivantw829/claude-queue" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">新手教學</a>
+          <a href="./" aria-current="page">更新紀錄</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">隱私權政策</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">測試清單</a>
+          <a href="https://github.com/ivantw829/claude-queue/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT 授權</a>
+          <a href="https://discord.gg/yEpS7vSJtv" target="_blank" rel="noopener noreferrer">Discord</a>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        本專案採 MIT License 開源，依「現狀」提供，不附任何保證。Claude Queue 為非官方社群專案，與 Anthropic 無隸屬、合作或認可關係；「Claude」為 Anthropic 之商標。
+      </div>
+    </div>
+  </footer>
+
+  <script src="../app.js" defer></script>
+</body>
+</html>
