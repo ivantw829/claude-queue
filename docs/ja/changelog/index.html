@@ -55,7 +55,7 @@
       <a href="../" class="brand" aria-label="Claude Queue ホーム">
         <img src="../../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.8.2</span>
+        <span class="version-tag">v0.8.3</span>
       </a>
 
       <nav aria-label="メインナビゲーション">
@@ -101,10 +101,20 @@
         </div>
 
         <div class="section-body">
+          <article class="release" id="v0.8.3">
+            <h3 class="release-version"><a href="#v0.8.3">v0.8.3</a></h3>
+            <time class="release-date" datetime="2026-12-10">2026年12月10日</time>
+            <span class="release-latest">最新</span>
+            <ul class="release-list">
+              <li><span class="release-kind kind-improved">改善</span><p>更新後、ポップアップに「vX.Y.Z に更新しました」と表示されます。その「更新内容を見る」リンクは GitHub のコード変更履歴を開いていましたが、表示言語に合わせたこの更新履歴ページの、更新したバージョンの位置を開くようになりました。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>設定ページの「情報」セクションに「更新履歴」へのリンクを追加しました。</p></li>
+              <li><span class="release-kind kind-new">新機能</span><p>ガイドサイトに更新履歴ページ（このページ）を 4 つの言語で追加し、0.1.0 以降のすべてのバージョンの変更をまとめました。</p></li>
+            </ul>
+          </article>
+
           <article class="release" id="v0.8.2">
             <h3 class="release-version"><a href="#v0.8.2">v0.8.2</a></h3>
             <time class="release-date" datetime="2026-12-10">2026年12月10日</time>
-            <span class="release-latest">最新</span>
             <ul class="release-list">
               <li><span class="release-kind kind-improved">改善</span><p>ポップアップの見た目を設定ページと揃えました。線画アイコン、ピル型のバッジ、時刻とパーセントの等幅数字を使い、ダークモードも合わせて調整しています。更新中は再読み込みアイコンが回転します。</p></li>
             </ul>
@@ -114,7 +124,7 @@
             <h3 class="release-version"><a href="#v0.8.1">v0.8.1</a></h3>
             <time class="release-date" datetime="2026-12-10">2026年12月10日</time>
             <ul class="release-list">
-              <li><span class="release-kind kind-improved">改善</span><p>設定ページを作り直しました。左側にセクションメニュー（画面が狭いときは上部の横並び）を置き、送信・通知・表示・自動リセット・使用量の記録・データ・デバッグ・概要の 8 つに分けています。チェックボックスはスイッチになりました。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>設定ページを作り直しました。左側にセクションメニュー（画面が狭いときは上部の横並び）を置き、送信・通知・表示・自動リセット・使用量の履歴・データ・デバッグ・情報の 8 つに分けています。チェックボックスはスイッチになりました。</p></li>
               <li><span class="release-kind kind-improved">改善</span><p>使用量の記録表のピーク列にバーを追加し、使用量の多かったセッションがひと目でわかるようにしました。</p></li>
             </ul>
           </article>
@@ -217,7 +227,7 @@
               <li><span class="release-kind kind-improved">改善</span><p>自動送信の信頼性を高めました。必ず元の会話に送信し、送信できたか不確かなときは再送しません。カウントダウン中に別の会話へ移動すると中止し、元の会話を開き直します。</p></li>
               <li><span class="release-kind kind-improved">改善</span><p>新しいチャット画面でキューに入れた複数のメッセージは、同じ新しい会話に順番に送信します。</p></li>
               <li><span class="release-kind kind-improved">改善</span><p>メッセージを復元するとき入力欄に下書きがあれば、上書きせずに先にキューへ保存します。</p></li>
-              <li><span class="release-kind kind-improved">改善</span><p>ポップアップに現在のバージョンを表示し、設定ページに「概要」セクションを追加しました。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>ポップアップに現在のバージョンを表示し、設定ページに「情報」セクションを追加しました。</p></li>
               <li><span class="release-kind kind-fixed">修正</span><p>自動リセットが夜間に動作しなかった問題を修正しました。</p></li>
             </ul>
           </article>
