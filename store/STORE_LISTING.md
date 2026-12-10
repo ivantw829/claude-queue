@@ -17,7 +17,7 @@ zip 只含 `manifest.json`、`_locales/`、`icons/`、`src/`、`LICENSE`。在�
 | 名稱 | Claude Queue |
 | 類別 (Category) | Productivity（生產力工具） |
 | 語言 (Language) | 介面支援 English、繁體中文、简体中文、日本語（`_locales`），商店說明可分別填入各語言 |
-| 版本 | 0.8.0（照 `manifest.json`） |
+| 版本 | 0.8.1（照 `manifest.json`） |
 
 ## 2. 單一用途說明（Single purpose）
 
