@@ -1,18 +1,52 @@
 <p align="center">
+  <img src="icons/icon128.png" width="96" height="96" alt="Claude Queue 圖示">
+</p>
+
+<h1 align="center">Claude Queue</h1>
+
+<p align="center">
+  claude.ai 用量滿了先排隊，額度重置後再幫你送出。
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld"><img src="https://img.shields.io/chrome-web-store/v/abbkcakjnoagipikiagmmfmcjcopafld?label=Chrome%20%E5%95%86%E5%BA%97&color=d97757" alt="Chrome 線上應用程式商店版本"></a>
+  <img src="https://img.shields.io/badge/Manifest-V3-3d3929" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/%E7%9B%B8%E4%BE%9D%E5%A5%97%E4%BB%B6-0-3d3929" alt="零相依套件">
+  <img src="https://img.shields.io/badge/%E8%B3%87%E6%96%99-%E5%8F%AA%E5%AD%98%E5%9C%A8%E6%9C%AC%E6%A9%9F-d97757" alt="資料只存在本機">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3d3929" alt="MIT License"></a>
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld"><b>從 Chrome 商店安裝</b></a>
+  ・
+  <a href="https://ivantw829.github.io/claude-queue/"><b>使用教學</b></a>
+  ・
+  <a href="https://ivantw829.github.io/claude-queue/changelog/">更新紀錄</a>
+  ・
+  <a href="https://discord.gg/yEpS7vSJtv">Discord 討論群組</a>
+</p>
+
+<p align="center">
+  使用教學另有 <a href="https://ivantw829.github.io/claude-queue/en/">English</a>・<a href="https://ivantw829.github.io/claude-queue/ja/">日本語</a>・<a href="https://ivantw829.github.io/claude-queue/zh-CN/">简体中文</a> 版本
+</p>
+
+<p align="center">
   <img src="docs/assets/og-image.png" alt="Claude Queue：用量滿了先排隊，重置後自動送出" width="760">
 </p>
 
-# Claude Queue
+---
 
-Claude Queue 是 Chrome 擴充功能。claude.ai 用量達上限（5 小時工作階段上限或每週上限）時，你照常按下送出，訊息和附件會先存進佇列，等額度重置後通知你，並把訊息填回原本的對話，由你確認後送出。
-
-**[從 Chrome 線上應用程式商店安裝](https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld)** ・ [使用教學](https://ivantw829.github.io/claude-queue/) ・ [更新紀錄](https://ivantw829.github.io/claude-queue/changelog/) ・ [Discord 討論群組](https://discord.gg/yEpS7vSJtv)
-
-使用教學另有 [English](https://ivantw829.github.io/claude-queue/en/)、[日本語](https://ivantw829.github.io/claude-queue/ja/)、[简体中文](https://ivantw829.github.io/claude-queue/zh-CN/)版本。
+Claude Queue 是 Chrome 擴充功能。claude.ai 用量達上限（5 小時工作階段上限或每週上限）時，你照常按下送出，訊息和附件會先存進佇列，等額度重置後通知你，並把訊息填回原本的對話，由你確認後送出。不需另外註冊帳號，沒有自己的伺服器，資料只存在你的電腦。
 
 > 這是**非官方**的社群專案，與 Anthropic 沒有隸屬或合作關係，也未經 Anthropic 認可。「Claude」是 Anthropic 的商標，這裡只用來說明本工具適用的網站。
 >
 > **本專案完全由 Anthropic 的 Claude Opus 5.5 開發。** 作者提供需求規格，所有程式碼、介面文字、文件與測試都由 Claude Opus 5.5 在 Claude Code 中撰寫完成。詳見[關於這個專案的開發方式](#關於這個專案的開發方式)。
+
+## 目錄
+
+**給使用者**：[為什麼需要](#為什麼需要-claude-queue)・[安裝](#安裝)・[使用方式](#使用方式)・[功能](#功能)・[進階功能](#進階功能)・[工具列視窗與設定頁](#工具列視窗與設定頁)・[隱私](#隱私)・[使用限制](#使用限制)・[常見問題](#常見問題)・[問題回報與社群](#問題回報與社群)
+
+**給開發者**：[設計原則](#設計原則)・[從原始碼安裝與測試](#從原始碼安裝與測試)・[使用教學網站](#使用教學網站docs)・[運作方式](#運作方式)・[邊緣情況](#邊緣情況)・[資料儲存與網路請求](#資料儲存與網路請求)・[已知的技術限制](#已知的技術限制)・[改版對照表](#claudeai-改版時最容易壞的地方)・[專案結構](#專案結構)・[參與貢獻](#參與貢獻)・[開發方式](#關於這個專案的開發方式)
 
 ## 為什麼需要 Claude Queue
 
@@ -27,6 +61,13 @@ Claude Queue 是 Chrome 擴充功能。claude.ai 用量達上限（5 小時工�
 用量沒滿的時候完全不會攔截，跟沒裝一樣。Claude Queue 不會繞過任何用量限制，只是幫你把訊息延後送出。
 
 ## 安裝
+
+| 方式 | 說明 |
+| :--- | :--- |
+| Chrome 線上應用程式商店（建議） | 一般使用者請用這個，Chrome 會自動更新，步驟見下方 |
+| 從原始碼載入 | 想搶先試用 `main` 上的新功能或參與開發時使用，見[從原始碼安裝與測試](#從原始碼安裝與測試)。這種安裝不會自動更新，擴充功能會每天檢查一次有沒有新版本並通知你 |
+
+商店版安裝步驟：
 
 1. 打開 [Chrome 線上應用程式商店的 Claude Queue 頁面](https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld)，按「加到 Chrome」
 2. 把 Claude Queue 釘選到工具列（拼圖圖示 → 圖釘）
@@ -62,21 +103,28 @@ Claude Queue 是 Chrome 擴充功能。claude.ai 用量達上限（5 小時工�
 
 ## 功能
 
-| 功能 | 說明 |
-|---|---|
-| 用量沒滿時不干涉 | 完全不攔截，跟沒裝一樣 |
-| 訊息不會弄丟 | 確認存檔成功才清空輸入框，任何一步失敗都會把訊息保留在佇列，並提供「複製文字」 |
-| 附件一起排隊 | 圖片、PDF 等你從電腦加入的檔案會連同文字存起來，重置後用頁面上的上傳按鈕加回去，等上傳完成才送出 |
-| 由你決定何時送出 | 預設是通知加確認列，自動送出要你自己到設定頁開啟 |
-| 防止重複送出 | 多個分頁、手動送出、送出中關閉分頁等情況都有處理 |
-| 準確的重置時間 | 優先讀 claude.ai 的用量資訊，讀不到才解析頁面提示文字，推估的時間會標示「估計」 |
-| 記住模型 | 排隊時選的是 Opus，重置後送出前會切回 Opus |
-| 定時送出 | 用量沒滿時，也能把訊息排到指定時間送出 |
-| 自動重設（選用） | 5 小時工作階段歸零時自動送出一則短訊息，讓下一個工作階段馬上開始倒數，起床時可以連續用到兩個工作階段 |
-| 用量快滿時提醒 | 工作階段或每週用量超過門檻（預設 80%、95%）時通知一次，工具列圖示和 claude.ai 頁面右下角也可以顯示用量與重置倒數（選用） |
-| 佇列管理 | 調整順序、一次重試或清除失敗的訊息、把單則訊息改成「要我確認」、匯出與匯入備份 |
-| 多國語言介面 | 英文、繁體中文、簡體中文、日文，跟著 Chrome 的語言設定自動切換 |
-| 新版本通知 | 從 GitHub 安裝時，每天檢查一次有沒有新版本，有的話發通知並附上更新步驟（只讀版本號，可關閉）。商店版由 Chrome 自動更新 |
+### 排隊與送出
+
+- **用量沒滿時不干涉**：完全不攔截，跟沒裝一樣。
+- **訊息不會弄丟**：確認存檔成功才清空輸入框，任何一步失敗都會把訊息保留在佇列，並提供「複製文字」。
+- **附件一起排隊**：圖片、PDF 等你從電腦加入的檔案會連同文字存起來，重置後用頁面上的上傳按鈕加回去，等上傳完成才送出。
+- **由你決定何時送出**：預設是通知加確認列，自動送出要你自己到設定頁開啟。
+- **防止重複送出**：多個分頁、手動送出、送出中關閉分頁等情況都有處理。
+- **記住模型**：排隊時選的是 Opus，重置後送出前會切回 Opus。
+
+### 自動化（選用）
+
+- **定時送出**：用量沒滿時，也能把訊息排到指定時間送出。
+- **重置後自動送出**：不用確認，3 秒倒數後直接送出，倒數期間可以取消。
+- **自動重設**：5 小時工作階段歸零時自動送出一則短訊息，讓下一個工作階段馬上開始倒數，起床時可以連續用到兩個工作階段。
+
+### 用量與管理
+
+- **準確的重置時間**：優先讀 claude.ai 的用量資訊，讀不到才解析頁面提示文字，推估的時間會標示「估計」。
+- **用量快滿時提醒**：工作階段或每週用量超過門檻（預設 80%、95%）時通知一次，工具列圖示和 claude.ai 頁面右下角也可以顯示用量與重置倒數。
+- **佇列管理**：調整順序、一次重試或清除失敗的訊息、把單則訊息改成「要我確認」、匯出與匯入備份。
+- **多國語言介面**：英文、繁體中文、簡體中文、日文，跟著 Chrome 的語言設定自動切換。
+- **新版本通知**：從 GitHub 安裝時，每天檢查一次有沒有新版本，有的話發通知並附上更新步驟（只讀版本號，可關閉）。商店版由 Chrome 自動更新。
 
 ## 進階功能
 
@@ -198,18 +246,6 @@ claude.ai 可能改了內部端點。擴充功能會改用頁面提示文字判�
 
 以下是給開發者與貢獻者的說明。
 
-- [設計原則](#設計原則)
-- [從原始碼安裝與測試](#從原始碼安裝與測試)
-- [使用教學網站](#使用教學網站docs)
-- [運作方式](#運作方式)
-- [邊緣情況](#邊緣情況)
-- [資料儲存與網路請求](#資料儲存與網路請求)
-- [已知的技術限制](#已知的技術限制)
-- [claude.ai 改版時最容易壞的地方](#claudeai-改版時最容易壞的地方)
-- [專案結構](#專案結構)
-- [參與貢獻](#參與貢獻)
-- [關於這個專案的開發方式](#關於這個專案的開發方式)
-
 ## 設計原則
 
 - Manifest V3、純 JavaScript，不需要建置，沒有相依套件
@@ -219,19 +255,38 @@ claude.ai 可能改了內部端點。擴充功能會改用頁面提示文字判�
 - 不繞過任何用量限制，只延後送出
 - DOM 選擇器與用量解析各自集中在一個檔案，claude.ai 改版時容易修，找不到元素會明確提示
 
+| 層級 | 技術 |
+| :--- | :--- |
+| 擴充功能 | Chrome Manifest V3，純 JavaScript classic script，共用程式掛在 `globalThis.CQ` |
+| 背景 | service worker：佇列的唯一寫入者（promise mutex 序列化）、`chrome.alarms` 排程、通知 |
+| 頁面內 | content scripts 依 `manifest.json` 順序載入，頁面內 UI 用 Shadow DOM |
+| 儲存 | `chrome.storage.local`（佇列、設定、用量快照）、擴充功能的 IndexedDB（附件） |
+| 介面語言 | `_locales/` 四種語言，`CQ.t` 代換具名佔位符 |
+| 測試 | Node 內建測試執行器，用 `vm` 載入真正的 service worker；瀏覽器測試頁跑真正的 ProseMirror |
+| 使用教學 | `docs/` 手寫靜態網站，發布在 GitHub Pages |
+
 ## 從原始碼安裝與測試
 
-在 `chrome://extensions` 打開「開發人員模式」，按「載入未封裝項目」選這個資料夾。改了程式碼後按重新整理鈕，再重新整理 claude.ai 分頁。
+不需要 `npm install`，也沒有建置步驟。
 
-```bash
-node --test test/                                               # 全部單元測試（Node 內建測試執行器）
-for f in $(find src -name '*.js'); do node --check "$f"; done   # 語法檢查
-python3 -m http.server 8765                                     # 再開 http://localhost:8765/test/harness/index.html
-scripts/build-store.sh                                          # 產生上架用的 zip（會先跑檢查與測試）
-(cd docs && python3 -m http.server 8799)                        # 預覽使用教學網站 http://localhost:8799/
-scripts/og-image/build.sh                                       # 用無頭 Chrome 重新產生教學網站的四張預覽圖
-scripts/store-screenshots/build.sh                              # 重新產生商店截圖 #2（小視窗）與 #4（設定頁），四種語言
-```
+1. `git clone https://github.com/ivantw829/claude-queue.git`
+2. 在 `chrome://extensions` 打開「開發人員模式」，按「載入未封裝項目」選這個資料夾
+3. 重新整理已開著的 claude.ai 分頁
+
+改了程式碼後，在擴充功能頁按重新整理鈕，再重新整理 claude.ai 分頁。跑測試需要 Node.js，預覽頁面需要 Python 3，產生圖片的腳本需要 Google Chrome。
+
+| 指令 | 說明 |
+| :--- | :--- |
+| `node --test test/` | 全部單元測試（Node 內建測試執行器，約 15 秒） |
+| `node --test --test-name-pattern="<名稱>" test/` | 只跑名稱符合的測試 |
+| `for f in $(find src -name '*.js'); do node --check "$f"; done` | 語法檢查 |
+| `python3 -m http.server 8765` | 再開 <http://localhost:8765/test/harness/index.html> 跑瀏覽器測試頁（約 2 分鐘） |
+| `(cd docs && python3 -m http.server 8799)` | 預覽使用教學網站 <http://localhost:8799/> |
+| `scripts/build-store.sh` | 產生上架用的 `dist/claude-queue-<版本>.zip`（會先跑檢查與測試） |
+| `scripts/og-image/build.sh` | 用無頭 Chrome 重新產生教學網站的四張預覽圖 |
+| `scripts/store-screenshots/build.sh` | 重新產生商店截圖 #2（小視窗）與 #4（設定頁），四種語言 |
+
+送出 PR 前，至少要通過單元測試與語法檢查。
 
 `test/harness/index.html` 會在模擬的 claude.ai 頁面上，用真正的 ProseMirror 編輯器執行 content script。工具列視窗與設定頁會在載入時呼叫 `chrome.*`，不能直接在一般分頁開啟，請改用 `test/harness/preview.html?page=popup&lang=zh_TW`（或 `page=options`），它會用模擬的 `chrome` 物件與範例佇列載入真正的頁面。手動測試清單與模擬「用量已滿」的方法見 [TESTING.md](TESTING.md)。
 
@@ -444,6 +499,8 @@ TESTING.md                   手動測試清單
   - README 與手動測試清單
   - 四種語言的使用教學網站與預覽圖
   - 交付前的自我測試：單元測試、在真正 ProseMirror 編輯器上的操作測試、以模擬 chrome API 測試 service worker 流程（詳見 [TESTING.md](TESTING.md) 最後一節）
+
+給 AI 程式助理的專案規範（架構、不可破壞的防重複送出保證、發版步驟、claude.ai 改版時要改哪裡）寫在 [CLAUDE.md](CLAUDE.md)，用 Claude Code 參與開發時會自動讀取，人類貢獻者也可以當成架構導覽。
 
 AI 寫的程式碼一樣可能有錯，claude.ai 的內部結構也隨時可能改變。使用前請自行測試，發現問題歡迎回報或直接修正。
 
