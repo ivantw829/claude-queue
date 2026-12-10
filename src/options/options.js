@@ -12,6 +12,65 @@
   $('guideLink').href = CQ.version.GUIDE_URL;
   $('guideLink').textContent = t('optGuideLink');
 
+  // ───────────── 區塊導覽：標示目前捲到哪一區 ─────────────
+
+  const nav = $('sideNav');
+  nav.setAttribute('aria-label', t('optNavLabel'));
+  const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
+  const navSections = navLinks.map((a) => $(a.getAttribute('href').slice(1)));
+  let navCurrent = null;
+  let navLock = null; // 點了導覽之後、捲動完成之前，標示固定在被點的那一項
+
+  function setNavCurrent(idx) {
+    if (idx === navCurrent) return;
+    navCurrent = idx;
+    navLinks.forEach((a, i) => {
+      if (i === idx) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+    // 窄版的導覽是橫向捲動列，把目前項目帶進可見範圍
+    if (nav.scrollWidth > nav.clientWidth) {
+      const a = navLinks[idx];
+      nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+    }
+  }
+
+  function updateNav() {
+    if (navLock !== null) return;
+    // 目前區塊：頂端已捲過基準線的最後一個；捲到頁尾時一律算最後一區（它可能短到碰不到基準線）
+    const line = nav.getBoundingClientRect().bottom < 120 ? nav.getBoundingClientRect().bottom + 24 : 120;
+    let idx = 0;
+    navSections.forEach((sec, i) => {
+      if (sec.getBoundingClientRect().top <= line) idx = i;
+    });
+    const doc = document.documentElement;
+    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) idx = navSections.length - 1;
+    setNavCurrent(idx);
+  }
+
+  // 自己處理點擊：預覽頁（test/harness/preview.html）有 <base>，原生的 #錨點 會被導到別的網址
+  navLinks.forEach((a, i) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      navLock = i;
+      setNavCurrent(i);
+      clearTimeout(navLockTimer);
+      navLockTimer = setTimeout(unlockNav, 1000);
+      navSections[i].scrollIntoView();
+      history.replaceState(null, '', location.href.split('#')[0] + a.getAttribute('href'));
+    });
+  });
+  let navLockTimer = null;
+  function unlockNav() {
+    clearTimeout(navLockTimer);
+    navLock = null;
+  }
+  // 使用者自己捲動（滾輪、觸控、鍵盤）就解除固定，標示重新跟著捲動位置走
+  ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, unlockNav, { passive: true }));
+  window.addEventListener('scroll', updateNav, { passive: true });
+  window.addEventListener('resize', updateNav);
+  updateNav();
+
   let savedTimer = null;
   function flashSaved(msg = t('optSaved')) {
     const el = $('saved');
@@ -184,11 +243,27 @@
     };
     for (const r of recent) {
       const tr = document.createElement('tr');
-      for (const text of [stamp(r.end), `${r.peak}%`, r.hitAt ? stamp(r.hitAt) : '–']) {
+      const cell = (text) => {
         const td = document.createElement('td');
-        td.textContent = text;
+        if (text != null) td.textContent = text;
         tr.appendChild(td);
-      }
+        return td;
+      };
+      cell(stamp(r.end));
+      // 最高用量：數字加一條量條
+      const peak = document.createElement('span');
+      peak.className = 'peak';
+      const num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = `${r.peak}%`;
+      const meter = document.createElement('span');
+      meter.className = 'meter';
+      const fill = document.createElement('i');
+      fill.style.width = Math.max(0, Math.min(100, Number(r.peak) || 0)) + '%';
+      meter.appendChild(fill);
+      peak.append(num, meter);
+      cell(null).appendChild(peak);
+      cell(r.hitAt ? stamp(r.hitAt) : '–');
       if (r.hitAt) tr.classList.add('hit');
       body.appendChild(tr);
     }
