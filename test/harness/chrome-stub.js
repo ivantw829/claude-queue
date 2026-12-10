@@ -22,22 +22,49 @@
     claim: null,
     ...over
   });
+  // demo=1：商店截圖用。文字跟說明網站首屏、OG 圖的範例訊息一致
+  const DEMO_TEXT = {
+    zh_TW: ['請幫我把這份規格書整理成 TypeScript 介面，並列出錯誤處理邊界條件。', '接著幫我替這些介面寫單元測試，先列出要涵蓋的案例。'],
+    zh_CN: ['请帮我把这份规格书整理成 TypeScript 接口，并列出错误处理边界条件。', '接着帮我为这些接口写单元测试，先列出要覆盖的用例。'],
+    en: ['Turn this spec into TypeScript interfaces and list the error-handling edge cases.', 'Then write unit tests for those interfaces. Start by listing the cases to cover.'],
+    ja: ['この仕様書を TypeScript のインターフェースにまとめて、エラー処理の境界条件を挙げてください。', '続けて、このインターフェースの単体テストを書いてください。まず対象のケースを挙げてください。']
+  };
+  const demoText = DEMO_TEXT[window.__lang] || DEMO_TEXT.zh_TW;
+  const demoQueue = [
+    item('d1', {
+      text: demoText[0],
+      url: 'https://claude.ai/chat/3f2a9c1e-7b4d-4e8a-9c21-5d6f0a1b2c3d',
+      createdAt: now - 24 * MIN,
+      resetAt: now + 24 * MIN,
+      model: 'sonnet',
+      attachments: [{ fileId: 'f', name: 'spec-v2.pdf', type: 'application/pdf', size: 2400000 }]
+    }),
+    item('d2', {
+      text: demoText[1],
+      url: 'https://claude.ai/chat/3f2a9c1e-7b4d-4e8a-9c21-5d6f0a1b2c3d',
+      createdAt: now - 21 * MIN,
+      resetAt: now + 24 * MIN,
+      model: 'sonnet'
+    })
+  ];
   const store = {
-    settings: { autoSend: true, autoReset: true, notifications: true, pollMinutes: 2 },
+    settings: window.__demo ? { notifications: true, pollMinutes: 2 } : { autoSend: true, autoReset: true, notifications: true, pollMinutes: 2 },
     usage: {
       source: 'api',
       full: true,
       fullReasons: ['session'],
-      resetAt: now + 95 * MIN,
+      resetAt: now + (window.__demo ? 24 : 95) * MIN,
       estimated: false,
       fetchedAt: now - MIN,
       plan: { kind: 'max', tier: '5x' },
-      session: { pct: 100, resetsAt: now + 95 * MIN },
+      session: { pct: 100, resetsAt: now + (window.__demo ? 24 : 95) * MIN },
       weekly: { pct: 41, resetsAt: now + 4 * 24 * 60 * MIN }
     },
     keepalive: { lastSentAt: now - 205 * MIN, lastKnownEnd: now + 95 * MIN, failCount: 0, lastCheck: { at: now - MIN, why: 'snapshot', result: 'session-active', endAt: now + 95 * MIN } },
     queue: window.__empty
       ? []
+      : window.__demo
+      ? demoQueue
       : [
           item('a1', {}),
           item('b2', { attachments: [{ fileId: 'f', name: 'report-final.pdf', type: 'application/pdf', size: 2400000 }] }),
@@ -59,7 +86,7 @@
   window.chrome = {
     runtime: {
       id: 'preview',
-      getManifest: () => ({ version: '0.0.0-preview' }),
+      getManifest: () => ({ version: window.__version || '0.0.0-preview' }),
       getURL: (p) => '/' + p,
       openOptionsPage: () => window.__sent.push({ type: 'openOptionsPage' }),
       sendMessage: async (msg) => {

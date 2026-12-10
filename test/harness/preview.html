@@ -6,6 +6,7 @@
     python3 -m http.server 8765
     http://localhost:8765/test/harness/preview.html?page=popup&lang=zh_TW
   page：popup（預設）或 options；lang：_locales 底下的資料夾名稱；empty=1：空的佇列。
+  demo=1：商店截圖用的示範資料（兩則等待中的訊息、預設設定、真的版本號），scripts/store-screenshots 會用到。
   chrome API 由 chrome-stub.js 以記憶體資料代替，送給 service worker 的訊息記在 window.__sent。
 -->
 <script>
@@ -15,9 +16,11 @@
     const lang = (params.get('lang') || 'zh_TW').replace(/[^\w]/g, '');
     const msgs = await (await fetch(`/_locales/${lang}/messages.json`)).json();
     const html = await (await fetch(`/src/${page}/${page}.html`)).text();
+    const demo = params.get('demo') === '1';
+    const version = demo ? (await (await fetch('/manifest.json')).json()).version : '0.0.0-preview';
     const boot =
       `<base href="/src/${page}/">` +
-      `<script>window.__msgs=${JSON.stringify(msgs).replace(/</g, '\\u003c')};window.__empty=${params.get('empty') === '1'};<\/script>` +
+      `<script>window.__msgs=${JSON.stringify(msgs).replace(/</g, '\\u003c')};window.__empty=${params.get('empty') === '1'};window.__demo=${demo};window.__lang=${JSON.stringify(lang)};window.__version=${JSON.stringify(version)};<\/script>` +
       `<script src="/test/harness/chrome-stub.js"><\/script>`;
     document.open();
     document.write(html.replace('<head>', '<head>' + boot));

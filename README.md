@@ -230,6 +230,7 @@ python3 -m http.server 8765                                     # 再開 http://
 scripts/build-store.sh                                          # 產生上架用的 zip（會先跑檢查與測試）
 (cd docs && python3 -m http.server 8799)                        # 預覽使用教學網站 http://localhost:8799/
 scripts/og-image/build.sh                                       # 用無頭 Chrome 重新產生教學網站的四張預覽圖
+scripts/store-screenshots/build.sh                              # 重新產生商店截圖 #2（小視窗）與 #4（設定頁），四種語言
 ```
 
 `test/harness/index.html` 會在模擬的 claude.ai 頁面上，用真正的 ProseMirror 編輯器執行 content script。工具列視窗與設定頁會在載入時呼叫 `chrome.*`，不能直接在一般分頁開啟，請改用 `test/harness/preview.html?page=popup&lang=zh_TW`（或 `page=options`），它會用模擬的 `chrome` 物件與範例佇列載入真正的頁面。手動測試清單與模擬「用量已滿」的方法見 [TESTING.md](TESTING.md)。
@@ -393,6 +394,7 @@ docs/                        使用教學網站（GitHub Pages）
 scripts/
   build-store.sh             產生上架用的 zip
   og-image/                  預覽圖範本與產生腳本
+  store-screenshots/         商店截圖的範本與產生腳本（輸出到 store/screenshots/）
 store/STORE_LISTING.md       Chrome 線上應用程式商店的上架文字
 GUIDE.md                     新手教學（繁體中文）
 PRIVACY.md                   隱私權政策
