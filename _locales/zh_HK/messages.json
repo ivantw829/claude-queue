@@ -882,7 +882,7 @@
     "message": "用量統計"
   },
   "optStatsDesc": {
-    "message": "每個 5 小時工作階段看到的最高用量，以及碰到上限的時間。開著 claude.ai 分頁時記在這台電腦上；只有數字，保留約兩週。"
+    "message": "每個 5 小時工作階段與每一週看到的最高用量，以及碰到上限的時間。開著 claude.ai 分頁時記在這台電腦上，每週重置前 10 分鐘會再抓一次用量；只有數字，工作階段保留約兩週，每週用量保留 12 週。"
   },
   "optStatsSummary": {
     "message": "最近 7 天：{sessions} 個工作階段，碰到上限 {hits} 次，平均最高用量 {avg}%。"
@@ -898,6 +898,18 @@
   },
   "optStatsColHit": {
     "message": "碰到上限的時間"
+  },
+  "optStatsWeeklyTitle": {
+    "message": "每週用量"
+  },
+  "optStatsWeeklyNone": {
+    "message": "還沒有每週紀錄。"
+  },
+  "optStatsWeeklyColEnd": {
+    "message": "每週重置"
+  },
+  "optStatsWeeklyCurrent": {
+    "message": "本週"
   },
   "optPageChip": {
     "message": "在 claude.ai 頁面上顯示用量"
