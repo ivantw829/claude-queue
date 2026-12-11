@@ -383,12 +383,39 @@ chrome.notifications.onClicked.addListener(async (id) => {
   }
 });
 
-/** 用量統計：每個工作階段記一筆最高用量與碰到上限的時間（只有數字）。有變動才寫入 */
+/** 用量統計：每個工作階段與每週各記一筆最高用量與碰到上限的時間（只有數字）。有變動才寫入 */
 async function recordUsageStats(snap) {
   await locked(async () => {
-    const next = CQ.session.recordUsage(await getVal(K.USAGE_STATS, []), snap, Date.now(), LIMITS.MAX_USAGE_STATS);
-    if (next) await chrome.storage.local.set({ [K.USAGE_STATS]: next });
+    const now = Date.now();
+    const patch = {};
+    const next = CQ.session.recordUsage(await getVal(K.USAGE_STATS, []), snap, now, LIMITS.MAX_USAGE_STATS);
+    if (next) patch[K.USAGE_STATS] = next;
+    const weekly = CQ.session.recordWeekly(await getVal(K.USAGE_WEEKLY, []), snap, now, LIMITS.MAX_USAGE_WEEKLY);
+    if (weekly) patch[K.USAGE_WEEKLY] = weekly;
+    if (Object.keys(patch).length) await chrome.storage.local.set(patch);
   });
+}
+
+/** 每週重置前補抓一次用量：把 alarm 設在每週重置時間前 WEEKLY_SNAPSHOT_LEAD_MS */
+async function scheduleWeeklySnapshot(snap) {
+  if (!snap || (snap.source !== 'api' && snap.source !== 'api+dom')) return;
+  const end = snap.weekly ? Number(snap.weekly.resetsAt) || 0 : 0;
+  const when = end - TIMING.WEEKLY_SNAPSHOT_LEAD_MS;
+  if (!end || when <= Date.now()) return;
+  const existing = await chrome.alarms.get(ALARMS.WEEKLY_SNAPSHOT);
+  // resets_at 偶爾飄動幾秒，差一分鐘以內就不重設
+  if (existing && Math.abs(existing.scheduledTime - when) < 60 * 1000) return;
+  await chrome.alarms.create(ALARMS.WEEKLY_SNAPSHOT, { when });
+  log.debug('weekly snapshot alarm scheduled', { when: new Date(when).toISOString() });
+}
+
+/**
+ * 每週重置前的 alarm：向開著的 claude.ai 分頁要一次最新用量。
+ * 分頁查完會自己送 USAGE_SNAPSHOT 過來，記錄由那邊處理；沒有分頁就略過，不另外開分頁。
+ */
+async function handleWeeklySnapshot() {
+  const snap = await requestUsageFromTab();
+  log.debug(snap ? 'weekly snapshot refreshed' : 'weekly snapshot skipped: no claude.ai tab answered');
 }
 
 /** 用量預警：超過門檻時通知一次（同一個重置週期內每個門檻只通知一次） */
@@ -1053,7 +1080,9 @@ async function reconcile() {
     }
   });
   await scheduleResetAlarm();
-  await scheduleKeepaliveAlarm(await getVal(K.USAGE, null));
+  const usage = await getVal(K.USAGE, null);
+  await scheduleKeepaliveAlarm(usage);
+  await scheduleWeeklySnapshot(usage).catch((e) => log.warn('weekly snapshot scheduling failed', { error: e.message }));
   scheduleUpdateCheck().catch((e) => log.error('update check scheduling failed', e));
 }
 
@@ -1071,6 +1100,8 @@ chrome.alarms.onAlarm.addListener((alarm) => {
     checkForUpdate('alarm').catch((e) => log.error('update check failed', e));
   } else if (alarm.name === ALARMS.BADGE) {
     refreshBadge().catch(() => {});
+  } else if (alarm.name === ALARMS.WEEKLY_SNAPSHOT) {
+    handleWeeklySnapshot().catch((e) => log.error('weekly snapshot failed', e));
   }
 });
 
@@ -1582,6 +1613,7 @@ const handlers = {
     await chrome.storage.local.set({ [K.USAGE]: snapshot });
     refreshBadge().catch(() => {});
     await recordUsageStats(snapshot).catch((e) => log.warn('usage stats failed', { error: e.message }));
+    await scheduleWeeklySnapshot(snapshot).catch((e) => log.warn('weekly snapshot scheduling failed', { error: e.message }));
     await checkUsageWarning(snapshot).catch((e) => log.warn('usage warning failed', { error: e.message }));
     // 輪詢時發現已恢復 → 提早把等待中的項目標為 ready
     const trusted = ['api', 'simulated'].includes(snapshot.source);

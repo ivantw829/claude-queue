@@ -60,6 +60,22 @@
       session: { pct: 100, resetsAt: now + (window.__demo ? 24 : 95) * MIN },
       weekly: { pct: 41, resetsAt: now + 4 * 24 * 60 * MIN }
     },
+    // 用量統計範例（商店截圖 demo=1 不放，維持原本畫面）
+    usageStats: window.__demo
+      ? []
+      : [
+          { end: now - 2 * 24 * 60 * MIN, peak: 100, hitAt: now - 2 * 24 * 60 * MIN - 50 * MIN },
+          { end: now - 26 * 60 * MIN, peak: 58, hitAt: null },
+          { end: now + 95 * MIN, peak: 100, hitAt: now - 20 * MIN }
+        ],
+    usageWeekly: window.__demo
+      ? []
+      : [
+          { end: now - 17 * 24 * 60 * MIN, peak: 72, hitAt: null, lastPct: 72, lastAt: now - 17 * 24 * 60 * MIN - 10 * MIN },
+          { end: now - 10 * 24 * 60 * MIN, peak: 100, hitAt: now - 11 * 24 * 60 * MIN, lastPct: 100, lastAt: now - 10 * 24 * 60 * MIN - 9 * MIN },
+          { end: now - 3 * 24 * 60 * MIN, peak: 88, hitAt: null, lastPct: 88, lastAt: now - 3 * 24 * 60 * MIN - 10 * MIN },
+          { end: now + 4 * 24 * 60 * MIN, peak: 41, hitAt: null, lastPct: 41, lastAt: now - MIN }
+        ],
     keepalive: { lastSentAt: now - 205 * MIN, lastKnownEnd: now + 95 * MIN, failCount: 0, lastCheck: { at: now - MIN, why: 'snapshot', result: 'session-active', endAt: now + 95 * MIN } },
     queue: window.__empty
       ? []

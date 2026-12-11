@@ -18,6 +18,7 @@
     UPDATE: 'update', // 新版本檢查 { latest, checkedAt, error, notifiedVersion, dismissedVersion, updatedFrom }
     USAGE_WARN: 'usageWarn', // 用量預警：每個上限已經通知過的門檻 { session: { resetsAt, notified: [80] }, weekly: {...} }
     USAGE_STATS: 'usageStats', // 用量統計：每個工作階段一筆 { end, peak, hitAt }，只有數字
+    USAGE_WEEKLY: 'usageWeekly', // 每週用量：每週一筆 { end, peak, hitAt, lastPct, lastAt }，只有數字
     SENT_LOG: 'sentLog', // 已送出紀錄（選用）：[{ id, text, url, sentAt, model, truncated }]
     SENT_NOTICE: 'sentNotice', // 送出結果通知：最近一輪自動送出的則數 { count, at, url }
     USAGE_REFRESH_AT: 'usageRefreshAt' // 手動重整時新開 claude.ai 分頁的時間戳，讓分頁載入後立刻重抓用量
@@ -35,7 +36,8 @@
     RESET_CHECK: 'cq-reset-check',
     KEEPALIVE: 'cq-keepalive', // 自動重設：工作階段結束後檢查並送出訊息
     UPDATE_CHECK: 'cq-update-check', // 每天檢查一次 GitHub 上有沒有新版本
-    BADGE: 'cq-badge' // 徽章顯示倒數時，每分鐘更新一次
+    BADGE: 'cq-badge', // 徽章顯示倒數時，每分鐘更新一次
+    WEEKLY_SNAPSHOT: 'cq-weekly-snapshot' // 每週重置前補抓一次用量，記下當週最後的數字
   });
 
   CQ.TIMING = Object.freeze({
@@ -58,7 +60,8 @@
     ATTACH_UPLOAD_WAIT_MS: 2 * 60 * 1000, // 等附件上傳完成
     KEEPALIVE_BUFFER_MS: 90 * 1000, // 工作階段結束後再等 90 秒（比佇列的重置檢查晚，讓排隊的訊息先送）
     KEEPALIVE_COOLDOWN_MS: 10 * 60 * 1000, // 自動重設兩次嘗試之間的最短間隔
-    SESSION_LENGTH_MS: 5 * 60 * 60 * 1000 // 工作階段長度（API 沒給結束時間時用來估計）
+    SESSION_LENGTH_MS: 5 * 60 * 60 * 1000, // 工作階段長度（API 沒給結束時間時用來估計）
+    WEEKLY_SNAPSHOT_LEAD_MS: 10 * 60 * 1000 // 每週重置前多久補抓用量
   });
 
   CQ.LIMITS = Object.freeze({
@@ -66,6 +69,7 @@
     MAX_SENT_IDS: 200,
     PASTE_FALLBACK_MAX_CHARS: 2000, // 過長的貼上會被 claude.ai 轉為附件，故限制
     MAX_USAGE_STATS: 60, // 用量統計保留的工作階段數（約兩週）
+    MAX_USAGE_WEEKLY: 12, // 每週用量保留的週數（約一季）
     MAX_SCHEDULE_AHEAD_MS: 30 * 24 * 60 * 60 * 1000, // 定時送出最遠可以排到多久以後
     MAX_SENT_LOG: 50, // 已送出紀錄保留的則數
     MAX_SENT_LOG_CHARS: 20000, // 每則紀錄保留的文字長度（超過的部分不存，避免占滿儲存空間）

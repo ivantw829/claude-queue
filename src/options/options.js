@@ -228,22 +228,18 @@
 
   // ───────────── 用量統計 ─────────────
 
-  function renderStats(stats) {
-    const list = Array.isArray(stats) ? stats : [];
-    const s = CQ.session.summarizeUsage(list, 7);
-    $('statsSummary').textContent = s.sessions
-      ? t('optStatsSummary', { sessions: s.sessions, hits: s.hits, avg: s.avgPeak })
-      : t('optStatsNone');
-    const body = $('statsTable').querySelector('tbody');
+  function statStamp(ts) {
+    const d = new Date(ts);
+    const two = (n) => String(n).padStart(2, '0');
+    return `${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`;
+  }
+
+  /** 統計表格：每筆一列（時間、最高用量加量條、碰到上限的時間）。label 可在時間後面加註 */
+  function renderStatRows(table, rows, label) {
+    const body = table.querySelector('tbody');
     body.textContent = '';
-    const recent = list.slice(-10).reverse();
-    $('statsTable').hidden = !recent.length;
-    const stamp = (ts) => {
-      const d = new Date(ts);
-      const two = (n) => String(n).padStart(2, '0');
-      return `${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`;
-    };
-    for (const r of recent) {
+    table.hidden = !rows.length;
+    for (const r of rows) {
       const tr = document.createElement('tr');
       const cell = (text) => {
         const td = document.createElement('td');
@@ -251,7 +247,14 @@
         tr.appendChild(td);
         return td;
       };
-      cell(stamp(r.end));
+      const when = cell(statStamp(r.end));
+      const note = label && label(r);
+      if (note) {
+        const tag = document.createElement('span');
+        tag.className = 'stats-tag';
+        tag.textContent = note;
+        when.append(' ', tag);
+      }
       // 最高用量：數字加一條量條
       const peak = document.createElement('span');
       peak.className = 'peak';
@@ -265,15 +268,38 @@
       meter.appendChild(fill);
       peak.append(num, meter);
       cell(null).appendChild(peak);
-      cell(r.hitAt ? stamp(r.hitAt) : '–');
+      cell(r.hitAt ? statStamp(r.hitAt) : '–');
       if (r.hitAt) tr.classList.add('hit');
       body.appendChild(tr);
     }
   }
 
-  chrome.storage.local.get(K.USAGE_STATS).then((d) => renderStats(d[K.USAGE_STATS]));
+  function renderStats(stats) {
+    const list = Array.isArray(stats) ? stats : [];
+    const s = CQ.session.summarizeUsage(list, 7);
+    $('statsSummary').textContent = s.sessions
+      ? t('optStatsSummary', { sessions: s.sessions, hits: s.hits, avg: s.avgPeak })
+      : t('optStatsNone');
+    renderStatRows($('statsTable'), list.slice(-10).reverse());
+  }
+
+  function renderWeekly(stats) {
+    const list = (Array.isArray(stats) ? stats : []).slice().reverse();
+    const summary = $('weeklySummary');
+    summary.textContent = list.length ? '' : t('optStatsWeeklyNone');
+    summary.hidden = !!list.length;
+    const now = Date.now();
+    renderStatRows($('weeklyTable'), list, (r) => (r.end > now ? t('optStatsWeeklyCurrent') : null));
+  }
+
+  chrome.storage.local.get([K.USAGE_STATS, K.USAGE_WEEKLY]).then((d) => {
+    renderStats(d[K.USAGE_STATS]);
+    renderWeekly(d[K.USAGE_WEEKLY]);
+  });
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes[K.USAGE_STATS]) renderStats(changes[K.USAGE_STATS].newValue);
+    if (area !== 'local') return;
+    if (changes[K.USAGE_STATS]) renderStats(changes[K.USAGE_STATS].newValue);
+    if (changes[K.USAGE_WEEKLY]) renderWeekly(changes[K.USAGE_WEEKLY].newValue);
   });
 
   // ───────────── 新版本檢查狀態 ─────────────
