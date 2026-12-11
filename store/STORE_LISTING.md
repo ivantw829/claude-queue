@@ -1,15 +1,15 @@
 # Chrome Web Store 上架資料
 
-這份文件整理「開發人員主控台」表單需要填的所有文字與數值，照抄貼上即可。最後更新：2026-12-10。
+這份文件整理「開發人員主控台」表單需要填的所有文字與數值，照抄貼上即可。最後更新：2026-12-11。
 
-## 這次要上傳的：0.8.3（2026-12-10）
+## 這次要上傳的：0.8.4（2026-12-11）
 
 商店頁面：<https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld>
 
-0.8.3 只改了兩個連結：小視窗「已更新到」的「看更新內容」改開說明網站上對應語言的更新紀錄頁（原本是 GitHub 的 commit 列表），設定頁「關於」多了「更新紀錄」連結。功能、權限、資料處理都沒變，連結的網站本來就在說明網站上，所以**說明文字、單一用途、權限理由、資料使用揭露都不用改**。
+0.8.4 在設定頁「用量統計」加了「每週用量」表格（最近 12 週每週的最高用量與碰到上限的時間），並在每週重置前 10 分鐘向已開著的 claude.ai 分頁再查一次用量。沒有新增權限（排程用的是原本就有的 `alarms`），不會自己開分頁，也沒有新的網路請求，紀錄只有數字、只存在本機，跟原本的工作階段統計一樣，所以**說明文字、單一用途、權限理由、資料使用揭露都不用改**。
 
-1. 開[開發人員主控台](https://chrome.google.com/webstore/devconsole) → Claude Queue →「套件」→「上傳新套件」，選 `dist/claude-queue-0.8.3.zip`
-2. 0.8.2 的螢幕截圖如果還沒上傳，「商店資訊」→ 螢幕截圖：加入 `store/screenshots/<語言>/2-popup.png` 與 `4-options.png`（設定頁截圖裡還沒有新的「更新紀錄」那一列，「關於」區塊不在畫面內，不必重拍）
+1. 開[開發人員主控台](https://chrome.google.com/webstore/devconsole) → Claude Queue →「套件」→「上傳新套件」，選 `dist/claude-queue-0.8.4.zip`
+2. 0.8.2 的螢幕截圖如果還沒上傳，「商店資訊」→ 螢幕截圖：加入 `store/screenshots/<語言>/2-popup.png` 與 `4-options.png`（設定頁截圖裡看不到「用量統計」區塊，不必重拍）
 3. 其他欄位不動，按「送審」
 
 ## 0. 打包上傳檔
@@ -27,7 +27,7 @@ zip 只含 `manifest.json`、`_locales/`、`icons/`、`src/`、`LICENSE`。在�
 | 名稱 | Claude Queue |
 | 類別 (Category) | Productivity（生產力工具） |
 | 語言 (Language) | 介面支援 English、繁體中文、简体中文、日本語（`_locales`），商店說明可分別填入各語言 |
-| 版本 | 0.8.3（照 `manifest.json`） |
+| 版本 | 0.8.4（照 `manifest.json`） |
 
 ## 2. 單一用途說明（Single purpose）
 
