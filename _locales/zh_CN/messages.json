@@ -973,5 +973,23 @@
   },
   "metaScheduledAt": {
     "message": "排定 {time} 发送（剩 {countdown}）"
+  },
+  "listSeparator": {
+    "message": "、"
+  },
+  "optUsageWarnLevelsLabel": {
+    "message": "通知阈值（%，用逗号分隔）"
+  },
+  "optAutoResetFromLabel": {
+    "message": "时段开始时间"
+  },
+  "optAutoResetToLabel": {
+    "message": "时段结束时间"
+  },
+  "optSimulateMinutesLabel": {
+    "message": "模拟已满的分钟数"
+  },
+  "editorLabel": {
+    "message": "编辑消息内容"
   }
 }

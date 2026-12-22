@@ -191,6 +191,7 @@
       item: {
         text,
         url: location.href,
+        title: CQ.text.conversationTitle(document.title),
         newChatGroup: currentNewChatGroup(),
         attachments: stageIds,
         // 排隊當下選的模型（讀不到就不記）；還原時切回去

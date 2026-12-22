@@ -273,7 +273,7 @@
     if (existing && !alreadyFilled) {
       if (auto) {
         // 先把你的草稿存進佇列（標記為草稿，不會自動送出），確定存好才覆蓋
-        const saved = await bg(MSG.QUEUE_ADD, { item: { text: existing, url: location.href, draft: true } });
+        const saved = await bg(MSG.QUEUE_ADD, { item: { text: existing, url: location.href, title: CQ.text.conversationTitle(document.title), draft: true } });
         if (!saved || !saved.ok) {
           await giveUp(c, 'draft-save-failed');
           return 'stopped';
@@ -590,7 +590,7 @@
     }
     const choice = await CQ.ui.showBar({
       message: t('barAttachFailed'),
-      sub: loaded.files.map((f) => f.name).join('、'),
+      sub: loaded.files.map((f) => f.name).join(t('listSeparator')),
       buttons: [
         {
           id: 'download',

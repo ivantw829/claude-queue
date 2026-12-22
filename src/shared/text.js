@@ -86,6 +86,19 @@
     }
   }
 
+  /**
+   * 從分頁標題取出對話名稱（「對話名稱 - Claude」）；只有網站名稱或空的就回傳 null。
+   * 只用來在 popup 顯示，不寫進 log。
+   */
+  function conversationTitle(docTitle) {
+    const s = String(docTitle || '')
+      .replace(/\s+/g, ' ')
+      .replace(/\s*[-–—|·\\/]\s*Claude\s*$/i, '')
+      .trim()
+      .slice(0, 120);
+    return !s || /^claude$/i.test(s) ? null : s;
+  }
+
   function uuid() {
     if (root.crypto && root.crypto.randomUUID) return root.crypto.randomUUID();
     return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
@@ -137,6 +150,7 @@
     conversationKey,
     urlShape,
     isNewChatUrl,
+    conversationTitle,
     uuid,
     preview
   };

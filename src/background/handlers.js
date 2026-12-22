@@ -22,6 +22,7 @@ const handlers = {
     const newItem = newQueueItem({
       text,
       url: String(item.url || NEW_CHAT_URL),
+      title: cleanTitle(item.title, item.url || NEW_CHAT_URL),
       createdAt: now,
       scheduledAt,
       resetAt: scheduledAt || (Number(item.resetAt) > now ? Number(item.resetAt) : now + TIMING.FALLBACK_RESET_MS),
@@ -579,6 +580,7 @@ const handlers = {
         newQueueItem({
           text: entry.text,
           url: claudeUrlOr(entry.url),
+          title: cleanTitle(entry.title, claudeUrlOr(entry.url)),
           reasons: ['requeued'],
           draft: true,
           model: knownModel(entry.model)

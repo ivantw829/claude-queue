@@ -31,13 +31,16 @@
     const pctEl = el.querySelector('.pct');
     const fill = el.querySelector('.fill');
     const reset = el.querySelector('.reset');
+    const bar = el.querySelector('.bar');
     if (!bucket || bucket.pct == null) {
       pctEl.textContent = '--';
       fill.style.width = '0';
       reset.textContent = '';
+      bar.removeAttribute('aria-valuenow'); // 沒有資料
       return;
     }
     const pct = Math.round(bucket.pct);
+    bar.setAttribute('aria-valuenow', Math.min(100, pct));
     pctEl.textContent = `${pct}%`;
     fill.style.width = `${Math.min(100, pct)}%`;
     fill.classList.toggle('full', pct >= 100);
@@ -114,7 +117,9 @@
     );
   }
 
-  function convLabel(url) {
+  /** 對話名稱；沒記到（舊版排的、新對話）就用網址裡的對話 ID */
+  function convLabel(url, title) {
+    if (title) return title;
     try {
       const u = new URL(url);
       if (CQ.text.isNewChatUrl(url)) return u.pathname.startsWith('/project') ? t('convProject') : t('convNew');
@@ -139,6 +144,28 @@
     return ERROR_KEYS[code] ? t(ERROR_KEYS[code]) : t('errGeneric', { code });
   }
 
+  /**
+   * 重繪會換掉整份清單 → 記下焦點在哪一則的哪個按鈕（或編輯框的游標位置），重繪後放回去。
+   * 移到最上或最下時，剛按的按鈕會變成不能按，焦點改放到另一個方向的按鈕。
+   */
+  function rememberFocus(list) {
+    const el = document.activeElement;
+    const li = el && list.contains(el) ? el.closest('.item') : null;
+    if (!li) return () => {};
+    const { id } = li.dataset;
+    const index = Array.from(li.querySelectorAll('button, a, textarea')).indexOf(el);
+    const caret = el.tagName === 'TEXTAREA' ? [el.selectionStart, el.selectionEnd] : null;
+    return () => {
+      const next = Array.from(list.children).find((x) => x.dataset.id === id);
+      if (!next) return;
+      let target = next.querySelectorAll('button, a, textarea')[index];
+      if (target && target.disabled && target.closest('.move')) target = target.closest('.move').querySelector('button:not(:disabled)');
+      if (!target || target.hidden) return;
+      target.focus();
+      if (caret) target.setSelectionRange(...caret);
+    };
+  }
+
   function renderQueue() {
     const list = document.getElementById('queueList');
     const tpl = document.getElementById('itemTpl');
@@ -155,6 +182,7 @@
       const ta = li.querySelector('.editor');
       if (!ta.hidden) drafts[li.dataset.id] = ta.value;
     });
+    const restoreFocus = rememberFocus(list);
     list.textContent = '';
 
     // 上移／下移：新對話群組整組一起動，所以用區塊的位置決定能不能再移
@@ -171,9 +199,9 @@
       badge.textContent = b.label;
       badge.classList.add(b.cls);
       const conv = li.querySelector('.conv');
-      conv.textContent = convLabel(item.url);
+      conv.textContent = convLabel(item.url, item.title);
       conv.href = item.url;
-      conv.title = item.url;
+      conv.title = item.title ? `${item.title}\n${item.url}` : item.url;
       const MODEL_NAMES = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' };
       if (MODEL_NAMES[item.model]) {
         const modelEl = li.querySelector('.model');
@@ -191,7 +219,7 @@
         files.textContent = t('popupFiles', {
           count: atts.length,
           size: CQ.text.formatBytes(atts.reduce((n, a) => n + (a.size || 0), 0)),
-          names: atts.map((a) => a.name).join('、')
+          names: atts.map((a) => a.name).join(t('listSeparator'))
         });
         files.title = files.textContent;
       }
@@ -246,6 +274,7 @@
       if (editing.has(item.id)) enterEdit(li, item, drafts[item.id]);
       list.appendChild(li);
     }
+    restoreFocus();
   }
 
   // ───────────── 批次操作 ─────────────
@@ -430,7 +459,7 @@
       const li = tpl.content.firstElementChild.cloneNode(true);
       CQ.i18n.applyI18n(li);
       const conv = li.querySelector('.conv');
-      conv.textContent = convLabel(entry.url);
+      conv.textContent = convLabel(entry.url, entry.title);
       conv.href = entry.url;
       li.querySelector('.time').textContent = formatClock(entry.sentAt);
       li.querySelector('.text').textContent = entry.text;
@@ -517,10 +546,12 @@
     }
   }
 
+  let ticks = 0;
   // 每秒只更新倒數文字，不整個重繪（避免打斷編輯）
   function tick() {
     refreshIfStale();
-    if (autoReset) loadAlarm();
+    // 自動重設的 alarm 很少變動，不用每秒查
+    if (autoReset && ++ticks % 15 === 0) loadAlarm();
     renderUsage();
     renderKeepalive();
     document.querySelectorAll('.item .meta').forEach((meta) => {
@@ -632,11 +663,11 @@
           renderQueue();
         }
         if (ns.pollMinutes) pollMs = ns.pollMinutes * 60 * 1000;
-        renderKeepalive();
+        loadAlarm().then(renderKeepalive);
       }
       if (changes[K.KEEPALIVE]) {
         keepalive = changes[K.KEEPALIVE].newValue || null;
-        renderKeepalive();
+        loadAlarm().then(renderKeepalive);
       }
       if (changes[K.UPDATE]) {
         update = changes[K.UPDATE].newValue || null;

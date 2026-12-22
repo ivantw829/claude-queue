@@ -97,7 +97,7 @@
                 </span>
                 <span class="row-ctl">
                   <input type="checkbox" role="switch" id="usageWarn" />
-                  <input type="text" id="usageWarnLevels" class="mono short" inputmode="numeric" maxlength="12" size="8" />
+                  <input type="text" id="usageWarnLevels" data-i18n-label="optUsageWarnLevelsLabel" class="mono short" inputmode="numeric" maxlength="12" size="8" />
                   <span class="unit">%</span>
                 </span>
               </label>
@@ -200,9 +200,9 @@
                 </span>
                 <span class="row-ctl">
                   <input type="checkbox" role="switch" id="autoResetWindow" />
-                  <input type="time" id="autoResetFrom" />
+                  <input type="time" id="autoResetFrom" data-i18n-label="optAutoResetFromLabel" />
                   <span class="unit">–</span>
-                  <input type="time" id="autoResetTo" />
+                  <input type="time" id="autoResetTo" data-i18n-label="optAutoResetToLabel" />
                 </span>
               </label>
 
@@ -265,7 +265,7 @@
                 <span class="row-ctl">
                   <button id="exportData" class="primary" data-i18n="btnExport"></button>
                   <button id="importData" data-i18n="btnImport"></button>
-                  <input type="file" id="importFile" accept="application/json,.json" hidden />
+                  <input type="file" id="importFile" data-i18n-label="btnImport" accept="application/json,.json" hidden />
                 </span>
               </div>
               <div class="row">
@@ -295,7 +295,7 @@
                 </span>
                 <span class="row-ctl">
                   <input type="checkbox" role="switch" id="debugSimulate" />
-                  <input type="number" id="debugSimulateMinutes" min="1" max="600" step="1" />
+                  <input type="number" id="debugSimulateMinutes" data-i18n-label="optSimulateMinutesLabel" min="1" max="600" step="1" />
                   <span class="unit" data-i18n="optMinutes"></span>
                 </span>
               </label>
