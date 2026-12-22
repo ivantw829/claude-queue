@@ -59,7 +59,8 @@
   <!-- Prevent flash of wrong theme -->
   <script>
     (function () {
-      var saved = localStorage.getItem('claude-queue-docs-theme');
+      var saved = null;
+      try { saved = localStorage.getItem('claude-queue-docs-theme'); } catch (e) {}
       var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     })();
@@ -109,7 +110,7 @@
           "height": 630
         },
         "datePublished": "2026-11-25",
-        "dateModified": "2026-12-11",
+        "dateModified": "2026-12-22",
         "author": {
           "@id": "https://ivantw829.github.io/claude-queue/#author"
         }
@@ -121,7 +122,7 @@
         "alternateName": "Claude Queue Chrome Extension",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "Chrome 116+ (macOS, Windows, Linux)",
-        "softwareVersion": "0.8.4",
+        "softwareVersion": "0.9.0",
         "inLanguage": "zh-CN",
         "url": "https://ivantw829.github.io/claude-queue/zh-CN/",
         "downloadUrl": "https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld",
@@ -136,7 +137,7 @@
           "priceCurrency": "CNY"
         },
         "featureList": [
-          "用量未满时零打扰",
+          "用量未满时照常发送",
           "文字与图片/PDF 本地附件排队",
           "额度重置桌面通知与自动填回原对话",
           "可选重置后自动发送（附 3 秒取消倒数）",
@@ -154,7 +155,7 @@
           "@id": "https://ivantw829.github.io/claude-queue/#author"
         },
         "datePublished": "2026-11-25",
-        "dateModified": "2026-12-11",
+        "dateModified": "2026-12-22",
         "isAccessibleForFree": true,
         "sameAs": [
           "https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld",
@@ -189,7 +190,7 @@
             "name": "这会让我多用额度或绕过限制吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "不会。它只是在你被挡的时候把消息存起来，等额度恢复后再通过页面上的发送按钮发送，跟你自己晚点回来粘贴发送完全一样。它不会调用 claude.ai 的聊天 API，也不会重放任何请求。"
+              "text": "不会。扩展程序只是在你被挡下时把消息存起来，等额度恢复后再通过页面上的发送按钮发送，跟你自己晚点回来粘贴发送一样。扩展程序不会调用 claude.ai 的聊天 API，也不会重放任何请求。"
             }
           },
           {
@@ -197,7 +198,7 @@
             "name": "我的消息与附件会被传到哪里？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "哪里都不会。队列文字只存在你 Chrome 的 chrome.storage.local，附件存在扩展程序专属的 IndexedDB，重置后直接通过 claude.ai 页面本身发送。开发者完全不会收到任何你的数据。"
+              "text": "不会传到别的地方。排队的文字只存在你 Chrome 的 chrome.storage.local，附件存在扩展程序专属的 IndexedDB，重置后直接从 claude.ai 页面发送。开发者不会收到你的任何数据。"
             }
           },
           {
@@ -205,7 +206,7 @@
             "name": "可以传文件或图片吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "可以。用量没满时完全正常；用量已满时，你从电脑加入的文件（选择文件、拖放、粘贴图片）会连同文字一起排队，重置后自动加回输入区并等上传完成再发送。Google Drive 等连接的附件则无法保存，会按原本方式处理并提示你。"
+              "text": "可以。用量没满时照常上传，用量已满时，你从电脑加入的文件（选择文件、拖放、粘贴图片）会跟文字一起排队，重置后加回输入区，等上传完成再发送。Google Drive 等连接的附件无法保存，会按原来的方式处理并提示你。"
             }
           },
           {
@@ -213,7 +214,7 @@
             "name": "电脑睡眠或 Chrome 关闭时会怎样？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Chrome 关闭时无法发通知。下次打开 Chrome 时，扩展程序会根据队列自动重建定时任务；如果重置时间已经过了，会立刻检查并通知你。电脑睡眠中错过的定时任务，醒来后也会自动补触发。"
+              "text": "Chrome 关闭时无法发通知。下次打开 Chrome 时，扩展程序会根据队列重建定时任务，如果重置时间已经过了，会立刻检查并通知你。电脑睡眠时错过的定时任务，醒来后也会补上。"
             }
           },
           {
@@ -221,7 +222,7 @@
             "name": "开启“自动发送”安全吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "自动发送默认为关闭，开启前会弹出确认对话框。启用后会在重置时自动打开标签页并填入文字，发送前仍有 3 秒倒数可取消；若原对话已删除或输入框已有草稿，会自动保护草稿或停止发送并发通知。"
+              "text": "自动发送默认关闭，开启前会先弹出确认。开启后会在重置时打开原对话并填入文字，每次发送前有 3 秒可以取消。如果原对话已删除，会停止发送并通知你。输入框里已有草稿时，会先把草稿存进队列。"
             }
           },
           {
@@ -229,7 +230,7 @@
             "name": "支持 Edge、Brave、Arc 吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Brave、Arc 等 Chromium 系浏览器可以直接从 Chrome 应用商店安装；Edge 需要先在扩展页开启“允许来自其他应用商店的扩展”。当前主要在 Google Chrome 116+ 上开发测试，欢迎在 Discord 分享你的使用结果！"
+              "text": "Brave、Arc 等 Chromium 系浏览器可以直接从 Chrome 应用商店安装，Edge 要先在扩展页开启“允许来自其他应用商店的扩展”。开发与测试主要在 Google Chrome 116 以上进行，其他浏览器的使用情况欢迎到 Discord 告诉我们。"
             }
           },
           {
@@ -242,10 +243,10 @@
           },
           {
             "@type": "Question",
-            "name": "支持 Claude 桌面 App、行动版或 Claude Code 吗？",
+            "name": "支持 Claude 桌面 App、移动版或 Claude Code 吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "不支持，只支持 claude.ai 网页版（含 Projects）。支持 Google Chrome 116 以上版本，Edge、Brave、Arc 等 Chromium 系浏览器理论上亦可安装。"
+              "text": "不支持，只能在 claude.ai 网页版（含 Projects）使用。"
             }
           }
         ]
@@ -263,7 +264,7 @@
       <a href="#" class="brand" aria-label="Claude Queue 首页">
         <img src="../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.8.4</span>
+        <span class="version-tag">v0.9.0</span>
       </a>
 
       <nav aria-label="主要导览">
@@ -303,11 +304,11 @@
         <div class="hero-copy">
           <p class="hero-badge">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>非官方社区开源工具 · Manifest V3 · 零依赖</span>
+            <span>非官方社区开源工具 · 免费使用</span>
           </p>
           <h1>claude.ai 用量满了？<br><span class="highlight">先排队</span>，重置后自动提醒发送</h1>
           <p class="hero-lead">
-            刚写完一大段 prompt 却遇到 5 小时或每周额度上限？Claude Queue 会把你的消息与本地附件安全存进队列，等额度重置时立刻通知你并自动填回原对话，不再遗失灵感。
+            刚写完一大段 prompt，却遇到 5 小时或每周用量上限？Claude Queue 会先把消息和附件存在你的电脑里，额度重置后发出通知，点一下就填回原来的对话。
           </p>
 
           <div class="hero-cta">
@@ -317,7 +318,7 @@
           </div>
 
           <div class="hero-meta">
-            <span>100% 本地存储</span>
+            <span>数据只存在本地</span>
             <span>支持图片与 PDF 附件</span>
             <span>MIT 开源授权</span>
             <span>适用 Chrome 116+</span>
@@ -326,7 +327,7 @@
         </div>
 
         <!-- Interactive Live Preview Mockup: browser toolbar + extension popup -->
-        <div class="mockup-wrapper" aria-label="Claude Queue 交互界面预览">
+        <div class="mockup-wrapper" role="group" aria-label="Claude Queue 互动演示">
           <div class="browser-bar" aria-hidden="true">
             <span class="bb-dots"><i></i><i></i><i></i></span>
             <span class="bb-url">claude.ai</span>
@@ -342,7 +343,7 @@
                 <div class="popup-sim-title">
                   <img src="../assets/favicon.svg" alt="" width="20" height="20">
                   <span>Claude Queue</span>
-                  <span class="version-tag">v0.8.4</span>
+                  <span class="version-tag">v0.9.0</span>
                 </div>
                 <span id="sim-status-pill" class="sim-status-pill full">已达上限</span>
               </div>
@@ -369,7 +370,7 @@
 
               <div class="sim-q-label">
                 <span>排队队列</span>
-              <span>1 条消息</span>
+              <span id="sim-queue-count">1 条消息</span>
               </div>
 
               <div id="sim-queue-item" class="sim-q-item">
@@ -385,16 +386,16 @@
                 </div>
               </div>
 
-              <div class="sim-toast">
+              <div class="sim-toast" role="status">
                 <span id="sim-toast-text"><strong>已排入队列：</strong>确认保存成功，将于 18:30 重置后通知你。</span>
               </div>
             </div>
           </div>
 
           <div class="mockup-controls" role="group" aria-label="切换模拟状态">
-            <button type="button" class="sim-btn active" data-sim-state="full">1. 用量已满排队</button>
-            <button type="button" class="sim-btn" data-sim-state="ready">2. 额度已重置</button>
-            <button type="button" class="sim-btn" data-sim-state="sent">3. 确认发送</button>
+            <button type="button" class="sim-btn active" data-sim-state="full" aria-pressed="true">1. 用量已满排队</button>
+            <button type="button" class="sim-btn" data-sim-state="ready" aria-pressed="false">2. 额度已重置</button>
+            <button type="button" class="sim-btn" data-sim-state="sent" aria-pressed="false">3. 确认发送</button>
           </div>
         </div>
       </div>
@@ -404,7 +405,7 @@
     <div class="disclaimer-strip">
       <div class="container disclaimer-inner">
         <span>本工具为<strong>非官方</strong>社区开源项目，与 Anthropic 无隶属、合作或背书关系。“Claude”为 Anthropic 商标，仅用于说明适用网站。</span>
-        <span>本项目由作者提出规格，代码与测试由 Claude Opus 5.5 协作完成。</span>
+        <span>作者提出规格，代码与测试由 Claude Opus 5.5 协作完成，0.9.0 起由 Claude Opus 5.6 接手。</span>
       </div>
     </div>
 
@@ -412,34 +413,34 @@
     <section id="how-it-works" class="section band">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">How It Works</span>
-          <h2>四个步骤，自动化处理用量上限</h2>
-          <p>用量未满时完全零打扰；只有在达到上限时才接手，绝不弄丢你辛苦写好的 prompt。</p>
+          <span class="section-kicker">运作流程</span>
+          <h2>从用量已满到消息发送的四个步骤</h2>
+          <p>用量还没满时，扩展程序不会介入，你照平常的方式使用就好。</p>
         </div>
 
         <ol class="timeline">
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:06</span>
             <h3>照常输入并发送</h3>
-            <p>不需要改变任何使用习惯。用量未满时扩展程序完全不拦截；按 Enter 或发送按钮才会触发检查（完整兼容中文输入法组字）。</p>
+            <p>按 Enter 或发送按钮时才会检查用量，没满就直接发送。用中文输入法选字时按 Enter 不受影响。</p>
           </li>
 
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:06</span>
-            <h3>安全存入本地队列</h3>
-            <p>确认用量已满后，将文字、本地附件与原对话网址存入 Chrome 本地存储空间，<strong>确认保存成功后才清空输入框</strong>。</p>
+            <h3>存进队列</h3>
+            <p>用量已满时，文字、附件与对话网址会存进 Chrome，<strong>确认存好后才清空输入框</strong>。</p>
           </li>
 
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:30<small>:30</small></span>
-            <h3>重置确认与桌面通知</h3>
-            <p>到了预计重置时间（＋30 秒缓冲）自动确认额度是否真的恢复；若尚未重置会每 2 分钟重试，恢复后立刻发送桌面通知。</p>
+            <h3>确认重置并通知</h3>
+            <p>到了重置时间会多等 30 秒再确认额度，还没恢复就每 2 分钟查一次，恢复后发出桌面通知。</p>
           </li>
 
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:31</span>
-            <h3>一键填回或自动发送</h3>
-            <p>点击通知打开原对话、自动填回文字与上传附件，按下确认栏的“发送”即可。也可按需在设置页开启“自动发送”。</p>
+            <h3>填回对话再发送</h3>
+            <p>点击通知会打开原对话，填回文字与附件，按确认栏的“发送”即可。想省下这一步，可以在设置页开启“自动发送”。</p>
           </li>
         </ol>
       </div>
@@ -449,64 +450,64 @@
     <section id="features" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">Features</span>
-          <h2>为重度 claude.ai 用户打造的完整细节</h2>
-          <p>从 ProseMirror 富文本编辑器还原到多标签页防重复锁定，每个边缘情况都仔细处理。</p>
+          <span class="section-kicker">功能</span>
+          <h2>消息和附件都能先排好</h2>
+          <p>所有功能都免费。自动发送、睡前自动重设和页面上的用量显示默认关闭，需要时再到设置页开启。</p>
         </div>
 
         <div class="features-grid">
           <article class="feature-card">
             <span class="ico ico-clip" aria-hidden="true"></span>
-            <h3>文字与本地附件一起排队</h3>
-            <p>从电脑选择文件、拖放或粘贴的图片与 PDF 会存进扩展程序专属 IndexedDB，重置后自动加回输入区并等上传完成才发送，发送后即删除临时文件。</p>
+            <h3>文字和附件一起排队</h3>
+            <p>从电脑选择、拖放或粘贴的图片、PDF 等文件会跟文字一起保存。重置后先重新上传附件，传完才发送消息，发送后就删除保存的文件。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-clock" aria-hidden="true"></span>
-            <h3>精准的重置时间检测</h3>
-            <p>优先读取 claude.ai 用量端点取得精确百分比与重置时间；若端点失败自动切换至页面提示文字解析，并清楚标示是否为“估计”时间。</p>
+            <h3>知道什么时候重置</h3>
+            <p>弹窗会显示会话与每周用量的百分比，以及几点重置。读不到用量数据时，改用页面上的提示文字推算，并标明是“估计”时间。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-moon" aria-hidden="true"></span>
             <h3>睡前自动重设（可选）</h3>
-            <p>5 小时会话归零时，自动在专用对话用 <strong>Haiku／中</strong> 发送一条短消息让下个会话立即开始倒数，早上起床即可连续使用两个会话。</p>
+            <p>会话结束后，自动在专用对话用 <strong>Haiku／中</strong> 发送一条短消息，让下一个 5 小时马上开始倒计时，你早上开始用时就能更早等到下一次重置。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-shield" aria-hidden="true"></span>
-            <h3>严谨的防重复发送机制</h3>
-            <p>Service Worker 以 promise mutex 串行化队列操作，搭配标签页 Claim 锁定与对话消息比对，即使开多个标签页或手动已发送也不会重复发送。</p>
+            <h3>同一条消息不会发两次</h3>
+            <p>开了好几个标签页，或你已经自己发送了同一条消息，都不会重复发送。无法确定是否发送成功时，消息会标成失败请你确认，不会自行重发。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-pen" aria-hidden="true"></span>
-            <h3>原生级输入框还原</h3>
-            <p>专为 claude.ai 的 ProseMirror 编辑器设计，支持多行、空行与长文还原；即使未来界面改版导致填入失败，消息仍安全保留并提供一键复制。</p>
+            <h3>填不回去也不会丢失消息</h3>
+            <p>多行、空行与长文都会照原样填回。如果 claude.ai 改版导致填不进输入框，消息会留在队列里，点一下就能复制。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-bell" aria-hidden="true"></span>
-            <h3>可控的发送模式与更新通知</h3>
-            <p>默认为“桌面通知＋手动确认栏”，自动发送需手动开启且附带 3 秒取消倒数。从 GitHub 安装时每日自动检查一次新版本（可关闭）。</p>
+            <h3>自己决定怎么发</h3>
+            <p>默认是弹出通知，由你按下发送。开启自动发送后，每条发送前仍有 3 秒可以取消，也能把单条消息标成“这条要我确认”。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-chart" aria-hidden="true"></span>
-            <h3>用量快满先提醒</h3>
+            <h3>用量快满时先提醒</h3>
             <p>会话或每周用量超过阈值（默认 80%、95%）时通知一次。工具栏图标与 claude.ai 页面右下角也能显示用量和距离重置的时间，这两项默认关闭。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-list" aria-hidden="true"></span>
-            <h3>队列整理与备份</h3>
-            <p>用 ▲▼ 调整发送顺序，一次重试或清除失败的消息，也能把单条消息标成“这条要我确认”。设置与队列文字可以导出成备份文件，导入的消息一律是草稿。</p>
+            <h3>整理与备份队列</h3>
+            <p>用 ▲▼ 调整发送顺序，失败的消息可以一次重试或清除。设置与排队的文字能导出成备份文件，导入的消息一律是草稿，不会自动发送。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-alarm" aria-hidden="true"></span>
-            <h3>定时发送与记住模型</h3>
-            <p>用量没满时，也能把写好的消息排到指定时间发送。排队时选的模型（Haiku、Sonnet、Opus）会记下来，发送前切回去，新对话页不切换。</p>
+            <h3>定时发送，并记住模型</h3>
+            <p>用量没满时，也能指定时间发送写好的消息。排队时选的模型（Haiku、Sonnet 或 Opus）会记下来，发送前切换回去，新对话页除外。</p>
           </article>
         </div>
       </div>
@@ -516,9 +517,9 @@
     <section id="install" class="section section-alt">
       <div class="container section-grid">
         <div class="section-header">
-          <span class="section-kicker">Installation</span>
-          <h2>从 Chrome 应用商店安装</h2>
-          <p>一键添加到 Chrome，之后由应用商店自动帮你更新。</p>
+          <span class="section-kicker">安装</span>
+          <h2>从 Chrome <span class="nb">应用商店安装</span></h2>
+          <p>点一下就能添加到 Chrome，之后由商店自动更新。</p>
           <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld" class="btn btn-primary" target="_blank" rel="noopener noreferrer">免费安装到 Chrome</a>
         </div>
 
@@ -535,21 +536,21 @@
               <span class="install-step-badge" aria-hidden="true">2</span>
               <div class="install-step-body">
                 <strong>固定图标并刷新 claude.ai</strong>
-                  <p>点 Chrome 右上角拼图图标 🧩 将 Claude Queue 固定 📌 到工具栏，然后<strong>刷新已经打开的 claude.ai 标签页</strong>（<code>⌘R</code> / <code>Ctrl+R</code>），点工具栏图标看到用量百分比即安装成功！</p>
+                  <p>点击 Chrome 右上角的拼图图标，把 Claude Queue 固定到工具栏，再<strong>刷新已经打开的 claude.ai 标签页</strong>（<code>⌘R</code> / <code>Ctrl+R</code>）。点击工具栏图标，看到用量百分比就完成了。</p>
               </div>
             </li>
             <li>
               <span class="install-step-badge" aria-hidden="true">3</span>
               <div class="install-step-body">
                 <strong>之后的更新</strong>
-                  <p>由 Chrome 应用商店自动更新，不需要手动下载。</p>
+                  <p>由 Chrome 应用商店自动更新，不需要手动下载。如果是从 GitHub 安装，扩展程序每天会检查一次新版本并通知你，这项检查可以关闭。</p>
               </div>
             </li>
           </ol>
 
           <div class="callout">
-            <strong>提醒：开启系统桌面通知</strong><br>
-            macOS 请至“系统设置 → 通知 → Google Chrome”开启允许通知（建议将样式设为“提示”）；Windows 请至“设置 → 系统 → 通知”确认 Google Chrome 已开启。完整图文步骤与试用教程请参考 <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">GUIDE.md 新手教程（繁体中文）</a>。
+            <strong>记得允许桌面通知</strong><br>
+            macOS 请到“系统设置 → 通知 → Google Chrome”允许通知，样式建议选“提示”。Windows 请到“设置 → 系统 → 通知”，确认 Google Chrome 已开启。完整图文步骤见 <a href="https://github.com/ivantw829/claude-queue/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">GUIDE.md 新手教程（繁体中文）</a>。
           </div>
         </div>
       </div>
@@ -559,37 +560,37 @@
     <section id="advanced" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">Workflow &amp; Advanced</span>
-          <h2>工具栏状态与高级自动化</h2>
-          <p>一目了然的队列状态指示灯，以及专为高频用户设计的睡前自动重设与自动发送。</p>
+          <span class="section-kicker">进阶</span>
+          <h2>弹窗、状态颜色与自动重设</h2>
+          <p>看工具栏图标就知道队列的状态，要调整消息时再点开弹窗。</p>
         </div>
 
         <div class="two-col">
           <article class="info-card">
-            <h3>弹出窗口与状态指示灯</h3>
-            <p>点击工具栏图标即可随时查看 5 小时 Session 与每周用量百分比、倒数时间与队列列表。每条排队消息都支持<strong>直接编辑文字</strong>、<strong>立即尝试发送</strong>或两段式确认删除。</p>
+            <h3>弹窗与状态颜色</h3>
+            <p>点击工具栏图标可以看到 5 小时会话与每周用量、重置倒计时，以及排队中的消息。每条消息都能<strong>编辑文字</strong>、<strong>立即尝试发送</strong>或删除，删除要点两次确认。</p>
             <p>队列上方可以<strong>定时发送</strong>当前写好的消息，也可以一次重试或清除失败的项目。在设置页开启“保留已发送的消息”后，弹窗会多一个“已发送”区域，列出最近 50 条，可以复制或重新排队。</p>
-            <p>工具栏图标会以数字与颜色实时反映队列状态：</p>
+            <p>工具栏图标用数字与颜色表示队列状态：</p>
             <ul class="status-legend">
               <li class="legend-item">
                 <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge waiting">2</span></span>
-                <span>橙色：等待重置中</span>
+                <span>橙色：等待重置</span>
               </li>
               <li class="legend-item">
                 <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge ready">1</span></span>
-                <span>绿色：额度已恢复可发送</span>
+                <span>绿色：额度已恢复，可以发送</span>
               </li>
               <li class="legend-item">
                 <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge failed">!</span></span>
-                <span>红色：有失败项目需确认</span>
+                <span>红色：有失败的项目要确认</span>
               </li>
             </ul>
-            <p class="note">同一对话排入多条消息时，会按顺序等待 Claude 回复完成后再依次还原下一条。</p>
+            <p class="note">同一个对话排了多条消息时，会等 Claude 回复完再填回下一条，按顺序发送。</p>
           </article>
 
           <article class="info-card">
             <h3>睡前自动重设（可选，默认关闭）</h3>
-            <p>claude.ai 的 5 小时会话需等你发送第一条消息才开始倒数。开启“自动重设”后，会话归零（＋90 秒缓冲）时会在专用对话自动发送一条短消息（默认 <code>Hello World!</code>，并切换为最省额度的 <strong>Haiku／中</strong>），让新周期马上开始倒数。</p>
+            <p>claude.ai 的 5 小时会话从你发送第一条消息才开始倒计时。开启“自动重设”后，会话结束 90 秒后会在专用对话发送一条短消息（默认 <code>Hello World!</code>，并切换到最省额度的 <strong>Haiku／中</strong>），让下一个会话开始倒计时。</p>
 
             <figure class="session-fig">
               <div class="sf-rows">
@@ -603,14 +604,14 @@
                 </div>
               </div>
               <div class="sf-axis" aria-hidden="true"><span style="--s:1">01:00</span><span style="--s:6">06:00</span><span class="sf-wake" style="--s:8">08:00</span><span style="--s:11">11:00</span><span style="--s:13">13:00</span></div>
-              <figcaption>示意：上一个会话 01:00 结束，你 08:00 起床开始用。关闭时要等到 13:00 才重置；开启后 11:00 就重置。</figcaption>
+              <figcaption>示例：上一个会话 01:00 结束，你 08:00 开始用。关闭时要等到 13:00 才重置，开启后 11:00 就重置。</figcaption>
             </figure>
 
             <ul class="check-list">
-              <li>Chrome 需保持打开且 claude.ai 维持登录</li>
-              <li>电脑不可进入睡眠（macOS 可在终端运行 <code>caffeinate -i</code>）</li>
-              <li>若你已用手机发过消息，或队列正自动发送，则不会重复触发</li>
-              <li>连续失败 3 次自动暂停并通知，保护账号安全</li>
+              <li>Chrome 要保持打开，claude.ai 要保持登录</li>
+              <li>电脑不能进入睡眠（macOS 可在终端运行 <code>caffeinate -i</code>）</li>
+              <li>如果你已经用手机发过消息，或队列正在自动发送，就不会再发</li>
+              <li>连续失败 3 次会自动暂停并通知你</li>
               <li>可以限定只在某个时段发送（例如 06:00 到 23:00），每周用量达到设定的百分比就暂停</li>
             </ul>
             <div class="code-copy">
@@ -619,6 +620,17 @@
             </div>
           </article>
         </div>
+
+        <div class="shots">
+          <figure class="shot">
+            <img src="../assets/shots/zh_CN-popup.webp" width="760" height="1400" loading="lazy" decoding="async" alt="Claude Queue 弹窗的实际画面：上方是会话与每周用量条，下方有两条等待重置的消息">
+            <figcaption>弹窗：用量、重置倒计时和排队中的消息</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../assets/shots/zh_CN-options.webp" width="1920" height="1400" loading="lazy" decoding="async" alt="Claude Queue 设置页的实际画面：左侧是分类菜单，右侧是自动发送、记住模型等开关">
+            <figcaption>设置页：自动发送等可选功能都在这里开启</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -626,9 +638,9 @@
     <section id="privacy" class="section section-alt">
       <div class="container section-grid">
         <div class="section-header">
-          <span class="section-kicker">Privacy &amp; Architecture</span>
-          <h2>100% 本地运行，隐私透明可检验</h2>
-          <p>纯 JavaScript 源代码完全公开，没有后端服务器、不追踪、不上传任何你的对话内容。</p>
+          <span class="section-kicker">隐私</span>
+          <h2>数据只存在你的电脑里</h2>
+          <p>源代码全部公开。没有后端服务器，不追踪使用行为，也不上传对话内容。</p>
 
           <figure class="manifest">
             <figcaption>manifest.json</figcaption>
@@ -648,38 +660,38 @@
             <article class="privacy-card">
               <span class="ico ico-lock" aria-hidden="true"></span>
               <div>
-                <h3>全部数据留在本地浏览器</h3>
-              <p>队列文字、用量快照与设置存于 <code>chrome.storage.local</code>，附件存于扩展程序专属 IndexedDB。发送或删除时同步清除。已发送的消息默认不保留，开启“保留已发送的消息”后才会把最近 50 条留在本机。</p>
+                <h3>排队的内容存在浏览器里</h3>
+              <p>排队的文字、对话名称、用量记录与设置存在 <code>chrome.storage.local</code>，附件存在扩展程序专属的 IndexedDB，消息发送或删除后一并清除。已发送的消息默认不保留，开启“保留已发送的消息”后才会把最近 50 条留在本机。</p>
               </div>
             </article>
 
             <article class="privacy-card">
               <span class="ico ico-key" aria-hidden="true"></span>
               <div>
-                <h3>最小必要权限原则</h3>
-              <p>仅要求 <code>storage</code>、<code>alarms</code>、<code>notifications</code> 三项权限，且只在 <code>https://claude.ai/*</code> 运行，不触碰任何其他网站。</p>
+                <h3>只要求必要的权限</h3>
+              <p>只用到 <code>storage</code>、<code>alarms</code>、<code>notifications</code> 三项权限，而且只在 <code>https://claude.ai/*</code> 运行，不会碰其他网站。</p>
               </div>
             </article>
 
             <article class="privacy-card">
               <span class="ico ico-cursor" aria-hidden="true"></span>
               <div>
-                <h3>不伪造请求、不绕过限制</h3>
-              <p>发送一律通过页面上的输入框与发送按钮操作，跟你亲手点击完全一样；不会调用或重放 claude.ai 聊天 API。</p>
+                <h3>不伪造请求，也不绕过限制</h3>
+              <p>发送一律通过页面上的输入框与发送按钮，跟你自己点击一样，不会调用或重放 claude.ai 的聊天 API。</p>
               </div>
             </article>
 
             <article class="privacy-card">
               <span class="ico ico-doc" aria-hidden="true"></span>
               <div>
-                <h3>匿名化 Debug Log</h3>
-              <p>调试日志只记录事件类型、ID、字数与附件大小，<strong>绝不记录消息内容与文件名</strong>。网络请求仅同源 GET 用量与可选的 GitHub 版本号检查。</p>
+                <h3>调试日志不含消息内容</h3>
+              <p>调试日志只有事件类型、ID、字数与附件大小，<strong>不会记下消息内容与文件名</strong>。扩展程序只会向 claude.ai 读取用量，以及向 GitHub 检查新版本，后者只限从 GitHub 安装时，也可以关闭。</p>
               </div>
             </article>
           </div>
 
           <p class="section-foot">
-            想了解完整细节？请参阅 <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md 隐私政策</a> 与 <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md 测试清单</a>。
+            完整说明见 <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md 隐私政策</a>与 <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md 测试清单</a>。
           </p>
         </div>
       </div>
@@ -689,9 +701,9 @@
     <section id="limitations" class="section">
       <div class="container section-grid">
         <div class="section-header">
-          <span class="section-kicker">Transparency</span>
-          <h2>已知限制与维护说明</h2>
-          <p>开源工具讲求诚实透明——以下情况请先了解，遇到 claude.ai 改版时也能快速定位修正。</p>
+          <span class="section-kicker">使用前须知</span>
+          <h2>已知限制</h2>
+          <p>安装前请先看过这些情况。claude.ai 改版后如果功能失效，处理方式在最后一行。</p>
         </div>
 
         <div class="section-body">
@@ -700,7 +712,7 @@
             <thead>
               <tr>
                 <th>项目</th>
-                <th>当前支持状态与处理方式</th>
+                <th>目前的支持与处理方式</th>
               </tr>
             </thead>
             <tbody>
@@ -710,19 +722,23 @@
               </tr>
               <tr>
                 <td><strong>附件类型</strong></td>
-                <td>支持从电脑选择文件、拖放与粘贴的图片／文件（单个文件 ≤ 30MB、最多 20 个、总队列 ≤ 300MB）。Google Drive／GitHub 连接附件与长文字转成的附件无法保存，会按原本方式处理并提示。</td>
+                <td>可以排队的是从电脑选择、拖放或粘贴的图片与文件，单个 30MB 以内、最多 20 个，整个队列合计 300MB 以内。Google Drive、GitHub 连接的附件，以及长文字转成的附件无法保存，这类消息会按原来的方式处理，并弹出提示。</td>
               </tr>
               <tr>
                 <td><strong>纯附件消息</strong></td>
-                <td>只有附件、没有任何文字的消息不会排队（因重复发送检测依赖文字比对）。</td>
+                <td>只有附件、没有文字的消息不会排队，因为要靠比对文字来判断是否重复发送。</td>
               </tr>
               <tr>
                 <td><strong>自动发送前提</strong></td>
-                <td>需 Chrome 维持打开、电脑未睡眠且保持登录；若不符合会在下次打开或唤醒时补检查。自动发送秉持“宁可不送，也不送错对话”原则。</td>
+                <td>Chrome 要开着、电脑没有睡眠，而且 claude.ai 保持登录，否则会等下次打开或唤醒时再检查。没办法确认是正确的对话时就不会发送。</td>
+              </tr>
+              <tr>
+                <td><strong>避免重复发送</strong></td>
+                <td>队列只由后台程序写入。每条消息发送前要先取得发送权，按下发送前再确认一次，并比对对话里是否已有相同文字，其中一项没通过就不发送。</td>
               </tr>
               <tr>
                 <td><strong>claude.ai 界面改版</strong></td>
-                <td>所有 DOM 选择器集中在 <code>src/content/selectors.js</code>，用量解析集中在 <code>src/content/usage.js</code>，改版时易于维护。若失效请开 Debug Log 并至 GitHub Issues 或 Discord 反馈。</td>
+                <td>DOM 选择器集中在 <code>src/content/selectors.js</code>，用量解析集中在 <code>src/content/usage.js</code>。功能失效时，请开启调试日志，再到 GitHub Issues 或 Discord 反馈。</td>
               </tr>
             </tbody>
           </table>
@@ -737,49 +753,49 @@
         <div class="section-header">
           <span class="section-kicker">FAQ</span>
           <h2>常见问题</h2>
-          <p>关于安全性、附件、睡眠状态与兼容性的快速解答。</p>
+          <p>安全性、附件、电脑睡眠与浏览器支持。</p>
         </div>
 
         <div class="faq-list">
           <details class="faq-item" open>
             <summary>这会让我多用额度或绕过限制吗？</summary>
             <div class="faq-body">
-              <p>不会。它只是在你被挡的时候把消息存起来，等额度恢复后再通过页面上的发送按钮发送，跟你自己晚点回来粘贴发送完全一样。它不会调用 claude.ai 的聊天 API，也不会重放任何请求。</p>
+              <p>不会。扩展程序只是在你被挡下时把消息存起来，等额度恢复后再通过页面上的发送按钮发送，跟你自己晚点回来粘贴发送一样。扩展程序不会调用 claude.ai 的聊天 API，也不会重放任何请求。</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>我的消息与附件会被传到哪里？</summary>
             <div class="faq-body">
-              <p>哪里都不会。队列文字只存在你 Chrome 的 <code>chrome.storage.local</code>，附件存在扩展程序专属的 IndexedDB，重置后直接通过 claude.ai 页面本身发送。开发者完全不会收到任何你的数据。</p>
+              <p>不会传到别的地方。排队的文字只存在你 Chrome 的 <code>chrome.storage.local</code>，附件存在扩展程序专属的 IndexedDB，重置后直接从 claude.ai 页面发送。开发者不会收到你的任何数据。</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>可以传文件或图片吗？</summary>
             <div class="faq-body">
-              <p>可以。用量没满时完全正常；用量已满时，你从电脑加入的文件（选择文件、拖放、粘贴图片）会连同文字一起排队，重置后自动加回输入区并等上传完成再发送。Google Drive 等连接的附件则无法保存，会按原本方式处理并提示你。</p>
+              <p>可以。用量没满时照常上传，用量已满时，你从电脑加入的文件（选择文件、拖放、粘贴图片）会跟文字一起排队，重置后加回输入区，等上传完成再发送。Google Drive 等连接的附件无法保存，会按原来的方式处理并提示你。</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>电脑睡眠或 Chrome 关闭时会怎样？</summary>
             <div class="faq-body">
-              <p>Chrome 关闭时无法发通知。下次打开 Chrome 时，扩展程序会根据队列自动重建定时任务；如果重置时间已经过了，会立刻检查并通知你。电脑睡眠中错过的定时任务，醒来后也会自动补触发。</p>
+              <p>Chrome 关闭时无法发通知。下次打开 Chrome 时，扩展程序会根据队列重建定时任务，如果重置时间已经过了，会立刻检查并通知你。电脑睡眠时错过的定时任务，醒来后也会补上。</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>开启“自动发送”安全吗？</summary>
             <div class="faq-body">
-              <p>自动发送默认为关闭，开启前会弹出确认对话框。启用后会在重置时自动打开标签页并填入文字，发送前仍有 3 秒倒数可取消；若原对话已删除或输入框已有草稿，会自动保护草稿或停止发送并发通知。</p>
+              <p>自动发送默认关闭，开启前会先弹出确认。开启后会在重置时打开原对话并填入文字，每次发送前有 3 秒可以取消。如果原对话已删除，会停止发送并通知你。输入框里已有草稿时，会先把草稿存进队列。</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>支持 Edge、Brave、Arc 吗？</summary>
             <div class="faq-body">
-              <p>Brave、Arc 等 Chromium 系浏览器可以直接从 Chrome 应用商店安装；Edge 需要先在扩展页开启“允许来自其他应用商店的扩展”。当前主要在 Google Chrome 116+ 上开发测试，欢迎在 Discord 分享你的使用结果！</p>
+              <p>Brave、Arc 等 Chromium 系浏览器可以直接从 Chrome 应用商店安装，Edge 要先在扩展页开启“允许来自其他应用商店的扩展”。开发与测试主要在 Google Chrome 116 以上进行，其他浏览器的使用情况欢迎到 Discord 告诉我们。</p>
             </div>
           </details>
           <details class="faq-item">
@@ -789,9 +805,9 @@
             </div>
           </details>
           <details class="faq-item">
-            <summary>支持 Claude 桌面 App、行动版或 Claude Code 吗？</summary>
+            <summary>支持 Claude 桌面 App、移动版或 Claude Code 吗？</summary>
             <div class="faq-body">
-              <p>不支持，只支持 claude.ai 网页版（含 Projects）。支持 Google Chrome 116 以上版本，Edge、Brave、Arc 等 Chromium 系浏览器理论上亦可安装。</p>
+              <p>不支持，只能在 claude.ai 网页版（含 Projects）使用。</p>
             </div>
           </details>
         </div>
@@ -803,7 +819,7 @@
         <div class="cta-banner">
           <h2>觉得 Claude Queue 好用吗？</h2>
           <p>
-            Claude Queue 免费开源，所有功能都不需要付费。如果它帮你省下了守着重置时间的工夫，欢迎赞助作者，支持后续的维护与更新。
+            Claude Queue 免费开源，没有付费功能。如果它帮你省下守着重置时间的工夫，欢迎赞助作者，支持后续的维护与更新。
           </p>
           <div class="cta-actions">
             <a href="https://me.asdtw.org/sponsor" class="btn btn-primary" target="_blank" rel="noopener noreferrer">赞助作者</a>
@@ -816,9 +832,9 @@
     <section class="section band">
       <div class="container">
         <div class="cta-banner">
-          <h2>加入社区，或一起让 Claude Queue 更好</h2>
+          <h2>反馈问题或参与开发</h2>
           <p>
-            遇到 claude.ai 改版、想提议新功能、帮忙翻译其他语言，或单纯想分享用法，都欢迎加入 Discord 交流群或到 GitHub 开 Issue / PR！
+            发现 claude.ai 改版、想建议新功能、帮忙翻译或分享用法，都欢迎加入 Discord 交流群，或到 GitHub 开 Issue 或 PR。
           </p>
           <div class="cta-actions">
             <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-primary" target="_blank" rel="noopener noreferrer">加入 Discord 交流群</a>

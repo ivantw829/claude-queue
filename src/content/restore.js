@@ -273,7 +273,7 @@
     if (existing && !alreadyFilled) {
       if (auto) {
         // 先把你的草稿存進佇列（標記為草稿，不會自動送出），確定存好才覆蓋
-        const saved = await bg(MSG.QUEUE_ADD, { item: { text: existing, url: location.href, draft: true } });
+        const saved = await bg(MSG.QUEUE_ADD, { item: { text: existing, url: location.href, title: CQ.text.conversationTitle(document.title), draft: true } });
         if (!saved || !saved.ok) {
           await giveUp(c, 'draft-save-failed');
           return 'stopped';
@@ -421,7 +421,8 @@
   async function doSend(c) {
     const { item } = c;
 
-    // 1. 聊天室守門（取得 claim 前）
+    // 1. 聊天室守門，並等附件上傳完成（可能要兩分鐘，所以在取得鎖定之前等，鎖定才不會等到逾時）
+    if (!c.navigated && inTargetConversation(c) && !(await attachmentsAllowSend(c))) return 'stopped';
     if (c.navigated || !inTargetConversation(c)) {
       await handleNavigatedAway(c);
       return 'stopped';
@@ -458,10 +459,20 @@
       return 'stopped';
     }
 
-    // 4b. 附件：上傳要完成；自動模式還要確認數量沒少（少了就不送）
-    if (!(await attachmentsAllowSend(c))) return 'stopped';
+    // 4b. 附件再確認一次：上傳要完成；自動模式還要確認數量沒少（少了就不送）
+    if (!(await attachmentsAllowSend(c, TIMING.ATTACH_RECHECK_WAIT_MS))) return 'stopped';
 
-    // 5. 聊天室守門（按下送出前的最後一刻）
+    // 5. 鎖定還在自己手上才能送。前面的步驟可能拖過鎖定時限，那時別的分頁可能已經接手
+    const renewed = await bg(MSG.QUEUE_CLAIM_RENEW, { id: item.id, token: c.token });
+    if (!renewed || !renewed.ok) {
+      log.warn('claim lost before sending', { id: item.id, answered: !!renewed });
+      if (renewed) c.token = null;
+      else await release(c, 'ready');
+      CQ.ui.toast(t('toastClaimRejected'), { kind: 'warn' });
+      return 'stopped';
+    }
+
+    // 6. 聊天室守門（按下送出前的最後一刻；這之後到按下送出之間沒有其他等待）
     if (c.navigated || !inTargetConversation(c)) {
       await handleNavigatedAway(c);
       return 'stopped';
@@ -579,7 +590,7 @@
     }
     const choice = await CQ.ui.showBar({
       message: t('barAttachFailed'),
-      sub: loaded.files.map((f) => f.name).join('、'),
+      sub: loaded.files.map((f) => f.name).join(t('listSeparator')),
       buttons: [
         {
           id: 'download',
@@ -604,9 +615,10 @@
   }
 
   /** 送出前的附件檢查。回傳 true 代表可以送出 */
-  async function attachmentsAllowSend(c) {
-    const end = Date.now() + TIMING.ATTACH_UPLOAD_WAIT_MS;
-    while (CQ.attachments.uploading() && Date.now() < end) await sleep(300);
+  async function attachmentsAllowSend(c, waitMs = TIMING.ATTACH_UPLOAD_WAIT_MS) {
+    const end = Date.now() + waitMs;
+    while (CQ.attachments.uploading() && !c.navigated && Date.now() < end) await sleep(300);
+    if (c.navigated) return true; // 已離開原對話，由呼叫端的聊天室守門處理
     const stillUploading = CQ.attachments.uploading();
     const missing = c.expectedFiles != null && CQ.attachments.count() < c.expectedFiles;
     if (!stillUploading && !(c.mode === 'auto' && missing)) return true;
@@ -712,7 +724,11 @@
         CQ.ui.toast(t('toastWaitingForResponse'), { kind: 'info' });
         await CQ.sender.waitForGenerationDone();
         const next = await bg(MSG.RESTORE_NEXT, { url: location.href });
-        if (next && next.item && start(next.item, next.mode || c.mode)) return;
+        if (next && next.item) {
+          if (start(next.item, next.mode || c.mode)) return;
+          // 這個分頁剛好開始處理別的項目 → 還回去，等它結束再輪到
+          if (getCurrentId() !== next.item.id) await bg(MSG.QUEUE_RELEASE, { id: next.item.id, status: 'ready' });
+        }
       }
       await bg(MSG.RESTORE_DONE, {});
     } catch (e) {

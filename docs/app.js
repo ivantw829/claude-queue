@@ -2,6 +2,21 @@
   'use strict';
 
   // 0. Language: page language, switcher and "also available in" banner
+  // 瀏覽器封鎖網站資料時，存取 localStorage 會直接丟錯，頁面其他功能要照常運作
+  const store = {
+    get(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    set(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {}
+    },
+  };
   const LANG_KEY = 'claude-queue-docs-lang';
   const LANG_BANNER_KEY = 'claude-queue-docs-lang-banner-dismissed';
   const htmlLang = (document.documentElement.lang || '').toLowerCase();
@@ -21,6 +36,7 @@
       banner: '這份教學也有繁體中文版。',
       bannerGo: '切換到繁體中文',
       bannerClose: '關閉',
+      queueCount: ['0 則訊息', '1 則訊息'],
     },
     'zh-CN': {
       toLight: '切换到浅色模式',
@@ -29,6 +45,7 @@
       banner: '这份教程也有简体中文版。',
       bannerGo: '切换到简体中文',
       bannerClose: '关闭',
+      queueCount: ['0 条消息', '1 条消息'],
     },
     en: {
       toLight: 'Switch to light mode',
@@ -37,6 +54,7 @@
       banner: 'This guide is also available in English.',
       bannerGo: 'Read in English',
       bannerClose: 'Close',
+      queueCount: ['0 messages', '1 message'],
     },
     ja: {
       toLight: 'ライトモードに切り替え',
@@ -45,6 +63,7 @@
       banner: 'このガイドには日本語版もあります。',
       bannerGo: '日本語で読む',
       bannerClose: '閉じる',
+      queueCount: ['0 件', '1 件'],
     },
   };
   const T = STR[LANG];
@@ -52,10 +71,7 @@
   const langSelect = document.getElementById('lang-select');
   if (langSelect) {
     langSelect.addEventListener('change', () => {
-      const opt = langSelect.selectedOptions[0];
-      try {
-        localStorage.setItem(LANG_KEY, opt.dataset.lang);
-      } catch {}
+      store.set(LANG_KEY, langSelect.selectedOptions[0].dataset.lang);
       window.location.href = langSelect.value + window.location.hash;
     });
   }
@@ -72,12 +88,8 @@
   }
   (function langBanner() {
     if (!langSelect) return;
-    let chosen = null;
-    let dismissed = null;
-    try {
-      chosen = localStorage.getItem(LANG_KEY);
-      dismissed = localStorage.getItem(LANG_BANNER_KEY);
-    } catch {}
+    const chosen = store.get(LANG_KEY);
+    const dismissed = store.get(LANG_BANNER_KEY);
     const want = preferredLang();
     if (chosen || dismissed === want || want === LANG) return;
     const opt = Array.from(langSelect.options).find((o) => o.dataset.lang === want);
@@ -93,9 +105,7 @@
     go.textContent = s.bannerGo;
     go.addEventListener('click', (e) => {
       e.preventDefault();
-      try {
-        localStorage.setItem(LANG_KEY, want);
-      } catch {}
+      store.set(LANG_KEY, want);
       window.location.href = opt.value + window.location.hash;
     });
     const close = document.createElement('button');
@@ -104,13 +114,14 @@
     close.setAttribute('aria-label', s.bannerClose);
     close.textContent = '×';
     close.addEventListener('click', () => {
-      try {
-        localStorage.setItem(LANG_BANNER_KEY, want);
-      } catch {}
+      store.set(LANG_BANNER_KEY, want);
       bar.remove();
     });
     bar.append(text, go, close);
-    document.body.prepend(bar);
+    // 固定在畫面下方，不把內容往下推。放在跳至主要內容的連結後面，鍵盤很快就能走到
+    const skip = document.querySelector('.skip-link');
+    if (skip) skip.after(bar);
+    else document.body.prepend(bar);
   })();
 
   // 1. Theme Toggle (Light / Dark with system preference fallback)
@@ -119,7 +130,7 @@
   const THEME_KEY = 'claude-queue-docs-theme';
 
   function getPreferredTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
+    const saved = store.get(THEME_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
@@ -138,7 +149,7 @@
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(THEME_KEY, next);
+      store.set(THEME_KEY, next);
       applyTheme(next);
     });
   }
@@ -147,15 +158,18 @@
   const menuBtn = document.getElementById('mobile-menu-btn');
   const navLinks = document.getElementById('nav-links');
   if (menuBtn && navLinks) {
-    menuBtn.addEventListener('click', () => {
-      const isOpen = navLinks.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', String(isOpen));
-    });
+    const setMenu = (open) => {
+      navLinks.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+    };
+    menuBtn.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
     navLinks.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        navLinks.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', () => setMenu(false));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !navLinks.classList.contains('open')) return;
+      setMenu(false);
+      menuBtn.focus();
     });
   }
 
@@ -170,6 +184,7 @@
   const simActionBtn = document.getElementById('sim-action-btn');
   const simToastText = document.getElementById('sim-toast-text');
   const simTbBadge = document.getElementById('sim-tb-badge');
+  const simQueueCount = document.getElementById('sim-queue-count');
 
   const SIM_TEXT = {
     'zh-TW': {
@@ -207,7 +222,11 @@
   function setSimState(stateKey) {
     const s = SIM_STATES[stateKey];
     if (!s) return;
-    simBtns.forEach((b) => b.classList.toggle('active', b.dataset.simState === stateKey));
+    simBtns.forEach((b) => {
+      const on = b.dataset.simState === stateKey;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
     if (simStatusPill) {
       simStatusPill.textContent = s.pillText;
       simStatusPill.className = s.pillClass;
@@ -231,6 +250,7 @@
     if (simToastText) simToastText.innerHTML = s.toast;
     // 工具列圖示上的數字：等待中橘色、可送出綠色、送完就消失
     if (simTbBadge) simTbBadge.className = s.tbClass;
+    if (simQueueCount) simQueueCount.textContent = T.queueCount[stateKey === 'sent' ? 0 : 1];
   }
 
   simBtns.forEach((btn) => {

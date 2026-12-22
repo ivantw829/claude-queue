@@ -40,7 +40,8 @@
 
   <script>
     (function () {
-      var saved = localStorage.getItem('claude-queue-docs-theme');
+      var saved = null;
+      try { saved = localStorage.getItem('claude-queue-docs-theme'); } catch (e) {}
       var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     })();
@@ -55,7 +56,7 @@
       <a href="../" class="brand" aria-label="Claude Queue home">
         <img src="../../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.8.4</span>
+        <span class="version-tag">v0.9.0</span>
       </a>
 
       <nav aria-label="Main navigation">
@@ -101,10 +102,24 @@
         </div>
 
         <div class="section-body">
+          <article class="release" id="v0.9.0">
+            <h3 class="release-version"><a href="#v0.9.0">v0.9.0</a></h3>
+            <time class="release-date" datetime="2026-12-22">December 22, 2026</time>
+            <span class="release-latest">Latest</span>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">New</span><p>Queued messages show the name of their conversation instead of only an ID. The name comes from the tab title and stays on your computer. Messages queued before this update still show the ID.</p></li>
+              <li><span class="release-kind kind-fixed">Fixed</span><p>With auto-send on and several messages ready at once, the next one could start before the first one’s tab had loaded, leaving the first one unsent in the queue. Messages are now handled one at a time. If a tab doesn’t load properly it is opened once more, and you’re notified if that fails too.</p></li>
+              <li><span class="release-kind kind-fixed">Fixed</span><p>A notice such as “approaching your limit” on claude.ai could be mistaken for the limit itself and stop your message. It now goes out as usual.</p></li>
+              <li><span class="release-kind kind-fixed">Fixed</span><p>While a long attachment upload was running, another tab could take over the same message. It is now confirmed again right before sending, and not sent if that can’t be confirmed, so it doesn’t go out twice.</p></li>
+              <li><span class="release-kind kind-improved">Improved</span><p>Buttons, fields and usage bars in the popup and settings now have labels in your interface language that screen readers can announce. After reordering with the keyboard, focus stays on the same button.</p></li>
+              <li><span class="release-kind kind-improved">Improved</span><p>Changing the queue no longer reads the contents of every attachment, so a queue with many files is lighter to handle.</p></li>
+              <li><span class="release-kind kind-improved">Improved</span><p>The guide site is easier to read and now shows real screenshots of the popup and settings page.</p></li>
+            </ul>
+          </article>
+
           <article class="release" id="v0.8.4">
             <h3 class="release-version"><a href="#v0.8.4">v0.8.4</a></h3>
             <time class="release-date" datetime="2026-12-11">December 11, 2026</time>
-            <span class="release-latest">Latest</span>
             <ul class="release-list">
               <li><span class="release-kind kind-new">New</span><p>The settings page’s Usage history section has a new Weekly usage table: the highest usage and when the limit was reached for each of the last 12 weeks, with the week that has not reset yet tagged “this week”. Ten minutes before the weekly reset, an open claude.ai tab is asked for usage once more, so the week’s final number is recorded more accurately. Like the session history, it is numbers only and stays on your computer.</p></li>
             </ul>

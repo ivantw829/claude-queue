@@ -1,16 +1,17 @@
 # Chrome Web Store 上架資料
 
-這份文件整理「開發人員主控台」表單需要填的所有文字與數值，照抄貼上即可。最後更新：2026-12-11。
+這份文件整理「開發人員主控台」表單需要填的所有文字與數值，照抄貼上即可。最後更新：2026-12-22。
 
-## 這次要上傳的：0.8.4（2026-12-11）
+## 這次要上傳的：0.9.0（2026-12-22）
 
 商店頁面：<https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld>
 
-0.8.4 在設定頁「用量統計」加了「每週用量」表格（最近 12 週每週的最高用量與碰到上限的時間），並在每週重置前 10 分鐘向已開著的 claude.ai 分頁再查一次用量。沒有新增權限（排程用的是原本就有的 `alarms`），不會自己開分頁，也沒有新的網路請求，紀錄只有數字、只存在本機，跟原本的工作階段統計一樣，所以**說明文字、單一用途、權限理由、資料使用揭露都不用改**。
+0.9.0 修正自動送出時漏掉訊息、「快到上限」的提醒被當成用量已滿，以及上傳很久時可能重複送出的問題。佇列改為顯示對話名稱（取自分頁標題，只存在本機）。沒有新增權限，也沒有新的網路請求，所以**單一用途、權限理由都不用改，資料使用揭露的勾選也不變**。隱私權政策已補上對話名稱，網址不變。
 
-1. 開[開發人員主控台](https://chrome.google.com/webstore/devconsole) → Claude Queue →「套件」→「上傳新套件」，選 `dist/claude-queue-0.8.4.zip`
-2. 0.8.2 的螢幕截圖如果還沒上傳，「商店資訊」→ 螢幕截圖：加入 `store/screenshots/<語言>/2-popup.png` 與 `4-options.png`（設定頁截圖裡看不到「用量統計」區塊，不必重拍）
-3. 其他欄位不動，按「送審」
+1. 開[開發人員主控台](https://chrome.google.com/webstore/devconsole) → Claude Queue →「套件」→「上傳新套件」，選 `dist/claude-queue-0.9.0.zip`
+2. 「商店資訊」→ 螢幕截圖：用 `store/screenshots/<語言>/2-popup.png` 與 `4-options.png` 換掉舊的（小視窗現在會顯示對話名稱）
+3. 「商店資訊」→ 詳細描述：貼上第 4 節的文字（只改了開發模型那一句）
+4. 其他欄位不動，按「送審」
 
 ## 0. 打包上傳檔
 
@@ -27,7 +28,7 @@ zip 只含 `manifest.json`、`_locales/`、`icons/`、`src/`、`LICENSE`。在�
 | 名稱 | Claude Queue |
 | 類別 (Category) | Productivity（生產力工具） |
 | 語言 (Language) | 介面支援 English、繁體中文、简体中文、日本語（`_locales`），商店說明可分別填入各語言 |
-| 版本 | 0.8.4（照 `manifest.json`） |
+| 版本 | 0.9.0（照 `manifest.json`） |
 
 ## 2. 單一用途說明（Single purpose）
 
@@ -107,7 +108,7 @@ https://github.com/ivantw829/claude-queue
 新手教學：
 https://ivantw829.github.io/claude-queue/
 
-本專案由 Anthropic 的 Claude（Opus 5.5）在 Claude Code 中開發，作者提供需求規格。
+本專案由 Anthropic 的 Claude 在 Claude Code 中開發（0.8.4 以前是 Opus 5.5，0.9.0 起是 Opus 5.6），作者提供需求規格。
 
 【問題回報與建議】
 請到 GitHub Issues，或加入 Discord：
@@ -160,7 +161,7 @@ https://github.com/ivantw829/claude-queue
 Getting started guide:
 https://ivantw829.github.io/claude-queue/en/
 
-This project was built by Anthropic's Claude (Opus 5.5) in Claude Code, from requirements provided by the author.
+This project was built by Anthropic's Claude in Claude Code (Opus 5.5 up to 0.8.4, Opus 5.6 from 0.9.0), from requirements provided by the author.
 
 FEEDBACK
 Use GitHub Issues, or join the Discord:
@@ -204,7 +205,7 @@ CWS 的隱私權頁籤會問是否收集以下類別資料。因為本擴充功�
 - 健康資訊：否
 - 財務與付款資訊：否
 - 身分驗證資訊（密碼等）：否
-- 個人通訊內容：否（訊息文字只存在本機 `chrome.storage.local`、附件只存在擴充功能的本機 IndexedDB，不會被傳送出裝置；重置後是透過 claude.ai 頁面本身送出，等同使用者自己操作。使用者開啟「保留已送出的訊息」時，最近 50 則的文字同樣只留在本機；匯出的備份檔由使用者自己存到電腦上，擴充功能不會傳送它）
+- 個人通訊內容：否（訊息文字與對話名稱只存在本機 `chrome.storage.local`、附件只存在擴充功能的本機 IndexedDB，不會被傳送出裝置；重置後是透過 claude.ai 頁面本身送出，等同使用者自己操作。使用者開啟「保留已送出的訊息」時，最近 50 則的文字同樣只留在本機；匯出的備份檔由使用者自己存到電腦上，擴充功能不會傳送它）
 - 網站內容：否
 - 使用者活動（瀏覽紀錄、點擊等）：否
 - 網站使用紀錄：否

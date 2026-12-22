@@ -376,7 +376,7 @@
       version: chrome.runtime.getManifest().version,
       exportedAt: new Date().toISOString(),
       settings: CQ.settings.normalize(data[K.SETTINGS]),
-      // 只匯出文字、對話網址與模型；附件不含在內
+      // 只匯出文字、對話網址與模型；附件與對話名稱不含在內
       queue: (data[K.QUEUE] || [])
         .filter((i) => !i.keepalive && i.status !== 'sent')
         .map((i) => ({ text: i.text, url: i.url, createdAt: i.createdAt, model: i.model || null }))

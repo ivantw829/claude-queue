@@ -431,6 +431,9 @@
   "reasonDuplicate": {
     "message": "会話に同じ内容がすでにあり、送信済みかもしれません"
   },
+  "reasonNotPickedUp": {
+    "message": "会話ページの読み込みが完了しませんでした"
+  },
   "reasonNewChatUrl": {
     "message": "新しい会話の URL を取得できません。別の会話に送らないよう停止しました"
   },
@@ -970,5 +973,23 @@
   },
   "metaScheduledAt": {
     "message": "{time} に送信予約（残り {countdown}）"
+  },
+  "listSeparator": {
+    "message": "、"
+  },
+  "optUsageWarnLevelsLabel": {
+    "message": "通知するしきい値（%、カンマ区切り）"
+  },
+  "optAutoResetFromLabel": {
+    "message": "時間帯の開始"
+  },
+  "optAutoResetToLabel": {
+    "message": "時間帯の終了"
+  },
+  "optSimulateMinutesLabel": {
+    "message": "上限到達をシミュレートする分数"
+  },
+  "editorLabel": {
+    "message": "メッセージを編集"
   }
 }

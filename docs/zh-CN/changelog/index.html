@@ -40,7 +40,8 @@
 
   <script>
     (function () {
-      var saved = localStorage.getItem('claude-queue-docs-theme');
+      var saved = null;
+      try { saved = localStorage.getItem('claude-queue-docs-theme'); } catch (e) {}
       var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     })();
@@ -55,7 +56,7 @@
       <a href="../" class="brand" aria-label="Claude Queue 首页">
         <img src="../../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.8.4</span>
+        <span class="version-tag">v0.9.0</span>
       </a>
 
       <nav aria-label="主要导览">
@@ -101,10 +102,24 @@
         </div>
 
         <div class="section-body">
+          <article class="release" id="v0.9.0">
+            <h3 class="release-version"><a href="#v0.9.0">v0.9.0</a></h3>
+            <time class="release-date" datetime="2026-12-22">2026 年 12 月 22 日</time>
+            <span class="release-latest">最新</span>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新功能</span><p>队列里的消息会显示所属对话的名称，不再只有一串 ID。名称取自标签页标题，只存在你的电脑上，更新前就排好的消息仍显示 ID。</p></li>
+              <li><span class="release-kind kind-fixed">修复</span><p>开着自动发送、额度一恢复有好几条消息要发时，第一条的标签页还没加载就可能换下一条，使第一条留在队列里没有发送。现在一次只处理一条，标签页没有顺利加载时会重开一次，仍然失败就通知你。</p></li>
+              <li><span class="release-kind kind-fixed">修复</span><p>claude.ai 显示“快到上限”这类提醒时，可能被误认成用量已满而拦下消息，现在会照常发送。</p></li>
+              <li><span class="release-kind kind-fixed">修复</span><p>附件上传很久时，其他标签页可能接手同一条消息。现在按下发送前会再确认一次，无法确认就不发送，避免重复发送。</p></li>
+              <li><span class="release-kind kind-improved">改进</span><p>弹窗和设置页的按钮、输入框与用量条都加上了你界面语言的说明，屏幕阅读器可以读出来。用键盘调整顺序后，焦点会留在原来的按钮上。</p></li>
+              <li><span class="release-kind kind-improved">改进</span><p>队列变动时不再读出所有附件的内容，附件很多时负担比较小。</p></li>
+              <li><span class="release-kind kind-improved">改进</span><p>说明网站改写得更好读，加上弹窗与设置页的实际画面。</p></li>
+            </ul>
+          </article>
+
           <article class="release" id="v0.8.4">
             <h3 class="release-version"><a href="#v0.8.4">v0.8.4</a></h3>
             <time class="release-date" datetime="2026-12-11">2026 年 12 月 11 日</time>
-            <span class="release-latest">最新</span>
             <ul class="release-list">
               <li><span class="release-kind kind-new">新功能</span><p>设置页的“用量统计”多了“每周用量”表格，列出最近 12 周每周的最高用量与碰到上限的时间，还没重置的这一周会标“本周”。每周重置前 10 分钟，如果有开着的 claude.ai 标签页，会再抓一次用量，让这周最后的数字记得更准。和会话的统计一样只记数字，只存在你的电脑上。</p></li>
             </ul>

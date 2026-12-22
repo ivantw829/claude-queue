@@ -431,6 +431,9 @@
   "reasonDuplicate": {
     "message": "對話中已有相同內容，可能已經送出過"
   },
+  "reasonNotPickedUp": {
+    "message": "對話頁面沒有載入完成"
+  },
   "reasonNewChatUrl": {
     "message": "無法取得新對話的網址，為避免送到別的對話已停止"
   },
@@ -970,5 +973,23 @@
   },
   "metaScheduledAt": {
     "message": "排定 {time} 送出（剩 {countdown}）"
+  },
+  "listSeparator": {
+    "message": "、"
+  },
+  "optUsageWarnLevelsLabel": {
+    "message": "通知門檻（%，用逗號分隔）"
+  },
+  "optAutoResetFromLabel": {
+    "message": "時段開始時間"
+  },
+  "optAutoResetToLabel": {
+    "message": "時段結束時間"
+  },
+  "optSimulateMinutesLabel": {
+    "message": "模擬已滿的分鐘數"
+  },
+  "editorLabel": {
+    "message": "編輯訊息內容"
   }
 }

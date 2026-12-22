@@ -32,11 +32,29 @@
     FAILED: 'failed' // 送出失敗或中斷，需要使用者處理
   });
 
+  // 失敗原因代碼 → 顯示文字的 i18n key（通知與 popup 共用）。沒列到的用 reasonGeneric
+  CQ.FAIL_REASON_KEYS = Object.freeze({
+    'conversation-missing': 'reasonConversationMissing',
+    'send-button-unavailable': 'reasonSendButton',
+    'not-sent': 'reasonNotSent',
+    uncertain: 'reasonUncertain',
+    'fill-failed': 'reasonFillFailed',
+    'editor-missing': 'reasonEditor',
+    'stale-limit': 'reasonStaleLimit',
+    duplicate: 'reasonDuplicate',
+    'new-chat-url-unknown': 'reasonNewChatUrl',
+    'attach-failed': 'reasonAttachFailed',
+    'attachments-missing': 'reasonAttachmentsMissing',
+    'composer-has-attachments': 'reasonComposerHasAttachments',
+    'not-picked-up': 'reasonNotPickedUp'
+  });
+
   CQ.ALARMS = Object.freeze({
     RESET_CHECK: 'cq-reset-check',
     KEEPALIVE: 'cq-keepalive', // 自動重設：工作階段結束後檢查並送出訊息
     UPDATE_CHECK: 'cq-update-check', // 每天檢查一次 GitHub 上有沒有新版本
     BADGE: 'cq-badge', // 徽章顯示倒數時，每分鐘更新一次
+    AUTO_NEXT: 'cq-auto-next', // 自動送出：補做還沒輪到、或沒有分頁領取的項目
     WEEKLY_SNAPSHOT: 'cq-weekly-snapshot' // 每週重置前補抓一次用量，記下當週最後的數字
   });
 
@@ -58,6 +76,8 @@
     RESTORE_CHECK_DELAYS_MS: [1500, 5000, 10000], // 頁面載入後領取還原工作的時間點
     ATTACH_APPEAR_WAIT_MS: 5000, // 加入附件後等附件卡片出現（逾時改用拖放）
     ATTACH_UPLOAD_WAIT_MS: 2 * 60 * 1000, // 等附件上傳完成
+    ATTACH_RECHECK_WAIT_MS: 5000, // 取得送出鎖定後再確認一次附件，最多等這麼久
+    AUTO_NEXT_DELAY_MS: 60 * 1000, // 自動送出還有項目沒處理時，隔多久檢查一次
     KEEPALIVE_BUFFER_MS: 90 * 1000, // 工作階段結束後再等 90 秒（比佇列的重置檢查晚，讓排隊的訊息先送）
     KEEPALIVE_COOLDOWN_MS: 10 * 60 * 1000, // 自動重設兩次嘗試之間的最短間隔
     SESSION_LENGTH_MS: 5 * 60 * 60 * 1000, // 工作階段長度（API 沒給結束時間時用來估計）
@@ -92,6 +112,7 @@
     QUEUE_MOVE: 'queue:move', // popup：把項目往上或往下移一格
     QUEUE_TRY_NOW: 'queue:tryNow',
     QUEUE_CLAIM: 'queue:claim',
+    QUEUE_CLAIM_RENEW: 'queue:claimRenew', // 按下送出前：確認鎖定還在自己手上並延長
     QUEUE_MARK_SENT: 'queue:markSent',
     QUEUE_MARK_FAILED: 'queue:markFailed',
     QUEUE_RELEASE: 'queue:release',

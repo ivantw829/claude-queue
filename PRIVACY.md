@@ -1,6 +1,6 @@
 # Claude Queue 隱私權政策 / Privacy Policy
 
-最後更新 / Last updated：2026-12-09
+最後更新 / Last updated：2026-12-22
 
 > 本頁同時提供繁體中文與英文版本，供 Chrome Web Store 審核與使用者參考。
 > This page provides both Traditional Chinese and English versions for Chrome Web Store review and user reference.
@@ -24,10 +24,11 @@ Claude Queue 是一個非官方的社群 Chrome 擴充功能，用於 claude.ai 
 | 資料 | 用途 | 儲存位置 |
 |---|---|---|
 | 你排入佇列的訊息文字 | 額度重置後自動填回輸入框 | 本機 `chrome.storage.local` |
+| 排隊時那個對話的名稱與網址 | 在佇列清單顯示訊息屬於哪個對話，額度重置後開啟原對話 | 本機 `chrome.storage.local`；訊息送出或刪除時一併刪除（開啟「保留已送出的訊息」時會跟著紀錄保留） |
 | 你排入佇列的訊息附件（檔案內容、檔名、類型、大小） | 額度重置後透過 claude.ai 頁面的上傳按鈕加回輸入框 | 本機擴充功能的 IndexedDB；訊息送出或刪除時一併刪除 |
 | claude.ai 回報的用量百分比與重置時間 | 顯示用量條、判斷何時可以送出 | 本機 `chrome.storage.local` |
 | 已送出的訊息文字（**預設不保留**，要你在設定頁開啟「保留已送出的訊息」） | 讓你複製或重新排隊最近送出的訊息 | 本機 `chrome.storage.local`，最多 50 則；關掉設定就刪除 |
-| 用量統計（每個工作階段的最高用量百分比、碰到上限的時間） | 在設定頁顯示最近的用量紀錄；**只有數字** | 本機 `chrome.storage.local`，約兩週 |
+| 用量統計（每個工作階段與每週的最高用量百分比、碰到上限的時間） | 在設定頁顯示最近的用量紀錄；**只有數字** | 本機 `chrome.storage.local`，工作階段約兩週、每週用量 12 週 |
 | 你的設定（是否自動送出、通知開關、輪詢頻率等） | 記住你的偏好 | 本機 `chrome.storage.local` |
 | 除錯紀錄（事件名稱、項目 id、文字長度、狀態） | 協助你自行除錯；**不含訊息內容** | 本機 `chrome.storage.local`，最多 500 筆，可在設定頁清除 |
 
@@ -54,7 +55,7 @@ Claude Queue 是一個非官方的社群 Chrome 擴充功能，用於 claude.ai 
 - 設定頁提供「清除所有資料」，會立即刪除佇列、快照、設定與除錯紀錄。
 - 移除擴充功能會刪除 Chrome 為它保留的所有本機資料。
 - 你可以隨時在佇列中編輯或刪除個別項目。
-- 設定頁的「匯出備份」會把設定與佇列訊息的文字存成你電腦上的檔案（不含附件）。這個檔案由你自己保管，擴充功能不會把它傳到任何地方。
+- 設定頁的「匯出備份」會把設定與佇列訊息的文字存成你電腦上的檔案（不含附件與對話名稱）。這個檔案由你自己保管，擴充功能不會把它傳到任何地方。
 
 ### 政策異動
 
@@ -79,8 +80,11 @@ The extension stores the following, locally on your own browser device, using Ch
 | Data | Purpose | Where it's stored |
 |---|---|---|
 | The text of messages you queue | Auto-filled back into the composer after your quota resets | Local `chrome.storage.local` |
+| The name and URL of the conversation a queued message belongs to | Shown in the queue list; used to reopen the original conversation after your quota resets | Local `chrome.storage.local`; deleted when the message is sent or removed (kept with the sent-message history if you turn that on) |
 | Files attached to messages you queue (content, name, type, size) | Re-attached through claude.ai's own upload control after your quota resets | The extension's local IndexedDB; deleted when the message is sent or removed |
 | Usage percentages and reset times reported by claude.ai | Shown in the usage bar; used to decide when sending is allowed | Local `chrome.storage.local` |
+| The text of sent messages (**off by default**; you turn on "Keep sent messages" in settings) | Lets you copy or re-queue recently sent messages | Local `chrome.storage.local`, up to 50 messages; deleted when you turn the setting off |
+| Usage history (highest usage percentage and the time the limit was reached, per session and per week) | Shown on the options page; **numbers only** | Local `chrome.storage.local`; about two weeks of sessions and 12 weeks |
 | Your settings (auto-send toggle, notification toggle, polling interval, etc.) | Remembers your preferences | Local `chrome.storage.local` |
 | Debug log (event name, item id, text length, status) | Lets you debug issues yourself; **never includes message content** | Local `chrome.storage.local`, capped at 500 entries, clearable from the options page |
 
@@ -107,6 +111,7 @@ The extension stores the following, locally on your own browser device, using Ch
 - The options page has a "clear all data" action that immediately deletes the queue, usage snapshot, settings, and debug log.
 - Removing the extension deletes all local data Chrome kept for it.
 - You can edit or delete individual queued items at any time.
+- "Export backup" on the options page saves your settings and the text of queued messages to a file on your computer (no attachments or conversation names). You keep that file; the extension never sends it anywhere.
 
 ### Changes to this policy
 

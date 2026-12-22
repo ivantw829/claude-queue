@@ -59,7 +59,8 @@
   <!-- Prevent flash of wrong theme -->
   <script>
     (function () {
-      var saved = localStorage.getItem('claude-queue-docs-theme');
+      var saved = null;
+      try { saved = localStorage.getItem('claude-queue-docs-theme'); } catch (e) {}
       var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     })();
@@ -109,7 +110,7 @@
           "height": 630
         },
         "datePublished": "2026-11-25",
-        "dateModified": "2026-12-11",
+        "dateModified": "2026-12-22",
         "author": {
           "@id": "https://ivantw829.github.io/claude-queue/#author"
         }
@@ -121,7 +122,7 @@
         "alternateName": "Claude Queue Chrome Extension",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "Chrome 116+ (macOS, Windows, Linux)",
-        "softwareVersion": "0.8.4",
+        "softwareVersion": "0.9.0",
         "inLanguage": "ja",
         "url": "https://ivantw829.github.io/claude-queue/ja/",
         "downloadUrl": "https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld",
@@ -136,7 +137,7 @@
           "priceCurrency": "JPY"
         },
         "featureList": [
-          "使用量に余裕があるときは何もしない",
+          "使用量に余裕があるときはそのまま送信",
           "テキストと画像・PDF のローカル添付ファイルをキューに保存",
           "リセット時のデスクトップ通知と元の会話への復元",
           "リセット後の自動送信（3 秒のキャンセル用カウントダウン付き、任意）",
@@ -154,7 +155,7 @@
           "@id": "https://ivantw829.github.io/claude-queue/#author"
         },
         "datePublished": "2026-11-25",
-        "dateModified": "2026-12-11",
+        "dateModified": "2026-12-22",
         "isAccessibleForFree": true,
         "sameAs": [
           "https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld",
@@ -189,7 +190,7 @@
             "name": "使用量が増えたり、制限を回避したりしますか？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "いいえ。ブロックされたときにメッセージを保存し、使用量が戻ったらページ上の送信ボタンから送るだけです。あとで自分で貼り付けて送信するのとまったく同じです。claude.ai のチャット API を呼び出したり、リクエストを再送したりすることはありません。"
+              "text": "いいえ。上限で送信できないときにメッセージを保存し、使用量が戻ったらページ上の送信ボタンから送るだけです。あとで自分で貼り付けて送信するのと同じです。claude.ai のチャット API を呼び出したり、リクエストを再送したりすることはありません。"
             }
           },
           {
@@ -197,7 +198,7 @@
             "name": "メッセージや添付ファイルはどこに送られますか？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "どこにも送られません。キューのテキストはあなたの Chrome の chrome.storage.local に、添付ファイルは拡張機能専用の IndexedDB にだけ保存され、リセット後は claude.ai のページ自体から送信されます。開発者があなたのデータを受け取ることは一切ありません。"
+              "text": "ほかの場所には送られません。キューのテキストはあなたの Chrome の chrome.storage.local に、添付ファイルは拡張機能専用の IndexedDB にだけ保存され、リセット後は claude.ai のページから送信されます。開発者があなたのデータを受け取ることはありません。"
             }
           },
           {
@@ -205,7 +206,7 @@
             "name": "ファイルや画像も送れますか？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "はい。使用量に余裕があるときは普段どおりです。上限のときは、パソコンから追加したファイル（ファイル選択、ドラッグ＆ドロップ、画像の貼り付け）がテキストと一緒にキューに入り、リセット後に入力欄へ戻してアップロード完了を待ってから送信します。Google Drive などの連携ファイルは保存できないため、通知のうえ通常どおり処理します。"
+              "text": "はい。使用量に余裕があるときは普段どおりアップロードされます。上限のときは、パソコンから追加したファイル（ファイル選択、ドラッグ＆ドロップ、画像の貼り付け）がテキストと一緒にキューに入り、リセット後に入力欄へ戻してアップロード完了を待ってから送信します。Google Drive などの連携ファイルは保存できないため、通知のうえ通常どおり処理します。"
             }
           },
           {
@@ -221,7 +222,7 @@
             "name": "「自動送信」をオンにしても安全ですか？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "自動送信は初期設定でオフになっており、オンにする前に確認ダイアログが表示されます。オンにすると、リセット時にタブを自動で開いてテキストを入力しますが、送信前に 3 秒のカウントダウンがありキャンセルできます。元の会話が削除されていたり入力欄に下書きがあったりした場合は、下書きを保護するか送信を止めて通知します。"
+              "text": "自動送信は初期設定ではオフで、オンにする前に確認が表示されます。オンにすると、リセット時に元の会話を開いてテキストを入力し、送信前に毎回 3 秒間キャンセルできます。元の会話が削除されていた場合は、送信を止めて通知します。入力欄に下書きがあった場合は、先に下書きをキューへ保存します。"
             }
           },
           {
@@ -229,7 +230,7 @@
             "name": "Edge、Brave、Arc に対応していますか？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Brave や Arc などの Chromium 系ブラウザは Chrome ウェブストアから直接インストールできます。Edge では先に拡張機能ページで「他のストアからの拡張機能を許可する」をオンにしてください。開発とテストは主に Google Chrome 116 以降で行っています。使ってみた結果をぜひ Discord で教えてください！"
+              "text": "Brave や Arc などの Chromium 系ブラウザは、Chrome ウェブストアから直接インストールできます。Edge では先に拡張機能ページで「他のストアからの拡張機能を許可する」をオンにしてください。開発とテストは主に Google Chrome 116 以降で行っています。ほかのブラウザで使ってみた結果は、ぜひ Discord で教えてください。"
             }
           },
           {
@@ -245,7 +246,7 @@
             "name": "Claude デスクトップアプリ、モバイル版、Claude Code に対応していますか？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "対応していません。claude.ai のウェブ版（Projects を含む）のみです。Google Chrome 116 以降に対応し、Edge、Brave、Arc などの Chromium 系ブラウザでも理論上はインストールできます。"
+              "text": "対応していません。使えるのは claude.ai のウェブ版（Projects を含む）だけです。"
             }
           }
         ]
@@ -263,7 +264,7 @@
       <a href="#" class="brand" aria-label="Claude Queue ホーム">
         <img src="../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.8.4</span>
+        <span class="version-tag">v0.9.0</span>
       </a>
 
       <nav aria-label="メインナビゲーション">
@@ -303,11 +304,11 @@
         <div class="hero-copy">
           <p class="hero-badge">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>非公式コミュニティのオープンソース · Manifest V3 · 依存ゼロ</span>
+            <span>非公式コミュニティのオープンソース · 無料</span>
           </p>
           <h1>claude.ai が上限に？<br><span class="highlight">まずキューへ</span>、リセット後に送信をお知らせ</h1>
           <p class="hero-lead">
-            長いプロンプトを書き終えたのに 5 時間や週間の上限に当たってしまった？Claude Queue がメッセージとローカルの添付ファイルを安全にキューへ保存し、リセットされた瞬間に通知して元の会話へ復元します。せっかくのアイデアを失いません。
+            書き終えた長いプロンプトが、5 時間または週間の上限に達していて送れないことがあります。Claude Queue はメッセージと添付ファイルをパソコン内に保存し、リセット後に通知します。通知をクリックすると、元の会話の入力欄に戻ります。
           </p>
 
           <div class="hero-cta">
@@ -317,7 +318,7 @@
           </div>
 
           <div class="hero-meta">
-            <span>100% ローカル保存</span>
+            <span>データは端末内だけに保存</span>
             <span>画像と PDF の添付に対応</span>
             <span>MIT ライセンス</span>
             <span>Chrome 116 以降</span>
@@ -326,7 +327,7 @@
         </div>
 
         <!-- Interactive Live Preview Mockup: browser toolbar + extension popup -->
-        <div class="mockup-wrapper" aria-label="Claude Queue のインタラクティブなプレビュー">
+        <div class="mockup-wrapper" role="group" aria-label="Claude Queue のインタラクティブなデモ">
           <div class="browser-bar" aria-hidden="true">
             <span class="bb-dots"><i></i><i></i><i></i></span>
             <span class="bb-url">claude.ai</span>
@@ -342,7 +343,7 @@
                 <div class="popup-sim-title">
                   <img src="../assets/favicon.svg" alt="" width="20" height="20">
                   <span>Claude Queue</span>
-                  <span class="version-tag">v0.8.4</span>
+                  <span class="version-tag">v0.9.0</span>
                 </div>
                 <span id="sim-status-pill" class="sim-status-pill full">上限に到達</span>
               </div>
@@ -369,7 +370,7 @@
 
               <div class="sim-q-label">
                 <span>キュー</span>
-              <span>1 件</span>
+              <span id="sim-queue-count">1 件</span>
               </div>
 
               <div id="sim-queue-item" class="sim-q-item">
@@ -385,16 +386,16 @@
                 </div>
               </div>
 
-              <div class="sim-toast">
+              <div class="sim-toast" role="status">
                 <span id="sim-toast-text"><strong>キューに追加：</strong>保存を確認しました。18:30 のリセット後にお知らせします。</span>
               </div>
             </div>
           </div>
 
           <div class="mockup-controls" role="group" aria-label="デモの状態を切り替え">
-            <button type="button" class="sim-btn active" data-sim-state="full">1. 上限でキューへ</button>
-            <button type="button" class="sim-btn" data-sim-state="ready">2. リセット完了</button>
-            <button type="button" class="sim-btn" data-sim-state="sent">3. 送信</button>
+            <button type="button" class="sim-btn active" data-sim-state="full" aria-pressed="true">1. 上限でキューへ</button>
+            <button type="button" class="sim-btn" data-sim-state="ready" aria-pressed="false">2. リセット完了</button>
+            <button type="button" class="sim-btn" data-sim-state="sent" aria-pressed="false">3. 送信</button>
           </div>
         </div>
       </div>
@@ -404,7 +405,7 @@
     <div class="disclaimer-strip">
       <div class="container disclaimer-inner">
         <span>このツールは<strong>非公式</strong>のコミュニティによるオープンソースプロジェクトで、Anthropic とは提携・協力・承認の関係にありません。「Claude」は Anthropic の商標で、対応サイトの説明にのみ使用しています。</span>
-        <span>仕様は作者が考え、コードとテストは Claude Opus 5.5 との共同作業で作られました。</span>
+        <span>仕様は作者が考え、コードとテストは Claude Opus 5.5 との共同作業で作られました。0.9.0 からは Claude Opus 5.6 が引き継いでいます。</span>
       </div>
     </div>
 
@@ -412,34 +413,34 @@
     <section id="how-it-works" class="section band">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">How It Works</span>
-          <h2>4 つのステップで使用量上限を自動処理</h2>
-          <p>使用量に余裕があるときは一切干渉せず、上限に達したときだけ引き継ぎます。苦労して書いたプロンプトを失うことはありません。</p>
+          <span class="section-kicker">使い方の流れ</span>
+          <h2>上限に達してから送信するまでの 4 ステップ</h2>
+          <p>使用量に余裕があるときは何もしません。いつもどおりに使えます。</p>
         </div>
 
         <ol class="timeline">
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:06</span>
             <h3>いつもどおり入力して送信</h3>
-            <p>使い方を変える必要はありません。使用量に余裕があるときは何も止めず、Enter か送信ボタンを押したときだけ確認します（日本語入力の変換中も問題ありません）。</p>
+            <p>使用量を確認するのは、Enter か送信ボタンを押したときだけです。余裕があればそのまま送信します。日本語入力の変換確定で押した Enter には反応しません。</p>
           </li>
 
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:06</span>
-            <h3>ローカルのキューに安全に保存</h3>
-            <p>上限を確認すると、テキスト、ローカルの添付ファイル、元の会話の URL を Chrome のローカルストレージに保存し、<strong>保存の成功を確認してから入力欄を空にします</strong>。</p>
+            <h3>キューに保存</h3>
+            <p>上限に達している場合は、テキスト、添付ファイル、会話の URL を Chrome 内に保存します。<strong>保存できたことを確認してから入力欄を空にします</strong>。</p>
           </li>
 
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:30<small>:30</small></span>
-            <h3>リセットの確認とデスクトップ通知</h3>
-            <p>リセット予定時刻（＋30 秒の余裕）になると、本当に使用量が戻ったかを自動で確認します。まだなら 2 分ごとに再試行し、戻ったらすぐデスクトップ通知を出します。</p>
+            <h3>リセットを確認して通知</h3>
+            <p>リセット時刻から 30 秒待って使用量を確認します。まだ戻っていなければ 2 分ごとに確認し、戻ったらデスクトップ通知を出します。</p>
           </li>
 
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:31</span>
-            <h3>ワンクリックで復元、または自動送信</h3>
-            <p>通知をクリックすると元の会話が開き、テキストと添付ファイルが自動で戻ります。確認バーの「送信」を押すだけです。設定ページで「自動送信」をオンにすることもできます。</p>
+            <h3>元の会話に戻して送信</h3>
+            <p>通知をクリックすると元の会話が開き、テキストと添付ファイルが入ります。確認バーの「送信」を押せば完了です。この操作も省きたい場合は、設定ページで「自動送信」をオンにできます。</p>
           </li>
         </ol>
       </div>
@@ -449,64 +450,64 @@
     <section id="features" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">Features</span>
-          <h2>claude.ai のヘビーユーザーのための細やかな作り込み</h2>
-          <p>ProseMirror リッチテキストエディタへの復元から、複数タブでの重複送信防止まで、あらゆるエッジケースに対応しています。</p>
+          <span class="section-kicker">機能</span>
+          <h2>メッセージも添付ファイルも送信時刻も、先に準備</h2>
+          <p>すべての機能を無料で使えます。自動送信、就寝中の自動リセット、ページ上の使用量表示は初期設定ではオフで、必要なときに設定ページでオンにします。</p>
         </div>
 
         <div class="features-grid">
           <article class="feature-card">
             <span class="ico ico-clip" aria-hidden="true"></span>
-            <h3>テキストとローカル添付ファイルをまとめてキューへ</h3>
-            <p>パソコンから選択・ドラッグ・貼り付けした画像や PDF は拡張機能専用の IndexedDB に保存されます。リセット後に入力欄へ戻し、アップロード完了を待ってから送信。送信後は一時保存を削除します。</p>
+            <h3>テキストと添付ファイルをまとめて保存</h3>
+            <p>パソコンから選択・ドラッグ・貼り付けした画像や PDF などのファイルを、テキストと一緒に保存します。リセット後は先に添付ファイルをアップロードし、完了してからメッセージを送信します。保存したファイルは送信後に削除します。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-clock" aria-hidden="true"></span>
-            <h3>正確なリセット時刻の検出</h3>
-            <p>まず claude.ai の使用量エンドポイントから正確な割合とリセット時刻を読み取ります。失敗した場合はページの表示テキストの解析に切り替え、「推定」時刻であることをはっきり示します。</p>
+            <h3>リセット時刻がわかる</h3>
+            <p>ポップアップに、セッションと週間の使用率とリセット時刻を表示します。使用量データを読み取れないときはページの表示から時刻を推測し、「推定」と表示します。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-moon" aria-hidden="true"></span>
             <h3>就寝中の自動リセット（任意）</h3>
-            <p>5 時間セッションが終わると、専用の会話で <strong>Haiku／中</strong> を使って短いメッセージを自動送信し、次のセッションのカウントダウンをすぐ始めます。朝起きたら 2 つのセッションを続けて使えます。</p>
+            <p>セッションが終わると、専用の会話で <strong>Haiku／中</strong> を使って短いメッセージを自動送信し、次の 5 時間のカウントダウンをすぐ始めます。朝から使い始めたとき、次のリセットが早く来ます。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-shield" aria-hidden="true"></span>
-            <h3>厳密な重複送信の防止</h3>
-            <p>Service Worker が promise mutex でキュー操作を直列化し、タブごとの Claim ロックと会話内メッセージの照合を組み合わせます。複数のタブを開いていても、手動で送信済みでも、二重送信はしません。</p>
+            <h3>同じメッセージを二重に送らない</h3>
+            <p>複数のタブを開いていても、自分で同じメッセージを送信済みでも、重ねて送信しません。送信できたか判断できないときは失敗として表示し、自動で再送はしません。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-pen" aria-hidden="true"></span>
-            <h3>ネイティブ並みの入力欄復元</h3>
-            <p>claude.ai の ProseMirror エディタ向けに設計し、複数行・空行・長文の復元に対応。将来の画面変更で入力に失敗しても、メッセージは安全に残り、ワンクリックでコピーできます。</p>
+            <h3>復元に失敗してもメッセージは残る</h3>
+            <p>改行、空行、長文も元のまま入力し直します。claude.ai の画面変更で入力できなくなった場合も、メッセージはキューに残り、ワンクリックでコピーできます。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-bell" aria-hidden="true"></span>
-            <h3>選べる送信モードと更新通知</h3>
-            <p>初期設定は「デスクトップ通知＋手動の確認バー」。自動送信は手動でオンにする必要があり、3 秒のキャンセル用カウントダウン付きです。GitHub からインストールした場合は 1 日 1 回新しいバージョンを確認します（オフにできます）。</p>
+            <h3>送り方は自分で選べる</h3>
+            <p>初期設定では通知が届き、送信ボタンは自分で押します。自動送信をオンにしても、送信前に 3 秒間はキャンセルできます。1 件だけ「これは確認する」にすることもできます。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-chart" aria-hidden="true"></span>
             <h3>上限に近づいたら通知</h3>
-            <p>セッションまたは週間の使用量がしきい値（初期値 80%、95%）を超えると 1 回通知します。ツールバーのバッジと claude.ai ページ右下のラベルにも使用量とリセットまでの時間を表示できます（どちらも初期設定はオフ）。</p>
+            <p>セッションまたは週間の使用量がしきい値（初期値 80%、95%）を超えると 1 回通知します。ツールバーのバッジと claude.ai ページ右下のラベルにも、使用量とリセットまでの時間を表示できます（どちらも初期設定はオフ）。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-list" aria-hidden="true"></span>
             <h3>キューの整理とバックアップ</h3>
-            <p>▲▼ で送信順を入れ替え、失敗したメッセージをまとめて再試行または削除できます。1 件だけ「これは確認する」にすることもできます。設定とキューのテキストはバックアップとして書き出せ、読み込んだメッセージは必ず下書きになります。</p>
+            <p>▲▼ で送信順を入れ替え、失敗したメッセージをまとめて再試行または削除できます。設定とキューのテキストはバックアップとして書き出せます。読み込んだメッセージは必ず下書きになり、自動送信されません。</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-alarm" aria-hidden="true"></span>
             <h3>時刻指定の送信とモデルの記憶</h3>
-            <p>使用量に余裕があるときでも、入力したメッセージを指定した時刻に送信するようキューに入れられます。キューに入れたときのモデル（Haiku、Sonnet、Opus）を記憶し、送信前に切り替えます（新しい会話のページでは切り替えません）。</p>
+            <p>使用量に余裕があるときも、入力したメッセージの送信時刻を指定できます。キューに入れたときのモデル（Haiku、Sonnet、Opus）を記憶し、送信前に切り替えます（新しい会話のページを除く）。</p>
           </article>
         </div>
       </div>
@@ -516,9 +517,9 @@
     <section id="install" class="section section-alt">
       <div class="container section-grid">
         <div class="section-header">
-          <span class="section-kicker">Installation</span>
+          <span class="section-kicker">インストール</span>
           <h2>Chrome ウェブストアからインストール</h2>
-          <p>ワンクリックで Chrome に追加でき、更新はウェブストアが自動で行います。</p>
+          <p>ワンクリックで Chrome に追加でき、その後はストアが自動で更新します。</p>
           <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Chrome に無料でインストール</a>
         </div>
 
@@ -535,14 +536,14 @@
               <span class="install-step-badge" aria-hidden="true">2</span>
               <div class="install-step-body">
                 <strong>アイコンを固定して claude.ai を再読み込み</strong>
-                  <p>Chrome 右上のパズルアイコン 🧩 から Claude Queue を固定 📌 し、<strong>すでに開いている claude.ai のタブを再読み込み</strong>（<code>⌘R</code> / <code>Ctrl+R</code>）します。ツールバーのアイコンに使用率が表示されれば成功です！</p>
+                  <p>Chrome 右上のパズルアイコンから Claude Queue をツールバーに固定し、<strong>すでに開いている claude.ai のタブを再読み込み</strong>（<code>⌘R</code> / <code>Ctrl+R</code>）します。ツールバーのアイコンをクリックして使用率が表示されれば完了です。</p>
               </div>
             </li>
             <li>
               <span class="install-step-badge" aria-hidden="true">3</span>
               <div class="install-step-body">
                 <strong>以降の更新</strong>
-                  <p>Chrome ウェブストアが自動で更新するため、手動でダウンロードする必要はありません。</p>
+                  <p>Chrome ウェブストアが自動で更新するため、手動でダウンロードする必要はありません。GitHub からインストールした場合は、1 日 1 回新しいバージョンを確認してお知らせします（オフにできます）。</p>
               </div>
             </li>
           </ol>
@@ -559,17 +560,17 @@
     <section id="advanced" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">Workflow &amp; Advanced</span>
-          <h2>ツールバーの状態表示と高度な自動化</h2>
-          <p>キューの状態がひと目でわかる表示と、ヘビーユーザー向けの就寝中の自動リセット・自動送信。</p>
+          <span class="section-kicker">応用</span>
+          <h2>ポップアップ、状態の色、自動リセット</h2>
+          <p>キューの状態はツールバーのアイコンでわかります。メッセージを変更したいときにポップアップを開いてください。</p>
         </div>
 
         <div class="two-col">
           <article class="info-card">
             <h3>ポップアップと状態の色</h3>
-            <p>ツールバーのアイコンをクリックすれば、5 時間セッションと週間の使用量、カウントダウン、キューの一覧をいつでも確認できます。キューの各メッセージは<strong>テキストを直接編集</strong>、<strong>今すぐ送信を試す</strong>、2 段階の確認で削除ができます。</p>
+            <p>ツールバーのアイコンをクリックすると、5 時間セッションと週間の使用量、リセットまでのカウントダウン、キューのメッセージを確認できます。各メッセージは<strong>テキストの編集</strong>、<strong>今すぐ送信を試す</strong>、削除（2 回押して確定）ができます。</p>
             <p>キューの上では、入力したメッセージを<strong>時刻を指定して送信</strong>したり、失敗した項目をまとめて再試行または削除したりできます。設定で「送信済みメッセージの本文を保持」をオンにすると、ポップアップに「送信済み」の欄が加わり、直近 50 件をコピーしたりキューに入れ直したりできます。</p>
-            <p>ツールバーのアイコンは数字と色でキューの状態を表示します：</p>
+            <p>ツールバーのアイコンは、数字と色でキューの状態を表します。</p>
             <ul class="status-legend">
               <li class="legend-item">
                 <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge waiting">2</span></span>
@@ -577,19 +578,19 @@
               </li>
               <li class="legend-item">
                 <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge ready">1</span></span>
-                <span>緑：使用量が戻り送信可能</span>
+                <span>緑：使用量が戻り、送信可能</span>
               </li>
               <li class="legend-item">
                 <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge failed">!</span></span>
                 <span>赤：失敗した項目の確認が必要</span>
               </li>
             </ul>
-            <p class="note">同じ会話に複数のメッセージがキューに入っている場合は、Claude の応答が終わるのを待ってから順番に次を復元します。</p>
+            <p class="note">同じ会話に複数のメッセージがある場合は、Claude の応答が終わってから、順番に次のメッセージを入力します。</p>
           </article>
 
           <article class="info-card">
             <h3>就寝中の自動リセット（任意、初期設定はオフ）</h3>
-            <p>claude.ai の 5 時間セッションは、最初のメッセージを送ったときにカウントダウンが始まります。「自動リセット」をオンにすると、セッション終了時（＋90 秒の余裕）に専用の会話で短いメッセージ（初期値 <code>Hello World!</code>、最も使用量の少ない <strong>Haiku／中</strong> に切り替え）を自動送信し、新しいサイクルをすぐ始めます。</p>
+            <p>claude.ai の 5 時間セッションは、最初のメッセージを送ったときにカウントダウンが始まります。「自動リセット」をオンにすると、セッション終了の 90 秒後に専用の会話で短いメッセージ（初期値 <code>Hello World!</code>、最も使用量の少ない <strong>Haiku／中</strong> に切り替え）を送信し、次のセッションのカウントダウンを始めます。</p>
 
             <figure class="session-fig">
               <div class="sf-rows">
@@ -607,9 +608,9 @@
             </figure>
 
             <ul class="check-list">
-              <li>Chrome を開いたままにし、claude.ai にログインしたままにする</li>
+              <li>Chrome を開いたままにし、claude.ai にログインしておく</li>
               <li>パソコンをスリープさせない（macOS はターミナルで <code>caffeinate -i</code> を実行）</li>
-              <li>スマートフォンからすでに送信した場合や、キューが自動送信中の場合は重ねて送信しない</li>
+              <li>スマートフォンからすでに送信した場合や、キューが自動送信中の場合は送信しない</li>
               <li>3 回続けて失敗すると一時停止して通知</li>
               <li>送信する時間帯を限定でき（例：06:00〜23:00）、週間使用量が設定した割合に達すると一時停止</li>
             </ul>
@@ -619,6 +620,17 @@
             </div>
           </article>
         </div>
+
+        <div class="shots">
+          <figure class="shot">
+            <img src="../assets/shots/ja-popup.webp" width="760" height="1400" loading="lazy" decoding="async" alt="Claude Queue のポップアップの実際の画面。上にセッションと週間の使用量バー、下にリセット待ちのメッセージが 2 件ある">
+            <figcaption>ポップアップ：使用量、カウントダウン、キューのメッセージ</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../assets/shots/ja-options.webp" width="1920" height="1400" loading="lazy" decoding="async" alt="Claude Queue の設定ページの実際の画面。左に項目のメニュー、右に自動送信やモデルの記憶などのスイッチがある">
+            <figcaption>設定ページ：自動送信などの任意機能はここでオンにします</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -626,9 +638,9 @@
     <section id="privacy" class="section section-alt">
       <div class="container section-grid">
         <div class="section-header">
-          <span class="section-kicker">Privacy &amp; Architecture</span>
-          <h2>100% ローカル動作、透明で検証可能</h2>
-          <p>JavaScript のソースコードはすべて公開。バックエンドサーバーなし、トラッキングなし、会話内容のアップロードもありません。</p>
+          <span class="section-kicker">プライバシー</span>
+          <h2>データはパソコンの中だけに保存</h2>
+          <p>ソースコードはすべて公開しています。バックエンドサーバーはなく、利用状況の追跡も会話内容のアップロードもしません。</p>
 
           <figure class="manifest">
             <figcaption>manifest.json</figcaption>
@@ -648,16 +660,16 @@
             <article class="privacy-card">
               <span class="ico ico-lock" aria-hidden="true"></span>
               <div>
-                <h3>データはすべてブラウザ内に</h3>
-              <p>キューのテキスト、使用量のスナップショット、設定は <code>chrome.storage.local</code> に、添付ファイルは拡張機能専用の IndexedDB に保存されます。送信または削除と同時に消去されます。送信済みメッセージは初期設定では保持されず、「送信済みメッセージの本文を保持」をオンにした場合だけ直近 50 件が端末に残ります。</p>
+                <h3>キューの内容はブラウザ内に保存</h3>
+              <p>キューのテキスト、会話名、使用量の記録、設定は <code>chrome.storage.local</code> に、添付ファイルは拡張機能専用の IndexedDB に保存します。メッセージは送信または削除すると消去されます。送信済みメッセージは初期設定では残らず、「送信済みメッセージの本文を保持」をオンにした場合だけ直近 50 件が端末に残ります。</p>
               </div>
             </article>
 
             <article class="privacy-card">
               <span class="ico ico-key" aria-hidden="true"></span>
               <div>
-                <h3>必要最小限の権限</h3>
-              <p>要求する権限は <code>storage</code>、<code>alarms</code>、<code>notifications</code> の 3 つだけ。動作するのは <code>https://claude.ai/*</code> のみで、ほかのサイトには触れません。</p>
+                <h3>必要な権限だけを要求</h3>
+              <p>使用する権限は <code>storage</code>、<code>alarms</code>、<code>notifications</code> の 3 つです。動作するのは <code>https://claude.ai/*</code> だけで、ほかのサイトには触れません。</p>
               </div>
             </article>
 
@@ -665,15 +677,15 @@
               <span class="ico ico-cursor" aria-hidden="true"></span>
               <div>
                 <h3>リクエストの偽装も制限の回避もしない</h3>
-              <p>送信は必ずページ上の入力欄と送信ボタンを通して行い、自分でクリックするのとまったく同じです。claude.ai のチャット API を呼び出したり再送したりしません。</p>
+              <p>送信は必ずページ上の入力欄と送信ボタンを通して行い、自分でクリックするのと同じです。claude.ai のチャット API を呼び出したり再送したりしません。</p>
               </div>
             </article>
 
             <article class="privacy-card">
               <span class="ico ico-doc" aria-hidden="true"></span>
               <div>
-                <h3>匿名化されたデバッグログ</h3>
-              <p>デバッグログにはイベントの種類、ID、文字数、添付ファイルのサイズだけを記録し、<strong>メッセージの内容やファイル名は記録しません</strong>。ネットワークリクエストは同一オリジンの使用量 GET と、任意の GitHub バージョン確認だけです。</p>
+                <h3>デバッグログに本文は残らない</h3>
+              <p>デバッグログに記録するのはイベントの種類、ID、文字数、添付ファイルのサイズだけで、<strong>メッセージの内容とファイル名は記録しません</strong>。通信先は、使用量を読み取る claude.ai と、新しいバージョンを確認する GitHub だけです。GitHub の確認は GitHub からインストールした場合に限られ、オフにできます。</p>
               </div>
             </article>
           </div>
@@ -689,9 +701,9 @@
     <section id="limitations" class="section">
       <div class="container section-grid">
         <div class="section-header">
-          <span class="section-kicker">Transparency</span>
-          <h2>既知の制限とメンテナンス</h2>
-          <p>オープンソースは正直であるべき。以下のケースを事前にご確認ください。claude.ai の画面が変わったときにも、修正箇所をすぐ特定できます。</p>
+          <span class="section-kicker">ご利用の前に</span>
+          <h2>既知の制限</h2>
+          <p>インストールの前にご確認ください。claude.ai の画面変更で動かなくなった場合の対処は、最後の行にあります。</p>
         </div>
 
         <div class="section-body">
@@ -710,19 +722,23 @@
               </tr>
               <tr>
                 <td><strong>添付ファイルの種類</strong></td>
-                <td>パソコンから選択・ドラッグ・貼り付けした画像やファイル（1 ファイル 30MB 以下、最大 20 件、キュー全体で 300MB 以下）。Google Drive／GitHub の連携ファイルや長文の貼り付けから作られた添付は保存できず、通知のうえ通常どおり処理します。</td>
+                <td>キューに入れられるのは、パソコンから選択・ドラッグ・貼り付けした画像とファイルです（1 ファイル 30MB 以下、最大 20 件、キュー全体で 300MB 以下）。Google Drive や GitHub の連携ファイル、長文の貼り付けから作られた添付は保存できず、通知のうえ通常どおり処理します。</td>
               </tr>
               <tr>
                 <td><strong>添付ファイルのみのメッセージ</strong></td>
-                <td>テキストがなく添付ファイルだけのメッセージはキューに入りません（重複送信の検出がテキストの照合に依存するため）。</td>
+                <td>テキストがなく添付ファイルだけのメッセージは、キューに入りません。二重送信の判定にテキストの照合を使うためです。</td>
               </tr>
               <tr>
                 <td><strong>自動送信の前提</strong></td>
-                <td>Chrome が開いていて、パソコンがスリープしておらず、ログインしている必要があります。条件を満たさない場合は、次に Chrome を開いたときや復帰時に改めて確認します。自動送信は「間違った会話に送るくらいなら送らない」が原則です。</td>
+                <td>Chrome が開いていて、パソコンがスリープしておらず、claude.ai にログインしている必要があります。条件を満たさない場合は、次に Chrome を開いたときや復帰時に改めて確認します。正しい会話だと確認できないときは送信しません。</td>
+              </tr>
+              <tr>
+                <td><strong>二重送信の防止</strong></td>
+                <td>キューに書き込むのはバックグラウンド処理だけです。送信前に 1 つのタブが送信権を取得し、クリックの直前にもう一度確認します。会話に同じテキストがないかも照合し、どれか 1 つでも満たさなければ送信しません。</td>
               </tr>
               <tr>
                 <td><strong>claude.ai の画面変更</strong></td>
-                <td>DOM セレクタはすべて <code>src/content/selectors.js</code> に、使用量の解析は <code>src/content/usage.js</code> にまとまっているので、変更に対応しやすくなっています。動かなくなった場合はデバッグログをオンにして、GitHub Issues か Discord で報告してください。</td>
+                <td>DOM セレクタは <code>src/content/selectors.js</code> に、使用量の解析は <code>src/content/usage.js</code> にまとまっています。動かなくなった場合はデバッグログをオンにして、GitHub Issues か Discord で報告してください。</td>
               </tr>
             </tbody>
           </table>
@@ -737,28 +753,28 @@
         <div class="section-header">
           <span class="section-kicker">FAQ</span>
           <h2>よくある質問</h2>
-          <p>安全性、添付ファイル、スリープ、互換性についての簡単な回答。</p>
+          <p>安全性、添付ファイル、スリープ、対応ブラウザについて。</p>
         </div>
 
         <div class="faq-list">
           <details class="faq-item" open>
             <summary>使用量が増えたり、制限を回避したりしますか？</summary>
             <div class="faq-body">
-              <p>いいえ。ブロックされたときにメッセージを保存し、使用量が戻ったらページ上の送信ボタンから送るだけです。あとで自分で貼り付けて送信するのとまったく同じです。claude.ai のチャット API を呼び出したり、リクエストを再送したりすることはありません。</p>
+              <p>いいえ。上限で送信できないときにメッセージを保存し、使用量が戻ったらページ上の送信ボタンから送るだけです。あとで自分で貼り付けて送信するのと同じです。claude.ai のチャット API を呼び出したり、リクエストを再送したりすることはありません。</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>メッセージや添付ファイルはどこに送られますか？</summary>
             <div class="faq-body">
-              <p>どこにも送られません。キューのテキストはあなたの Chrome の <code>chrome.storage.local</code> に、添付ファイルは拡張機能専用の IndexedDB にだけ保存され、リセット後は claude.ai のページ自体から送信されます。開発者があなたのデータを受け取ることは一切ありません。</p>
+              <p>ほかの場所には送られません。キューのテキストはあなたの Chrome の <code>chrome.storage.local</code> に、添付ファイルは拡張機能専用の IndexedDB にだけ保存され、リセット後は claude.ai のページから送信されます。開発者があなたのデータを受け取ることはありません。</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>ファイルや画像も送れますか？</summary>
             <div class="faq-body">
-              <p>はい。使用量に余裕があるときは普段どおりです。上限のときは、パソコンから追加したファイル（ファイル選択、ドラッグ＆ドロップ、画像の貼り付け）がテキストと一緒にキューに入り、リセット後に入力欄へ戻してアップロード完了を待ってから送信します。Google Drive などの連携ファイルは保存できないため、通知のうえ通常どおり処理します。</p>
+              <p>はい。使用量に余裕があるときは普段どおりアップロードされます。上限のときは、パソコンから追加したファイル（ファイル選択、ドラッグ＆ドロップ、画像の貼り付け）がテキストと一緒にキューに入り、リセット後に入力欄へ戻してアップロード完了を待ってから送信します。Google Drive などの連携ファイルは保存できないため、通知のうえ通常どおり処理します。</p>
             </div>
           </details>
 
@@ -772,14 +788,14 @@
           <details class="faq-item">
             <summary>「自動送信」をオンにしても安全ですか？</summary>
             <div class="faq-body">
-              <p>自動送信は初期設定でオフになっており、オンにする前に確認ダイアログが表示されます。オンにすると、リセット時にタブを自動で開いてテキストを入力しますが、送信前に 3 秒のカウントダウンがありキャンセルできます。元の会話が削除されていたり入力欄に下書きがあったりした場合は、下書きを保護するか送信を止めて通知します。</p>
+              <p>自動送信は初期設定ではオフで、オンにする前に確認が表示されます。オンにすると、リセット時に元の会話を開いてテキストを入力し、送信前に毎回 3 秒間キャンセルできます。元の会話が削除されていた場合は、送信を止めて通知します。入力欄に下書きがあった場合は、先に下書きをキューへ保存します。</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>Edge、Brave、Arc に対応していますか？</summary>
             <div class="faq-body">
-              <p>Brave や Arc などの Chromium 系ブラウザは Chrome ウェブストアから直接インストールできます。Edge では先に拡張機能ページで「他のストアからの拡張機能を許可する」をオンにしてください。開発とテストは主に Google Chrome 116 以降で行っています。使ってみた結果をぜひ Discord で教えてください！</p>
+              <p>Brave や Arc などの Chromium 系ブラウザは、Chrome ウェブストアから直接インストールできます。Edge では先に拡張機能ページで「他のストアからの拡張機能を許可する」をオンにしてください。開発とテストは主に Google Chrome 116 以降で行っています。ほかのブラウザで使ってみた結果は、ぜひ Discord で教えてください。</p>
             </div>
           </details>
 
@@ -792,7 +808,7 @@
           <details class="faq-item">
             <summary>Claude デスクトップアプリ、モバイル版、Claude Code に対応していますか？</summary>
             <div class="faq-body">
-              <p>対応していません。claude.ai のウェブ版（Projects を含む）のみです。Google Chrome 116 以降に対応し、Edge、Brave、Arc などの Chromium 系ブラウザでも理論上はインストールできます。</p>
+              <p>対応していません。使えるのは claude.ai のウェブ版（Projects を含む）だけです。</p>
             </div>
           </details>
         </div>
@@ -817,9 +833,9 @@
     <section class="section band">
       <div class="container">
         <div class="cta-banner">
-          <h2>コミュニティに参加して、Claude Queue をもっと良くしよう</h2>
+          <h2>不具合の報告と開発への参加</h2>
           <p>
-            claude.ai の画面変更に気づいたとき、新機能のリクエスト、ほかの言語への翻訳の協力、使い方の共有など、Discord への参加や GitHub での Issue / PR をお待ちしています！
+            claude.ai の画面変更に気づいたとき、新機能の提案、翻訳の協力、使い方の共有など、Discord への参加や GitHub での Issue・PR をお待ちしています。
           </p>
           <div class="cta-actions">
             <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Discord に参加</a>
