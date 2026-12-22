@@ -30,8 +30,11 @@
     ja: ['この仕様書を TypeScript のインターフェースにまとめて、エラー処理の境界条件を挙げてください。', '続けて、このインターフェースの単体テストを書いてください。まず対象のケースを挙げてください。']
   };
   const demoText = DEMO_TEXT[window.__lang] || DEMO_TEXT.zh_TW;
+  // 對話名稱：跟說明網站首屏的示意圖一致
+  const demoTitle = { zh_TW: '重構 API 架構討論', zh_CN: '重构 API 架构讨论', en: 'API refactor discussion', ja: 'API 設計の見直し' }[window.__lang] || '重構 API 架構討論';
   const demoQueue = [
     item('d1', {
+      title: demoTitle,
       text: demoText[0],
       url: 'https://claude.ai/chat/3f2a9c1e-7b4d-4e8a-9c21-5d6f0a1b2c3d',
       createdAt: now - 24 * MIN,
@@ -40,6 +43,7 @@
       attachments: [{ fileId: 'f', name: 'spec-v2.pdf', type: 'application/pdf', size: 2400000 }]
     }),
     item('d2', {
+      title: demoTitle,
       text: demoText[1],
       url: 'https://claude.ai/chat/3f2a9c1e-7b4d-4e8a-9c21-5d6f0a1b2c3d',
       createdAt: now - 21 * MIN,
@@ -82,7 +86,7 @@
       : window.__demo
       ? demoQueue
       : [
-          item('a1', {}),
+          item('a1', { title: 'API refactor / 重構 API 架構討論' }),
           item('b2', { attachments: [{ fileId: 'f', name: 'report-final.pdf', type: 'application/pdf', size: 2400000 }] }),
           item('c3', { url: 'https://claude.ai/new', newChatGroup: 'g' }),
           item('d4', { url: 'https://claude.ai/new', newChatGroup: 'g' }),

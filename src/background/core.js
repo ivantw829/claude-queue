@@ -92,6 +92,8 @@ function newQueueItem(fields) {
     id: CQ.text.uuid(),
     text: '',
     url: NEW_CHAT_URL,
+    // 對話名稱，只給 popup 顯示；新對話或讀不到時是 null
+    title: null,
     createdAt: now,
     resetAt: now,
     resetEstimated: false,
@@ -114,6 +116,10 @@ function newQueueItem(fields) {
 /** 只接受 claude.ai 的網址，其他一律當成新對話 */
 function claudeUrlOr(url, fallback = NEW_CHAT_URL) {
   return typeof url === 'string' && /^https:\/\/claude\.ai\//.test(url) ? url : fallback;
+}
+
+function cleanTitle(title, url) {
+  return typeof title === 'string' && title.trim() && !CQ.text.isNewChatUrl(url) ? title.trim().slice(0, 120) : null;
 }
 
 function knownModel(model) {

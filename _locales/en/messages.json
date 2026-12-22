@@ -973,5 +973,23 @@
   },
   "metaScheduledAt": {
     "message": "Scheduled for {time} ({countdown} left)"
+  },
+  "listSeparator": {
+    "message": ", "
+  },
+  "optUsageWarnLevelsLabel": {
+    "message": "Warning levels in percent, separated by commas"
+  },
+  "optAutoResetFromLabel": {
+    "message": "Start of the time window"
+  },
+  "optAutoResetToLabel": {
+    "message": "End of the time window"
+  },
+  "optSimulateMinutesLabel": {
+    "message": "Minutes to simulate a full limit"
+  },
+  "editorLabel": {
+    "message": "Edit message text"
   }
 }

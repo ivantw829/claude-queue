@@ -107,6 +107,8 @@
     tag.textContent = 'Claude Queue';
     const text = document.createElement('span');
     text.className = 'text';
+    // 確認列出現時會唸一次；之後 updateBar 每秒更新的倒數不重複唸
+    text.setAttribute('aria-live', 'off');
     text.textContent = opts.message;
     msg.append(tag, text);
     if (opts.sub) {

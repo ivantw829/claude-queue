@@ -11,33 +11,33 @@
     <header>
       <h1><img src="../../icons/icon48.png" width="22" height="22" alt="" />Claude Queue <span id="version" class="version"></span></h1>
       <div class="head-actions">
-        <button id="refresh" class="icon" data-i18n-title="popupRefresh" aria-label="refresh"><i class="ico ico-refresh" aria-hidden="true"></i></button>
-        <button id="openOptions" class="icon" data-i18n-title="popupOptions" aria-label="options"><i class="ico ico-settings" aria-hidden="true"></i></button>
+        <button id="refresh" class="icon" data-i18n-title="popupRefresh" data-i18n-label="popupRefresh"><i class="ico ico-refresh" aria-hidden="true"></i></button>
+        <button id="openOptions" class="icon" data-i18n-title="popupOptions" data-i18n-label="popupOptions"><i class="ico ico-settings" aria-hidden="true"></i></button>
       </div>
     </header>
 
     <div id="updateNotice" class="update-notice small" hidden>
       <span class="msg"></span>
       <a class="link" target="_blank" rel="noopener noreferrer"></a>
-      <button class="close" data-i18n-title="btnDismiss" aria-label="dismiss"><i class="ico ico-x" aria-hidden="true"></i></button>
+      <button class="close" data-i18n-title="btnDismiss" data-i18n-label="btnDismiss"><i class="ico ico-x" aria-hidden="true"></i></button>
     </div>
 
     <section class="card" id="usageCard">
       <div id="planLine" class="plan-line small" hidden></div>
       <div class="meter" id="sessionMeter">
         <div class="meter-head">
-          <span data-i18n="usageSession"></span>
+          <span id="sessionLabel" data-i18n="usageSession"></span>
           <span class="pct">--</span>
         </div>
-        <div class="bar"><div class="fill"></div></div>
+        <div class="bar" role="progressbar" aria-labelledby="sessionLabel" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
         <div class="reset"></div>
       </div>
       <div class="meter" id="weeklyMeter">
         <div class="meter-head">
-          <span data-i18n="usageWeekly"></span>
+          <span id="weeklyLabel" data-i18n="usageWeekly"></span>
           <span class="pct">--</span>
         </div>
-        <div class="bar"><div class="fill"></div></div>
+        <div class="bar" role="progressbar" aria-labelledby="weeklyLabel" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
         <div class="reset"></div>
       </div>
       <div id="usageStatus" class="status-line"></div>
@@ -52,17 +52,17 @@
         <summary data-i18n="scheduleTitle"></summary>
         <p class="muted small" data-i18n="scheduleDesc"></p>
         <div class="schedule-row">
-          <input type="datetime-local" id="scheduleAt" />
+          <input type="datetime-local" id="scheduleAt" data-i18n-label="scheduleTitle" />
           <button id="scheduleBtn" class="primary" data-i18n="btnSchedule"></button>
         </div>
-        <div id="scheduleNote" class="small" hidden></div>
+        <div id="scheduleNote" class="small" role="status" hidden></div>
       </details>
       <div id="bulkBar" class="bulk-bar" hidden>
         <button id="bulkRetry" data-bulk="retryFailed" hidden></button>
         <button id="bulkDeleteFailed" class="danger" data-bulk="deleteFailed" hidden></button>
         <button id="bulkClear" class="danger" data-bulk="clear" hidden></button>
       </div>
-      <div id="bulkNote" class="muted small" hidden></div>
+      <div id="bulkNote" class="muted small" role="status" hidden></div>
       <ul id="queueList"></ul>
       <p id="queueEmpty" class="muted empty" data-i18n="queueEmpty"></p>
     </section>
@@ -98,13 +98,13 @@
           <span class="model muted small" hidden></span>
           <span class="time muted small"></span>
           <span class="move">
-            <button class="btn-up mini" data-i18n-title="btnMoveUp" aria-label="up"><i class="ico ico-up" aria-hidden="true"></i></button>
-            <button class="btn-down mini" data-i18n-title="btnMoveDown" aria-label="down"><i class="ico ico-down" aria-hidden="true"></i></button>
+            <button class="btn-up mini" data-i18n-title="btnMoveUp" data-i18n-label="btnMoveUp"><i class="ico ico-up" aria-hidden="true"></i></button>
+            <button class="btn-down mini" data-i18n-title="btnMoveDown" data-i18n-label="btnMoveDown"><i class="ico ico-down" aria-hidden="true"></i></button>
           </span>
         </div>
         <div class="text"></div>
         <div class="files ico-clip small" hidden></div>
-        <textarea class="editor" rows="5" hidden></textarea>
+        <textarea class="editor" rows="5" data-i18n-label="editorLabel" hidden></textarea>
         <div class="meta small"></div>
         <div class="note small" hidden></div>
         <div class="error small" hidden></div>

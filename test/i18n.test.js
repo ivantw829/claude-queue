@@ -36,6 +36,15 @@ test('locales: every locale has the same keys and placeholders as the default', 
   }
 });
 
+test('extension pages: every data-i18n key exists and no aria-label is hard-coded', () => {
+  const keys = load(manifest.default_locale);
+  for (const page of ['src/popup/popup.html', 'src/options/options.html']) {
+    const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+    for (const [, key] of html.matchAll(/data-i18n(?:-title|-label|-placeholder)?="(\w+)"/g)) assert.ok(keys[key], `${page}: ${key}`);
+    assert.ok(!/\saria-label="/.test(html), `${page}: use data-i18n-label`);
+  }
+});
+
 function loadUsage() {
   const ctx = { console, Date, document: { cookie: '' } };
   ctx.globalThis = ctx;

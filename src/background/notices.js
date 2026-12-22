@@ -113,6 +113,7 @@ async function addSentLog(item) {
     text: text.slice(0, LIMITS.MAX_SENT_LOG_CHARS),
     truncated: text.length > LIMITS.MAX_SENT_LOG_CHARS,
     url: item.url,
+    title: item.title || null,
     model: item.model || null,
     sentAt: Date.now()
   };

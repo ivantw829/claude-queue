@@ -973,5 +973,23 @@
   },
   "metaScheduledAt": {
     "message": "{time} に送信予約（残り {countdown}）"
+  },
+  "listSeparator": {
+    "message": "、"
+  },
+  "optUsageWarnLevelsLabel": {
+    "message": "通知するしきい値（%、カンマ区切り）"
+  },
+  "optAutoResetFromLabel": {
+    "message": "時間帯の開始"
+  },
+  "optAutoResetToLabel": {
+    "message": "時間帯の終了"
+  },
+  "optSimulateMinutesLabel": {
+    "message": "上限到達をシミュレートする分数"
+  },
+  "editorLabel": {
+    "message": "メッセージを編集"
   }
 }

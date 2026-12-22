@@ -23,7 +23,7 @@
     return msg;
   }
 
-  // 套用到 HTML：data-i18n（textContent）、data-i18n-title、data-i18n-placeholder
+  // 套用到 HTML：data-i18n（textContent）、data-i18n-title、data-i18n-placeholder、data-i18n-label（aria-label）
   function applyI18n(doc) {
     if (doc.documentElement) {
       const lang = t('htmlLang');
@@ -34,6 +34,9 @@
     });
     doc.querySelectorAll('[data-i18n-title]').forEach((el) => {
       el.title = t(el.getAttribute('data-i18n-title'));
+    });
+    doc.querySelectorAll('[data-i18n-label]').forEach((el) => {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-label')));
     });
     doc.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
       el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
