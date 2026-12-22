@@ -431,6 +431,9 @@
   "reasonDuplicate": {
     "message": "the conversation already contains the same text; it may have been sent already"
   },
+  "reasonNotPickedUp": {
+    "message": "the conversation page did not finish loading"
+  },
   "reasonNewChatUrl": {
     "message": "couldn't get the new conversation's URL; stopped to avoid sending to the wrong conversation"
   },

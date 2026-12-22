@@ -431,6 +431,9 @@
   "reasonDuplicate": {
     "message": "對話中已有相同內容，可能已經送出過"
   },
+  "reasonNotPickedUp": {
+    "message": "對話頁面沒有載入完成"
+  },
   "reasonNewChatUrl": {
     "message": "無法取得新對話的網址，為避免送到別的對話已停止"
   },

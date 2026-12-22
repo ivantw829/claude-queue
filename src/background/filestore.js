@@ -11,26 +11,53 @@
  *
  * 檔案內容以 base64 字串保存（content script 與 SW 之間只能傳 JSON），
  * 讀取時原樣交回，由 content script 還原成 File。
+ *
+ * 內容和中繼資料分開放：files 放完整紀錄，meta 只放檔名、大小、屬於哪個項目。
+ * 清理與計算總量每次寫入佇列都會跑，只讀 meta，不必把幾十 MB 的內容讀進記憶體。
+ * itemId 以 meta 為準（連結時只改 meta）。第 1 版沒有 meta，升級時從 files 補建。
  */
 (function (root) {
   const CQ = (root.CQ = root.CQ || {});
 
   const DB_NAME = 'cq-files';
-  const STORE = 'files';
+  const DB_VERSION = 2;
+  const DATA = 'files';
+  const META = 'meta';
   const STAGE_TTL_MS = 60 * 60 * 1000; // 暫存超過 1 小時沒被連結就刪除
 
+  const metaOf = ({ data, ...meta }) => meta;
+
   // ─────────── 後端：IndexedDB ───────────
-  function idbBackend() {
+  function idbBackend(dbName = DB_NAME) {
     let dbp = null;
+    function upgrade(req, oldVersion) {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(DATA)) db.createObjectStore(DATA, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains(META)) db.createObjectStore(META, { keyPath: 'id' });
+      if (oldVersion !== 1) return;
+      const meta = req.transaction.objectStore(META);
+      const cursor = req.transaction.objectStore(DATA).openCursor();
+      cursor.onsuccess = () => {
+        const cur = cursor.result;
+        if (!cur) return;
+        meta.put(metaOf(cur.value));
+        cur.continue();
+      };
+    }
     function open() {
       if (dbp) return dbp;
       dbp = new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
+        const req = indexedDB.open(dbName, DB_VERSION);
+        req.onupgradeneeded = (e) => upgrade(req, e.oldVersion);
+        req.onsuccess = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+          // 之後的版本要升級資料庫時，不擋住它
+          db.onversionchange = () => {
+            db.close();
+            dbp = null;
+          };
+          resolve(db);
         };
-        req.onsuccess = () => resolve(req.result);
         req.onerror = () => {
           dbp = null;
           reject(req.error);
@@ -38,14 +65,16 @@
       });
       return dbp;
     }
-    function run(mode, fn) {
+    /** 在一個 transaction 裡執行 fn({ files, meta })，完成後回傳 fn 的結果 */
+    function run(mode, names, fn) {
       return open().then(
         (db) =>
           new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE, mode);
-            const store = tx.objectStore(STORE);
+            const tx = db.transaction(names, mode);
+            const stores = {};
+            for (const n of names) stores[n] = tx.objectStore(n);
             let result;
-            Promise.resolve(fn(store, (v) => (result = v))).catch(reject);
+            Promise.resolve(fn(stores)).then((v) => (result = v), reject);
             tx.oncomplete = () => resolve(result);
             tx.onerror = () => reject(tx.error);
             tx.onabort = () => reject(tx.error || new Error('transaction aborted'));
@@ -54,24 +83,39 @@
     }
     const reqP = (req) => new Promise((res, rej) => ((req.onsuccess = () => res(req.result)), (req.onerror = () => rej(req.error))));
     return {
-      put: (rec) => run('readwrite', (s) => s.put(rec)),
-      get: (id) => run('readonly', async (s, set) => set((await reqP(s.get(id))) || null)),
-      delete: (ids) => run('readwrite', (s) => ids.forEach((id) => s.delete(id))),
-      clear: () => run('readwrite', (s) => s.clear()),
-      // 只列中繼資料（不含 data），用游標逐筆讀
-      listMeta: () =>
-        run('readonly', (s, set) => {
-          const out = [];
-          set(out);
-          const req = s.openCursor();
-          req.onsuccess = () => {
-            const cur = req.result;
-            if (!cur) return;
-            const { data, ...meta } = cur.value;
-            out.push(meta);
-            cur.continue();
-          };
-        })
+      put: (rec) =>
+        run('readwrite', [DATA, META], (s) => {
+          s[DATA].put(rec);
+          s[META].put(metaOf(rec));
+        }),
+      get: (id) =>
+        run('readonly', [DATA, META], async (s) => {
+          const [rec, meta] = await Promise.all([reqP(s[DATA].get(id)), reqP(s[META].get(id))]);
+          return rec && meta ? { ...rec, ...meta } : null;
+        }),
+      link: (ids, itemId) =>
+        run('readwrite', [META], async (s) => {
+          const metas = await Promise.all(ids.map((id) => reqP(s[META].get(id))));
+          if (metas.some((m) => !m || m.itemId)) return null;
+          return metas.map((m) => {
+            const linked = { ...m, itemId };
+            s[META].put(linked);
+            return linked;
+          });
+        }),
+      delete: (ids) =>
+        run('readwrite', [DATA, META], (s) => {
+          for (const id of ids) {
+            s[DATA].delete(id);
+            s[META].delete(id);
+          }
+        }),
+      clear: () =>
+        run('readwrite', [DATA, META], (s) => {
+          s[DATA].clear();
+          s[META].clear();
+        }),
+      listMeta: () => run('readonly', [META], (s) => reqP(s[META].getAll()))
     };
   }
 
@@ -87,6 +131,12 @@
       async get(id) {
         return copy(m.get(id));
       },
+      async link(ids, itemId) {
+        const recs = ids.map((id) => m.get(id));
+        if (recs.some((r) => !r || r.itemId)) return null;
+        for (const r of recs) r.itemId = itemId;
+        return recs.map(metaOf);
+      },
       async delete(ids) {
         ids.forEach((id) => m.delete(id));
       },
@@ -94,7 +144,7 @@
         m.clear();
       },
       async listMeta() {
-        return Array.from(m.values()).map(({ data, ...meta }) => meta);
+        return Array.from(m.values()).map(metaOf);
       }
     };
   }
@@ -126,14 +176,8 @@
    * @returns {Promise<Array<{fileId,name,type,size}>|null>}
    */
   async function link(stageIds, itemId) {
-    const recs = [];
-    for (const id of stageIds) {
-      const rec = await backend.get(id);
-      if (!rec || rec.itemId) return null;
-      recs.push(rec);
-    }
-    for (const rec of recs) await backend.put({ ...rec, itemId });
-    return recs.map((r) => ({ fileId: r.id, name: r.name, type: r.type, size: r.size }));
+    const recs = await backend.link(stageIds, itemId);
+    return recs && recs.map((r) => ({ fileId: r.id, name: r.name, type: r.type, size: r.size }));
   }
 
   async function get(id) {
@@ -167,6 +211,7 @@
     clear,
     STAGE_TTL_MS,
     memoryBackend,
+    idbBackend,
     useBackend(b) {
       backend = b;
     },

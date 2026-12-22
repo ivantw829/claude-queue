@@ -82,6 +82,7 @@
 <script src="/src/content/interceptor.js"></script>
 <script src="/src/content/restore.js"></script>
 <script src="/src/content/main.js"></script>
+<script src="/src/background/filestore.js"></script>
 </head>
 <body>
 <div id="msgs"></div>
@@ -279,6 +280,81 @@
       await waitIdle();
       const r = call('restore:retry');
       return { pass: lastMsg() === null && r && r.reason === 'stale-limit', types: types() };
+    },
+    async claimLostBeforeClickDoesNotSend() {
+      // 鎖定在按下送出前已經被別的分頁接手
+      await reset('/chat/aaa');
+      window.__swReply['queue:claimRenew'] = () => ({ ok: false, reason: 'lost' });
+      CQ.restore.start(item(), 'auto');
+      await waitIdle();
+      return {
+        pass: lastMsg() === null && !!call('queue:claimRenew') && !call('queue:markSent') && !call('queue:release') && !call('restore:retry'),
+        types: types()
+      };
+    },
+    async claimRenewNoAnswerDoesNotSend() {
+      await reset('/chat/aaa');
+      window.__swReply['queue:claimRenew'] = () => { throw new Error('no answer'); };
+      CQ.restore.start(item(), 'auto');
+      await waitIdle();
+      return { pass: lastMsg() === null && !!call('queue:release') && !call('queue:markSent'), types: types() };
+    },
+    async uploadsFinishBeforeClaiming() {
+      // 倒數期間多了一個一直傳不完的附件 → 不該先佔住鎖定再等
+      await reset('/chat/aaa');
+      CQ.restore.start(item(), 'auto');
+      await sleep(1500);
+      fake.attachMode = 'stuck';
+      addCards([{ name: 'late.png' }]);
+      await waitIdle();
+      const r = call('restore:retry');
+      return { pass: lastMsg() === null && r && r.reason === 'attach-failed' && !call('queue:claim'), types: types() };
+    },
+    async warningBannerDoesNotIntercept() {
+      await reset('/chat/aaa', { draft: 'still allowed' });
+      document.getElementById('banner').innerHTML = '<div role="alert">You\'ve used 90% of your 5-hour limit. Resets at 3:00 PM</div>';
+      await CQ.usageState.refresh();
+      const ev = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+      CQ.interceptor._handleSendAttempt(ev, 'enter');
+      await sleep(300);
+      return { pass: !ev.defaultPrevented && !call('queue:add') && editorText() === 'still allowed', types: types() };
+    },
+    async fileStoreUpgradesFromVersion1() {
+      // 0.8.x 的資料庫只有 files；升級後補建 meta，內容不能遺失
+      const name = 'cq-files-test';
+      const done = (req) => new Promise((res, rej) => ((req.onsuccess = () => res(req.result)), (req.onerror = () => rej(req.error))));
+      await done(indexedDB.deleteDatabase(name));
+      const req = indexedDB.open(name, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('files', { keyPath: 'id' });
+      const old = await done(req);
+      const tx = old.transaction('files', 'readwrite');
+      const rec = (id, itemId) => ({ id, itemId, stagedAt: Date.now(), name: id + '.png', type: 'image/png', size: 4, lastModified: 1, data: 'QUJD' + id });
+      ['a', 'b'].forEach((id) => tx.objectStore('files').put(rec(id, 'item-' + id)));
+      tx.objectStore('files').put(rec('s', null));
+      await new Promise((r) => (tx.oncomplete = r));
+      old.close();
+
+      const fs = CQ.fileStore;
+      fs.useBackend(fs.idbBackend(name));
+      const total = await fs.totalSize();
+      const a = await fs.get('a');
+      const linked = await fs.link(['s'], 'item-s');
+      const twice = await fs.link(['s'], 'item-x');
+      const s = await fs.get('s');
+      const missing = await fs.link(['nope'], 'item-x');
+      const removed = await fs.gc(['item-a', 'item-s']);
+      const b = await fs.get('b');
+      const id = await fs.stage({ name: 'new.pdf', size: 3 }, 'eHl6');
+      const fresh = await fs.get(id);
+      const metas = await fs._backend().listMeta();
+      await fs.clear();
+      const after = await fs.totalSize();
+      return {
+        pass: total === 12 && a.data === 'QUJDa' && a.itemId === 'item-a' && linked[0].fileId === 's' && twice === null && missing === null &&
+          s.itemId === 'item-s' && s.data === 'QUJDs' && removed === 1 && b === null && fresh.data === 'eHl6' &&
+          metas.length === 3 && metas.every((m) => !('data' in m)) && after === 0,
+        total, a, linked, twice, missing, s, removed, b, metas, after
+      };
     },
     async realLimitStillFull() {
       await reset('/chat/aaa');
