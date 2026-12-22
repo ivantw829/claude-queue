@@ -309,8 +309,18 @@ code {
   justify-content: center;
   flex-wrap: wrap;
   gap: 4px 14px;
-  padding: 9px 44px 9px 16px;
-  position: relative;
+  padding: 11px 46px 11px 18px;
+  /* 浮在畫面下方：頁面載入後才出現，不能把內容往下推 */
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  z-index: 60;
+  border: 1px solid var(--ink-line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-popup);
   background: var(--ink-bg);
   color: var(--ink-text);
   font-size: 14px;
@@ -791,6 +801,9 @@ code {
   color: var(--muted);
 }
 
+/* 標題裡不能從中間斷開的詞 */
+.nb { white-space: nowrap; }
+
 /* 墨色橫帶：在裡面重設顏色代號，元件自動換成深底配色 */
 .band {
   --bg: var(--ink-bg);
@@ -1018,6 +1031,28 @@ code {
   margin: 18px 0 0;
   padding-top: 16px;
   border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* 擴充功能的實際畫面（scripts/guide-screenshots/build.sh 產生） */
+.shots {
+  display: grid;
+  /* 兩張圖的寬高比，讓高度對齊 */
+  grid-template-columns: minmax(0, 0.543fr) minmax(0, 1.371fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+.shot { margin: 0; }
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.shot figcaption {
+  margin-top: 10px;
   font-size: 14px;
   color: var(--muted);
 }
@@ -1280,6 +1315,23 @@ th:first-child, td:first-child {
   align-items: stretch;
   gap: 10px;
 }
+/* 只有一個按鈕時照內容寬度，不撐滿整欄 */
+.cta-actions > .btn:only-child { align-self: flex-start; }
+
+/* 404 頁 */
+.not-found { padding-top: 96px; padding-bottom: 96px; }
+.not-found h1 { margin: 20px 0 36px; font-size: 56px; line-height: 1; letter-spacing: -0.02em; }
+.not-found-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 28px;
+}
+.not-found-links li { padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-sans); }
+.not-found-links p { margin: 0 0 6px; color: var(--text-secondary); }
+.not-found-links a { color: var(--link); font-weight: 600; }
 
 /* 頁尾 */
 .site-footer {
@@ -1408,6 +1460,7 @@ th:first-child, td:first-child {
   .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feature-card:last-child { grid-column: 1 / -1; }
   .two-col { grid-template-columns: minmax(0, 1fr); }
+  .shots { gap: 16px; }
   .disclaimer-inner { grid-template-columns: minmax(0, 1fr); }
   .cta-banner { grid-template-columns: minmax(0, 1fr); }
   .cta-actions { grid-column: 1; grid-row: auto; flex-direction: row; flex-wrap: wrap; margin-top: 8px; }
@@ -1446,6 +1499,8 @@ th:first-child, td:first-child {
   .section { padding: 64px 0; }
   .section-header { margin-bottom: 36px; }
   .features-grid { grid-template-columns: minmax(0, 1fr); }
+  .shots { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .shot:first-child img { max-width: 340px; margin: 0 auto; }
   .feature-card { padding: 24px 22px; }
   .info-card { padding: 24px 20px; }
   .cta-actions { flex-direction: column; }
