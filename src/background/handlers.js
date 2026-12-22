@@ -19,27 +19,19 @@ const handlers = {
         return { ok: false, error: 'bad schedule time' };
       }
     }
-    const newItem = {
-      id: CQ.text.uuid(),
+    const newItem = newQueueItem({
       text,
-      url: String(item.url || 'https://claude.ai/new'),
+      url: String(item.url || NEW_CHAT_URL),
       createdAt: now,
       scheduledAt,
       resetAt: scheduledAt || (Number(item.resetAt) > now ? Number(item.resetAt) : now + TIMING.FALLBACK_RESET_MS),
       resetEstimated: scheduledAt ? false : !!item.resetEstimated || !(Number(item.resetAt) > now),
       reasons: scheduledAt ? ['scheduled'] : Array.isArray(item.reasons) ? item.reasons.slice(0, 5) : [],
-      // 草稿：自動送出時從輸入框救下來的你的草稿，不會被自動送出
       draft: !!item.draft,
-      // 新對話群組：同一次在新對話頁排的多則，之後要依序送進同一個新對話
       newChatGroup: typeof item.newChatGroup === 'string' ? item.newChatGroup.slice(0, 64) : null,
-      attachments: [],
-      // 排隊當下選的模型；還原時在原對話切回去
-      model: QUEUE_MODELS.includes(item.model) ? item.model : null,
-      status: item.draft ? STATUS.READY : STATUS.WAITING,
-      attempts: 0,
-      lastError: null,
-      claim: null
-    };
+      model: knownModel(item.model),
+      status: item.draft ? STATUS.READY : STATUS.WAITING
+    });
     const stageIds = Array.isArray(item.attachments) ? item.attachments.filter((x) => typeof x === 'string') : [];
     if (stageIds.length > LIMITS.MAX_FILES_PER_ITEM) return { ok: false, error: 'too many attachments' };
     const saved = await locked(async () => {
@@ -582,25 +574,16 @@ const handlers = {
     return locked(async () => {
       const entry = (await getVal(K.SENT_LOG, [])).find((e) => e.id === id);
       if (!entry) return { ok: false, error: 'not found' };
-      const now = Date.now();
       const q = await getQueue();
-      q.push({
-        id: CQ.text.uuid(),
-        text: entry.text,
-        url: typeof entry.url === 'string' && /^https:\/\/claude\.ai\//.test(entry.url) ? entry.url : NEW_CHAT_URL,
-        createdAt: now,
-        resetAt: now,
-        resetEstimated: false,
-        reasons: ['requeued'],
-        draft: true,
-        newChatGroup: null,
-        attachments: [],
-        model: QUEUE_MODELS.includes(entry.model) ? entry.model : null,
-        status: STATUS.READY,
-        attempts: 0,
-        lastError: null,
-        claim: null
-      });
+      q.push(
+        newQueueItem({
+          text: entry.text,
+          url: claudeUrlOr(entry.url),
+          reasons: ['requeued'],
+          draft: true,
+          model: knownModel(entry.model)
+        })
+      );
       await saveQueue(q);
       return { ok: true };
     });
@@ -635,24 +618,16 @@ const handlers = {
     for (const r of raw) {
       const text = r && typeof r.text === 'string' ? r.text : '';
       if (!text.trim() || text.length > 200000) continue;
-      const url = typeof r.url === 'string' && /^https:\/\/claude\.ai\//.test(r.url) ? r.url : NEW_CHAT_URL;
-      items.push({
-        id: CQ.text.uuid(),
-        text,
-        url,
-        createdAt: now + items.length, // 保持檔案裡的順序
-        resetAt: now,
-        resetEstimated: false,
-        reasons: ['imported'],
-        draft: true,
-        newChatGroup: null,
-        attachments: [],
-        model: QUEUE_MODELS.includes(r.model) ? r.model : null,
-        status: STATUS.READY,
-        attempts: 0,
-        lastError: null,
-        claim: null
-      });
+      items.push(
+        newQueueItem({
+          text,
+          url: claudeUrlOr(r.url),
+          createdAt: now + items.length, // 保持檔案裡的順序
+          reasons: ['imported'],
+          draft: true,
+          model: knownModel(r.model)
+        })
+      );
     }
     if (items.length) {
       await locked(async () => {

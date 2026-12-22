@@ -6,6 +6,7 @@
  */
 
 const { STORAGE_KEYS: K, STATUS, ALARMS, TIMING, LIMITS, MSG } = CQ;
+const { FAIL_REASON_KEYS } = CQ;
 const t = CQ.t;
 const log = CQ.logger.createLogger('sw');
 const NOTIFY_READY = 'cq-ready';
@@ -29,21 +30,6 @@ const RESTORING_TTL_MS = 3 * 60 * 1000;
 const MAX_PICKUP_RETRIES = 1;
 // 新對話群組：第一則送出後等待網址回報的時間上限，逾時就標失敗（不冒險送到別的新對話）
 const AWAIT_REBIND_TTL_MS = 2 * 60 * 1000;
-const FAIL_REASON_KEYS = {
-  'conversation-missing': 'reasonConversationMissing',
-  'send-button-unavailable': 'reasonSendButton',
-  'not-sent': 'reasonNotSent',
-  uncertain: 'reasonUncertain',
-  'fill-failed': 'reasonFillFailed',
-  'editor-missing': 'reasonEditor',
-  'stale-limit': 'reasonStaleLimit',
-  duplicate: 'reasonDuplicate',
-  'new-chat-url-unknown': 'reasonNewChatUrl',
-  'attach-failed': 'reasonAttachFailed',
-  'attachments-missing': 'reasonAttachmentsMissing',
-  'composer-has-attachments': 'reasonComposerHasAttachments',
-  'not-picked-up': 'reasonNotPickedUp'
-};
 
 // 這些失敗原因代表「可能其實已經送出」。批次重試會略過它們，避免一次重複送出好幾則；
 // 使用者仍然可以逐則按「立即嘗試」（還原流程會先檢查對話裡有沒有同一則訊息）。
@@ -97,6 +83,41 @@ async function saveQueue(queue) {
   updateBadge(queue);
   await gcFiles(queue);
   return queue;
+}
+
+/** 新的佇列項目。所有欄位的預設值都在這裡，呼叫端只寫不同的部分 */
+function newQueueItem(fields) {
+  const now = Date.now();
+  return {
+    id: CQ.text.uuid(),
+    text: '',
+    url: NEW_CHAT_URL,
+    createdAt: now,
+    resetAt: now,
+    resetEstimated: false,
+    reasons: [],
+    // 草稿：不會被自動送出（自動送出時從輸入框救下來的文字、匯入或重新排入的訊息）
+    draft: false,
+    // 新對話群組：同一次在新對話頁排的多則，之後要依序送進同一個新對話
+    newChatGroup: null,
+    attachments: [],
+    // 排隊當下選的模型；還原時在原對話切回去
+    model: null,
+    status: STATUS.READY,
+    attempts: 0,
+    lastError: null,
+    claim: null,
+    ...fields
+  };
+}
+
+/** 只接受 claude.ai 的網址，其他一律當成新對話 */
+function claudeUrlOr(url, fallback = NEW_CHAT_URL) {
+  return typeof url === 'string' && /^https:\/\/claude\.ai\//.test(url) ? url : fallback;
+}
+
+function knownModel(model) {
+  return QUEUE_MODELS.includes(model) ? model : null;
 }
 
 /**

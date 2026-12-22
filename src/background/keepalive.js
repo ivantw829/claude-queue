@@ -108,23 +108,12 @@ async function triggerKeepalive(why, { unverified = false, force = false } = {})
     // 佇列的訊息正在送（或開著自動送出且有可送的訊息）→ 那則訊息本身就會開始新的工作階段
     if (q.some((i) => i.claim || isRestoring(i, now))) return 'queue-busy';
     if (settings.autoSend && q.some((i) => isAutoEligible(i, q, now))) return 'queue-busy';
-    const it = {
-      id: CQ.text.uuid(),
+    const it = newQueueItem({
       text: settings.autoResetText,
       url: state.conversationUrl || NEW_CHAT_URL,
-      createdAt: now,
-      resetAt: now,
-      resetEstimated: false,
-      reasons: [],
       keepalive: true,
-      draft: false,
-      newChatGroup: null,
-      status: STATUS.READY,
-      attempts: 0,
-      lastError: null,
-      claim: null,
       restoring: { tabId: null, at: now, mode: 'auto' }
-    };
+    });
     q.push(it);
     await saveQueue(q);
     return it;

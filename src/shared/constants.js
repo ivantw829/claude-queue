@@ -32,6 +32,23 @@
     FAILED: 'failed' // 送出失敗或中斷，需要使用者處理
   });
 
+  // 失敗原因代碼 → 顯示文字的 i18n key（通知與 popup 共用）。沒列到的用 reasonGeneric
+  CQ.FAIL_REASON_KEYS = Object.freeze({
+    'conversation-missing': 'reasonConversationMissing',
+    'send-button-unavailable': 'reasonSendButton',
+    'not-sent': 'reasonNotSent',
+    uncertain: 'reasonUncertain',
+    'fill-failed': 'reasonFillFailed',
+    'editor-missing': 'reasonEditor',
+    'stale-limit': 'reasonStaleLimit',
+    duplicate: 'reasonDuplicate',
+    'new-chat-url-unknown': 'reasonNewChatUrl',
+    'attach-failed': 'reasonAttachFailed',
+    'attachments-missing': 'reasonAttachmentsMissing',
+    'composer-has-attachments': 'reasonComposerHasAttachments',
+    'not-picked-up': 'reasonNotPickedUp'
+  });
+
   CQ.ALARMS = Object.freeze({
     RESET_CHECK: 'cq-reset-check',
     KEEPALIVE: 'cq-keepalive', // 自動重設：工作階段結束後檢查並送出訊息
