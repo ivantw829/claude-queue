@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Claude Queue guide screenshot</title>
+<!-- 固定尺寸載入真的 popup 或設定頁（test/harness/preview.html 的示範資料），build.sh 用它截圖。
+     w、h：iframe 的 CSS 寬高。視窗比 500px 窄時無頭 Chrome 不會照做，所以截大一點再裁切。 -->
+<style>html, body { margin: 0; background: #faf9f5; } iframe { display: block; border: 0; }</style>
+<iframe id="f" title="preview" scrolling="no"></iframe>
+<script>
+  const q = new URLSearchParams(location.search);
+  const f = document.getElementById('f');
+  f.style.width = Number(q.get('w')) + 'px';
+  f.style.height = Number(q.get('h')) + 'px';
+  f.src = '/test/harness/preview.html?demo=1&page=' + encodeURIComponent(q.get('page')) + '&lang=' + encodeURIComponent(q.get('lang'));
+</script>

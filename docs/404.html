@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Claude Queue</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)">
+  <!-- GitHub Pages 會在任何網址顯示這一頁，相對路徑會失效，所以一律用網站根目錄起算的路徑 -->
+  <link rel="icon" type="image/svg+xml" href="/claude-queue/assets/favicon.svg">
+  <link rel="stylesheet" href="/claude-queue/styles.css">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('claude-queue-docs-theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+<body>
+  <main class="not-found container">
+    <img src="/claude-queue/assets/favicon.svg" alt="" width="48" height="48">
+    <h1>404</h1>
+    <ul class="not-found-links">
+      <li lang="zh-Hant">
+        <p>找不到這個頁面。</p>
+        <a href="/claude-queue/">回到 Claude Queue 首頁</a>
+      </li>
+      <li lang="en">
+        <p>This page doesn't exist.</p>
+        <a href="/claude-queue/en/">Go to the Claude Queue home page</a>
+      </li>
+      <li lang="ja">
+        <p>このページは見つかりません。</p>
+        <a href="/claude-queue/ja/">Claude Queue のホームへ</a>
+      </li>
+      <li lang="zh-Hans">
+        <p>找不到这个页面。</p>
+        <a href="/claude-queue/zh-CN/">回到 Claude Queue 首页</a>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

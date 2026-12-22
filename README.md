@@ -227,7 +227,7 @@ Chrome 關閉時無法通知。下次開啟 Chrome 時，擴充功能會依佇�
 claude.ai 可能改了內部端點。擴充功能會改用頁面提示文字判斷，大部分情況仍能運作，但重置時間可能是估計值。請到 Discord 或 GitHub Issues 回報，並附上 debug log。
 
 **Q：支援 Edge、Brave、Arc 嗎？**
-這些 Chromium 系瀏覽器理論上都能用「載入未封裝項目」安裝，但目前只在 Chrome 上開發。歡迎回報使用結果。
+Brave、Arc 等 Chromium 系瀏覽器可以直接從 Chrome 線上應用程式商店安裝，Edge 要先在擴充功能頁開啟「允許來自其他市集的擴充功能」。也可以用「載入未封裝項目」安裝。開發與測試主要在 Chrome 上進行，歡迎回報其他瀏覽器的使用結果。
 
 **Q：支援 Claude 桌面 App 或 Claude Code 嗎？**
 不支援，只支援 claude.ai 網頁版（含 Projects）。

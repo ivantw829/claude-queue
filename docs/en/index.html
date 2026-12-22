@@ -59,7 +59,8 @@
   <!-- Prevent flash of wrong theme -->
   <script>
     (function () {
-      var saved = localStorage.getItem('claude-queue-docs-theme');
+      var saved = null;
+      try { saved = localStorage.getItem('claude-queue-docs-theme'); } catch (e) {}
       var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     })();
@@ -136,7 +137,7 @@
           "priceCurrency": "USD"
         },
         "featureList": [
-          "Stays out of the way while you have usage left",
+          "Sends as usual while you have usage left",
           "Queues text plus local image/PDF attachments",
           "Desktop notification on reset and restore into the original conversation",
           "Optional auto-send after reset (with a 3-second cancel countdown)",
@@ -189,7 +190,7 @@
             "name": "Does it give me more usage or get around the limit?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. It only saves your message when you're blocked and sends it through the page's own send button after usage is back — exactly like coming back later and pasting it yourself. It never calls claude.ai's chat API and never replays any request."
+              "text": "No. It saves your message when you're blocked and sends it through the page's own send button after usage is back, the same as coming back later and pasting it yourself. It never calls claude.ai's chat API and never replays any request."
             }
           },
           {
@@ -197,7 +198,7 @@
             "name": "Where do my messages and attachments go?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Nowhere. Queued text only lives in your Chrome's chrome.storage.local and attachments in the extension's own IndexedDB; after the reset they're sent through the claude.ai page itself. The developer never receives any of your data."
+              "text": "Nowhere else. Queued text is stored only in your Chrome's chrome.storage.local and attachments in the extension's own IndexedDB; after the reset they're sent from the claude.ai page itself. The developer never receives any of your data."
             }
           },
           {
@@ -205,7 +206,7 @@
             "name": "Can I send files or images?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Everything works normally while you have usage left. When usage is full, files you add from your computer (file picker, drag and drop, pasted images) are queued with the text; after the reset they're added back to the input area and the message is sent once the upload finishes. Connected attachments such as Google Drive can't be saved; those are handled normally and you'll see a notice."
+              "text": "Yes. With usage left, files upload as usual. When usage is full, files you add from your computer (file picker, drag and drop, pasted images) are queued with the text; after the reset they're added back to the input area and the message is sent once the upload finishes. Connected attachments such as Google Drive can't be saved; those are handled as usual and you'll see a notice."
             }
           },
           {
@@ -221,7 +222,7 @@
             "name": "Is \"Auto-send\" safe to turn on?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Auto-send is off by default and asks for confirmation before it turns on. Once on, it opens the tab and fills in the text at reset time, and there's still a 3-second countdown to cancel before sending. If the original conversation was deleted or the input box already has a draft, it protects the draft or stops and notifies you."
+              "text": "Auto-send is off by default and asks for confirmation before it turns on. Once on, it opens the original conversation at reset time and fills in the text, and you have 3 seconds to cancel before each send. If the original conversation was deleted, it stops and notifies you. If the input box already has a draft, the draft is saved to the queue first."
             }
           },
           {
@@ -229,7 +230,7 @@
             "name": "Does it work in Edge, Brave or Arc?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Brave, Arc and other Chromium-based browsers can install it straight from the Chrome Web Store; in Edge, first turn on \"Allow extensions from other stores\" on the extensions page. Development and testing happen mainly on Google Chrome 116+, so let us know how it goes on Discord!"
+              "text": "Brave, Arc and other Chromium-based browsers can install it straight from the Chrome Web Store; in Edge, first turn on \"Allow extensions from other stores\" on the extensions page. Development and testing happen mainly on Google Chrome 116 and later, so please tell us on Discord how it works in other browsers."
             }
           },
           {
@@ -245,7 +246,7 @@
             "name": "Does it work with the Claude desktop app, mobile, or Claude Code?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No, only the claude.ai website (including Projects). It supports Google Chrome 116 and later; Chromium-based browsers such as Edge, Brave and Arc should also work."
+              "text": "No, it only works on the claude.ai website (including Projects)."
             }
           }
         ]
@@ -303,11 +304,11 @@
         <div class="hero-copy">
           <p class="hero-badge">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Unofficial community open source · Manifest V3 · Zero dependencies</span>
+            <span>Unofficial community open source · Free to use</span>
           </p>
           <h1>Hit the claude.ai limit?<br><span class="highlight">Queue it</span>, get reminded to send after the reset</h1>
           <p class="hero-lead">
-            Just finished a long prompt and ran into the 5-hour or weekly limit? Claude Queue safely saves your message and local attachments to a queue, notifies you the moment usage resets and restores them into the original conversation, so nothing gets lost.
+            Just finished a long prompt and hit the 5-hour or weekly limit? Claude Queue keeps your message and attachments on your computer, notifies you when usage resets, and puts them back in the original conversation when you click.
           </p>
 
           <div class="hero-cta">
@@ -317,7 +318,7 @@
           </div>
 
           <div class="hero-meta">
-            <span>100% local storage</span>
+            <span>Stored only on your device</span>
             <span>Image and PDF attachments</span>
             <span>MIT license</span>
             <span>Chrome 116+</span>
@@ -326,7 +327,7 @@
         </div>
 
         <!-- Interactive Live Preview Mockup: browser toolbar + extension popup -->
-        <div class="mockup-wrapper" aria-label="Claude Queue interactive preview">
+        <div class="mockup-wrapper" role="group" aria-label="Claude Queue interactive demo">
           <div class="browser-bar" aria-hidden="true">
             <span class="bb-dots"><i></i><i></i><i></i></span>
             <span class="bb-url">claude.ai</span>
@@ -369,7 +370,7 @@
 
               <div class="sim-q-label">
                 <span>Queue</span>
-              <span>1 message</span>
+              <span id="sim-queue-count">1 message</span>
               </div>
 
               <div id="sim-queue-item" class="sim-q-item">
@@ -385,16 +386,16 @@
                 </div>
               </div>
 
-              <div class="sim-toast">
+              <div class="sim-toast" role="status">
                 <span id="sim-toast-text"><strong>Queued:</strong> saved successfully. You'll be notified after the 18:30 reset.</span>
               </div>
             </div>
           </div>
 
           <div class="mockup-controls" role="group" aria-label="Switch demo state">
-            <button type="button" class="sim-btn active" data-sim-state="full">1. Limit hit, queued</button>
-            <button type="button" class="sim-btn" data-sim-state="ready">2. Usage reset</button>
-            <button type="button" class="sim-btn" data-sim-state="sent">3. Sent</button>
+            <button type="button" class="sim-btn active" data-sim-state="full" aria-pressed="true">1. Limit hit, queued</button>
+            <button type="button" class="sim-btn" data-sim-state="ready" aria-pressed="false">2. Usage reset</button>
+            <button type="button" class="sim-btn" data-sim-state="sent" aria-pressed="false">3. Sent</button>
           </div>
         </div>
       </div>
@@ -404,7 +405,7 @@
     <div class="disclaimer-strip">
       <div class="container disclaimer-inner">
         <span>This is an <strong>unofficial</strong> community open-source project, not affiliated with, partnered with or endorsed by Anthropic. "Claude" is a trademark of Anthropic, used only to describe the site it works with.</span>
-        <span>The author wrote the spec; the code and tests were written together with Claude Opus 5.5.</span>
+        <span>The author wrote the spec; the code and tests were written together with Claude Opus 5.5, and with Claude Opus 5.6 from 0.9.0 on.</span>
       </div>
     </div>
 
@@ -412,34 +413,34 @@
     <section id="how-it-works" class="section band">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">How It Works</span>
-          <h2>Four steps to handle the usage limit automatically</h2>
-          <p>It does nothing while you have usage left. It only steps in when you hit the limit, and it never loses the prompt you worked hard on.</p>
+          <span class="section-kicker">How it works</span>
+          <h2>Four steps from hitting the limit to sending</h2>
+          <p>While you still have usage left, the extension stays out of the way and you use claude.ai as usual.</p>
         </div>
 
         <ol class="timeline">
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:06</span>
             <h3>Type and send as usual</h3>
-            <p>No new habits. While you have usage left, nothing is intercepted; the check only runs when you press Enter or the send button (IME composition is fully supported).</p>
+            <p>Usage is checked only when you press Enter or the send button. If you have some left, the message just goes out. Enter used to confirm an input-method suggestion is ignored.</p>
           </li>
 
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:06</span>
-            <h3>Saved to a local queue</h3>
-            <p>Once the limit is confirmed, the text, local attachments and the conversation URL are saved to Chrome's local storage, and <strong>the input box is only cleared after the save succeeds</strong>.</p>
+            <h3>Saved to the queue</h3>
+            <p>If the limit is reached, the text, attachments and conversation URL are saved in Chrome. <strong>The input box is cleared only after the save succeeds.</strong></p>
           </li>
 
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:30<small>:30</small></span>
-            <h3>Reset check and desktop notification</h3>
-            <p>At the expected reset time (+30 s buffer) it checks whether usage is really back; if not, it retries every 2 minutes and sends a desktop notification as soon as it is.</p>
+            <h3>Reset check and notification</h3>
+            <p>It waits 30 seconds past the reset time and checks your usage. If it isn't back yet, it checks again every 2 minutes, then shows a desktop notification.</p>
           </li>
 
           <li class="tl-step">
             <span class="tl-time" aria-hidden="true">18:31</span>
-            <h3>Restore with one click, or auto-send</h3>
-            <p>Click the notification to open the original conversation; the text and attachments are restored and you just press "Send" on the confirm bar. You can also turn on "Auto-send" in settings.</p>
+            <h3>Restore, then send</h3>
+            <p>Click the notification to open the original conversation with your text and attachments filled in, and press "Send" on the confirm bar. To skip that step, turn on "Auto-send" in settings.</p>
           </li>
         </ol>
       </div>
@@ -450,45 +451,45 @@
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Features</span>
-          <h2>Built with care for heavy claude.ai users</h2>
-          <p>From restoring into the ProseMirror rich-text editor to locking against duplicate sends across tabs, every edge case is handled.</p>
+          <h2>Queue the message, files and send time</h2>
+          <p>Everything is free. Auto-send, overnight auto reset and the on-page usage display are off until you turn them on in settings.</p>
         </div>
 
         <div class="features-grid">
           <article class="feature-card">
             <span class="ico ico-clip" aria-hidden="true"></span>
-            <h3>Text and local attachments, queued together</h3>
-            <p>Images and PDFs you pick, drag in or paste are stored in the extension's own IndexedDB. After the reset they're added back to the input area and the message waits for the upload before sending; the stored copy is deleted once sent.</p>
+            <h3>Text and attachments together</h3>
+            <p>Images, PDFs and other files you pick, drag in or paste are saved with the text. After the reset they are uploaded again first, the message is sent once the upload finishes, and the saved copies are deleted.</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-clock" aria-hidden="true"></span>
-            <h3>Accurate reset time detection</h3>
-            <p>Reads claude.ai's usage endpoint first for the exact percentage and reset time. If the endpoint fails, it falls back to parsing the page's limit notice and clearly marks the time as "estimated".</p>
+            <h3>See when usage resets</h3>
+            <p>The popup shows session and weekly usage as percentages, with the reset time. If the usage data can't be read, the time is worked out from the notice on the page and marked as "estimated".</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-moon" aria-hidden="true"></span>
             <h3>Overnight auto reset (optional)</h3>
-            <p>When a 5-hour session ends, a short message is sent with <strong>Haiku / Medium</strong> in a dedicated conversation so the next session starts counting down right away. Wake up and use two sessions back to back.</p>
+            <p>When a session ends, a short message is sent with <strong>Haiku / Medium</strong> in a dedicated conversation so the next 5 hours start counting down right away. When you start work in the morning, the next reset comes sooner.</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-shield" aria-hidden="true"></span>
-            <h3>Strict duplicate-send protection</h3>
-            <p>The service worker serializes queue operations with a promise mutex, combined with per-tab claim tokens and conversation message checks, so nothing is sent twice even with several tabs open or after you sent it manually.</p>
+            <h3>The same message is never sent twice</h3>
+            <p>That holds with several tabs open, or if you already sent the message yourself. When it can't tell whether a send went through, the message is marked as failed for you to check and is not sent again on its own.</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-pen" aria-hidden="true"></span>
-            <h3>Native-quality input restore</h3>
-            <p>Designed for claude.ai's ProseMirror editor, with multi-line, blank-line and long-text support. Even if a future redesign breaks filling, the message stays safe and can be copied with one click.</p>
+            <h3>Your message survives a failed restore</h3>
+            <p>Multi-line text, blank lines and long prompts come back as you wrote them. If a claude.ai redesign stops the text from being filled in, it stays in the queue and you can copy it with one click.</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-bell" aria-hidden="true"></span>
-            <h3>Controllable send mode and update notices</h3>
-            <p>Defaults to "desktop notification + manual confirm bar". Auto-send must be turned on manually and comes with a 3-second cancel countdown. GitHub installs check for a new version once a day (can be turned off).</p>
+            <h3>You decide how it sends</h3>
+            <p>By default you get a notification and press send yourself. With auto-send on, you still have 3 seconds to cancel each message, and you can mark a single one "Ask me first".</p>
           </article>
 
           <article class="feature-card">
@@ -499,14 +500,14 @@
 
           <article class="feature-card">
             <span class="ico ico-list" aria-hidden="true"></span>
-            <h3>Queue tidying and backup</h3>
-            <p>Reorder messages with ▲▼, retry or clear all failed ones at once, or mark a single message "Ask me first". Settings and queued text can be exported to a backup file, and imported messages always come back as drafts.</p>
+            <h3>Tidy and back up the queue</h3>
+            <p>Reorder messages with ▲▼, and retry or clear all failed ones at once. Settings and queued text can be exported to a backup file. Imported messages always come back as drafts and are not auto-sent.</p>
           </article>
 
           <article class="feature-card">
             <span class="ico ico-alarm" aria-hidden="true"></span>
             <h3>Send at a set time, with the same model</h3>
-            <p>Even when you still have quota, a message you have typed can be queued for a time you pick. The model selected when you queued it (Haiku, Sonnet or Opus) is remembered and switched back before sending, except on the new-chat page.</p>
+            <p>Even with usage left, you can pick a time to send a message you have typed. The model selected when you queued it (Haiku, Sonnet or Opus) is remembered and switched back before sending, except on the new-chat page.</p>
           </article>
         </div>
       </div>
@@ -516,9 +517,9 @@
     <section id="install" class="section section-alt">
       <div class="container section-grid">
         <div class="section-header">
-          <span class="section-kicker">Installation</span>
+          <span class="section-kicker">Install</span>
           <h2>Install from the Chrome Web Store</h2>
-          <p>Add it to Chrome in one click; the Web Store keeps it updated for you.</p>
+          <p>Add it to Chrome in one click; the store keeps it updated.</p>
           <a href="https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Install free in Chrome</a>
         </div>
 
@@ -535,14 +536,14 @@
               <span class="install-step-badge" aria-hidden="true">2</span>
               <div class="install-step-body">
                 <strong>Pin the icon and refresh claude.ai</strong>
-                  <p>Click the puzzle icon 🧩 at the top right of Chrome and pin 📌 Claude Queue, then <strong>refresh any claude.ai tabs that are already open</strong> (<code>⌘R</code> / <code>Ctrl+R</code>). If the toolbar icon shows your usage percentage, it works!</p>
+                  <p>Click the puzzle icon at the top right of Chrome and pin Claude Queue, then <strong>refresh any claude.ai tabs that are already open</strong> (<code>⌘R</code> / <code>Ctrl+R</code>). Click the toolbar icon: if you see your usage percentages, you're done.</p>
               </div>
             </li>
             <li>
               <span class="install-step-badge" aria-hidden="true">3</span>
               <div class="install-step-body">
                 <strong>Updates</strong>
-                  <p>The Chrome Web Store updates it automatically; there is nothing to download.</p>
+                  <p>The Chrome Web Store updates it automatically; there is nothing to download. If you installed from GitHub, the extension checks for a new version once a day and tells you, and you can turn that check off.</p>
               </div>
             </li>
           </ol>
@@ -559,17 +560,17 @@
     <section id="advanced" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">Workflow &amp; Advanced</span>
-          <h2>Toolbar status and advanced automation</h2>
-          <p>Queue status at a glance, plus overnight auto reset and auto-send for heavy users.</p>
+          <span class="section-kicker">Advanced</span>
+          <h2>The popup, status colors and auto reset</h2>
+          <p>The toolbar icon tells you the state of the queue. Open the popup when you want to change something.</p>
         </div>
 
         <div class="two-col">
           <article class="info-card">
             <h3>The popup and status colors</h3>
-            <p>Click the toolbar icon anytime to see the 5-hour session and weekly usage percentages, countdowns and the queue. Every queued message can be <strong>edited directly</strong>, <strong>tried right away</strong>, or deleted with a two-step confirmation.</p>
+            <p>Click the toolbar icon to see 5-hour session and weekly usage, the countdown to the reset, and your queued messages. Each message can be <strong>edited</strong>, <strong>tried right away</strong>, or deleted (press twice to confirm).</p>
             <p>Above the queue you can <strong>send at a set time</strong> the message you have typed, and retry or clear all failed items at once. Turn on "Keep the text of sent messages" in settings and the popup adds a "Sent" section with the last 50 messages, which you can copy or queue again.</p>
-            <p>The toolbar icon shows the queue status with a number and a color:</p>
+            <p>The toolbar icon shows the state of the queue with a number and a color:</p>
             <ul class="status-legend">
               <li class="legend-item">
                 <span class="tb-icon" aria-hidden="true"><img src="../assets/favicon.svg" alt="" width="20" height="20"><span class="tb-badge waiting">2</span></span>
@@ -584,12 +585,12 @@
                 <span>Red: a failed item needs your attention</span>
               </li>
             </ul>
-            <p class="note">When several messages are queued for the same conversation, each one waits for Claude's reply to finish before the next is restored, in order.</p>
+            <p class="note">When several messages are queued for the same conversation, each one waits for Claude's reply to finish before the next is filled in, in order.</p>
           </article>
 
           <article class="info-card">
             <h3>Overnight auto reset (optional, off by default)</h3>
-            <p>claude.ai's 5-hour session only starts counting down when you send your first message. With "Auto reset" on, when a session ends (+90 s buffer) a short message (default <code>Hello World!</code>, switched to the cheapest <strong>Haiku / Medium</strong>) is sent in a dedicated conversation so the next cycle starts right away.</p>
+            <p>claude.ai's 5-hour session only starts counting down when you send your first message. With "Auto reset" on, a short message (default <code>Hello World!</code>, switched to <strong>Haiku / Medium</strong>, which uses the least quota) is sent in a dedicated conversation 90 seconds after a session ends, so the next one starts counting down.</p>
 
             <figure class="session-fig">
               <div class="sf-rows">
@@ -609,7 +610,7 @@
             <ul class="check-list">
               <li>Chrome must stay open and you must stay signed in to claude.ai</li>
               <li>The computer must not sleep (on macOS you can run <code>caffeinate -i</code> in Terminal)</li>
-              <li>It won't trigger again if you already sent a message from your phone or the queue is auto-sending</li>
+              <li>Nothing is sent if you already sent a message from your phone or the queue is auto-sending</li>
               <li>After 3 failures in a row it pauses and notifies you</li>
               <li>You can limit it to certain hours (for example 06:00 to 23:00) and pause it once weekly usage reaches a percentage you set</li>
             </ul>
@@ -619,6 +620,17 @@
             </div>
           </article>
         </div>
+
+        <div class="shots">
+          <figure class="shot">
+            <img src="../assets/shots/en-popup.webp" width="760" height="1400" loading="lazy" decoding="async" alt="Screenshot of the Claude Queue popup: session and weekly usage bars at the top, two messages waiting for the reset below">
+            <figcaption>The popup: usage, countdown and queued messages</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../assets/shots/en-options.webp" width="1920" height="1400" loading="lazy" decoding="async" alt="Screenshot of the Claude Queue settings page: section menu on the left, switches for auto-send and remembering the model on the right">
+            <figcaption>Settings: auto-send and other optional features are turned on here</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -626,9 +638,9 @@
     <section id="privacy" class="section section-alt">
       <div class="container section-grid">
         <div class="section-header">
-          <span class="section-kicker">Privacy &amp; Architecture</span>
-          <h2>100% local, transparent and verifiable</h2>
-          <p>The plain JavaScript source is fully public. No backend server, no tracking, and none of your conversations are uploaded.</p>
+          <span class="section-kicker">Privacy</span>
+          <h2>Your data stays on your computer</h2>
+          <p>All the source code is public. There is no backend server, no usage tracking, and your conversations are not uploaded.</p>
 
           <figure class="manifest">
             <figcaption>manifest.json</figcaption>
@@ -648,38 +660,38 @@
             <article class="privacy-card">
               <span class="ico ico-lock" aria-hidden="true"></span>
               <div>
-                <h3>All data stays in your browser</h3>
-              <p>Queued text, usage snapshots and settings are stored in <code>chrome.storage.local</code>; attachments in the extension's own IndexedDB. They're deleted when the message is sent or removed. Sent messages are not kept by default; only if you turn on "Keep the text of sent messages" are the last 50 kept on your device.</p>
+                <h3>The queue is stored in your browser</h3>
+              <p>Queued text, conversation names, usage history and settings are stored in <code>chrome.storage.local</code>, and attachments in the extension's own IndexedDB. A message is removed once it is sent or deleted. Sent messages are not kept by default; only if you turn on "Keep the text of sent messages" are the last 50 kept on your device.</p>
               </div>
             </article>
 
             <article class="privacy-card">
               <span class="ico ico-key" aria-hidden="true"></span>
               <div>
-                <h3>Minimal permissions</h3>
-              <p>Only the <code>storage</code>, <code>alarms</code> and <code>notifications</code> permissions, and it only runs on <code>https://claude.ai/*</code> — no other site is touched.</p>
+                <h3>Only the permissions it needs</h3>
+              <p>It uses three permissions, <code>storage</code>, <code>alarms</code> and <code>notifications</code>, and runs only on <code>https://claude.ai/*</code>. No other site is touched.</p>
               </div>
             </article>
 
             <article class="privacy-card">
               <span class="ico ico-cursor" aria-hidden="true"></span>
               <div>
-                <h3>No forged requests, no bypassing limits</h3>
-              <p>Sending always goes through the page's input box and send button, exactly like clicking it yourself. It never calls or replays claude.ai's chat API.</p>
+                <h3>No forged requests, no way around the limit</h3>
+              <p>Sending always goes through the page's input box and send button, the same as clicking it yourself. It never calls or replays claude.ai's chat API.</p>
               </div>
             </article>
 
             <article class="privacy-card">
               <span class="ico ico-doc" aria-hidden="true"></span>
               <div>
-                <h3>De-identified debug log</h3>
-              <p>The debug log only records event types, IDs, text lengths and attachment sizes — <strong>never message content or file names</strong>. Network requests are limited to the same-origin usage GET and the optional GitHub version check.</p>
+                <h3>Debug log without message content</h3>
+              <p>The debug log records event types, IDs, text lengths and attachment sizes, <strong>never message content or file names</strong>. The extension only contacts claude.ai to read your usage and GitHub to check for a new version. The GitHub check runs only for installs from GitHub and can be turned off.</p>
               </div>
             </article>
           </div>
 
           <p class="section-foot">
-            Want the full details? See the <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md privacy policy</a> and the <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md checklist</a>.
+            For the full details, see the <a href="https://github.com/ivantw829/claude-queue/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md privacy policy</a> and the <a href="https://github.com/ivantw829/claude-queue/blob/main/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md checklist</a>.
           </p>
         </div>
       </div>
@@ -689,9 +701,9 @@
     <section id="limitations" class="section">
       <div class="container section-grid">
         <div class="section-header">
-          <span class="section-kicker">Transparency</span>
-          <h2>Known limitations and maintenance</h2>
-          <p>Open source should be honest: please be aware of these cases. When claude.ai changes its layout, they also help pinpoint the fix quickly.</p>
+          <span class="section-kicker">Before you install</span>
+          <h2>Known limitations</h2>
+          <p>Please read these before installing. If something stops working after a claude.ai redesign, the last row says what to do.</p>
         </div>
 
         <div class="section-body">
@@ -700,7 +712,7 @@
             <thead>
               <tr>
                 <th>Topic</th>
-                <th>Current support and behavior</th>
+                <th>What is supported and what happens</th>
               </tr>
             </thead>
             <tbody>
@@ -710,19 +722,23 @@
               </tr>
               <tr>
                 <td><strong>Attachment types</strong></td>
-                <td>Images and files picked from your computer, dragged in or pasted (≤ 30MB each, up to 20, ≤ 300MB for the whole queue). Google Drive / GitHub connected attachments and long pastes turned into attachments can't be saved; those messages are handled normally with a notice.</td>
+                <td>Images and files picked from your computer, dragged in or pasted can be queued: up to 30MB each, 20 per message and 300MB for the whole queue. Attachments connected from Google Drive or GitHub, and long pastes turned into attachments, can't be saved; those messages are handled as usual and you'll see a notice.</td>
               </tr>
               <tr>
                 <td><strong>Attachment-only messages</strong></td>
-                <td>Messages with attachments but no text are not queued (duplicate-send detection relies on matching the text).</td>
+                <td>Messages with attachments but no text are not queued, because duplicate detection compares the text.</td>
               </tr>
               <tr>
                 <td><strong>Auto-send requirements</strong></td>
-                <td>Chrome must be open, the computer awake and you signed in; otherwise it checks again the next time Chrome opens or the computer wakes. Auto-send follows the rule "better not to send than to send to the wrong conversation".</td>
+                <td>Chrome must be open, the computer awake and you signed in to claude.ai; otherwise it checks again the next time Chrome opens or the computer wakes. If it can't confirm it is in the right conversation, it doesn't send.</td>
+              </tr>
+              <tr>
+                <td><strong>Duplicate protection</strong></td>
+                <td>Only the background process writes to the queue. Before sending, a message has to be claimed by one tab, the claim is confirmed again right before the click, and the conversation is checked for the same text. If any of these fails, nothing is sent.</td>
               </tr>
               <tr>
                 <td><strong>claude.ai redesigns</strong></td>
-                <td>All DOM selectors live in <code>src/content/selectors.js</code> and usage parsing in <code>src/content/usage.js</code>, so they're easy to update. If something breaks, turn on the debug log and report it on GitHub Issues or Discord.</td>
+                <td>DOM selectors live in <code>src/content/selectors.js</code> and usage parsing in <code>src/content/usage.js</code>. If something breaks, turn on the debug log and report it on GitHub Issues or Discord.</td>
               </tr>
             </tbody>
           </table>
@@ -737,28 +753,28 @@
         <div class="section-header">
           <span class="section-kicker">FAQ</span>
           <h2>Frequently asked questions</h2>
-          <p>Quick answers about safety, attachments, sleep and compatibility.</p>
+          <p>Safety, attachments, sleep and browser support.</p>
         </div>
 
         <div class="faq-list">
           <details class="faq-item" open>
             <summary>Does it give me more usage or get around the limit?</summary>
             <div class="faq-body">
-              <p>No. It only saves your message when you're blocked and sends it through the page's own send button after usage is back — exactly like coming back later and pasting it yourself. It never calls claude.ai's chat API and never replays any request.</p>
+              <p>No. It saves your message when you're blocked and sends it through the page's own send button after usage is back, the same as coming back later and pasting it yourself. It never calls claude.ai's chat API and never replays any request.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>Where do my messages and attachments go?</summary>
             <div class="faq-body">
-              <p>Nowhere. Queued text only lives in your Chrome's <code>chrome.storage.local</code> and attachments in the extension's own IndexedDB; after the reset they're sent through the claude.ai page itself. The developer never receives any of your data.</p>
+              <p>Nowhere else. Queued text is stored only in your Chrome's <code>chrome.storage.local</code> and attachments in the extension's own IndexedDB; after the reset they're sent from the claude.ai page itself. The developer never receives any of your data.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>Can I send files or images?</summary>
             <div class="faq-body">
-              <p>Yes. Everything works normally while you have usage left. When usage is full, files you add from your computer (file picker, drag and drop, pasted images) are queued with the text; after the reset they're added back to the input area and the message is sent once the upload finishes. Connected attachments such as Google Drive can't be saved; those are handled normally and you'll see a notice.</p>
+              <p>Yes. With usage left, files upload as usual. When usage is full, files you add from your computer (file picker, drag and drop, pasted images) are queued with the text; after the reset they're added back to the input area and the message is sent once the upload finishes. Connected attachments such as Google Drive can't be saved; those are handled as usual and you'll see a notice.</p>
             </div>
           </details>
 
@@ -772,14 +788,14 @@
           <details class="faq-item">
             <summary>Is "Auto-send" safe to turn on?</summary>
             <div class="faq-body">
-              <p>Auto-send is off by default and asks for confirmation before it turns on. Once on, it opens the tab and fills in the text at reset time, and there's still a 3-second countdown to cancel before sending. If the original conversation was deleted or the input box already has a draft, it protects the draft or stops and notifies you.</p>
+              <p>Auto-send is off by default and asks for confirmation before it turns on. Once on, it opens the original conversation at reset time and fills in the text, and you have 3 seconds to cancel before each send. If the original conversation was deleted, it stops and notifies you. If the input box already has a draft, the draft is saved to the queue first.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>Does it work in Edge, Brave or Arc?</summary>
             <div class="faq-body">
-              <p>Brave, Arc and other Chromium-based browsers can install it straight from the Chrome Web Store; in Edge, first turn on "Allow extensions from other stores" on the extensions page. Development and testing happen mainly on Google Chrome 116+, so let us know how it goes on Discord!</p>
+              <p>Brave, Arc and other Chromium-based browsers can install it straight from the Chrome Web Store; in Edge, first turn on "Allow extensions from other stores" on the extensions page. Development and testing happen mainly on Google Chrome 116 and later, so please tell us on Discord how it works in other browsers.</p>
             </div>
           </details>
 
@@ -792,7 +808,7 @@
           <details class="faq-item">
             <summary>Does it work with the Claude desktop app, mobile, or Claude Code?</summary>
             <div class="faq-body">
-              <p>No, only the claude.ai website (including Projects). It supports Google Chrome 116 and later; Chromium-based browsers such as Edge, Brave and Arc should also work.</p>
+              <p>No, it only works on the claude.ai website (including Projects).</p>
             </div>
           </details>
         </div>
@@ -817,9 +833,9 @@
     <section class="section band">
       <div class="container">
         <div class="cta-banner">
-          <h2>Join the community and help make Claude Queue better</h2>
+          <h2>Report a problem or help out</h2>
           <p>
-            Whether claude.ai changed its layout, you have a feature request, want to help translate another language, or just want to share how you use it — join the Discord or open an Issue / PR on GitHub!
+            If you notice a claude.ai redesign, want to suggest a feature, help translate or share how you use it, join the Discord or open an issue or PR on GitHub.
           </p>
           <div class="cta-actions">
             <a href="https://discord.gg/yEpS7vSJtv" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Join the Discord</a>

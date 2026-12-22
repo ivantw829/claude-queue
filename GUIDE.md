@@ -48,7 +48,7 @@
 
 | 項目 | 說明 |
 |---|---|
-| 瀏覽器 | **Google Chrome**（版本 116 以上）。Edge、Brave、Arc 等理論上也能用，但沒有測試過 |
+| 瀏覽器 | **Google Chrome**（版本 116 以上）。Edge、Brave、Arc 等 Chromium 系瀏覽器也能從商店安裝，但開發與測試主要在 Chrome 上進行 |
 | claude.ai 帳號 | 在 Chrome 裡登入 <https://claude.ai> |
 | 使用環境 | 只支援 **claude.ai 網頁版**（含 Projects）。不支援 Claude 桌面 App、手機 App、Claude Code |
 
