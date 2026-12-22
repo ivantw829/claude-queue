@@ -261,8 +261,10 @@ test('new-chat group: followers wait for the first message, then go into the sam
   // only g1 is eligible at first
   await env.send({ type: env.MSG.RESTORE_DONE }, 1);
   assert.equal(env.calls.created.length, 1);
-  const next = await env.send({ type: env.MSG.RESTORE_NEXT, url: 'https://claude.ai/new', peek: true }, 1);
+  const next = await env.send({ type: env.MSG.RESTORE_NEXT, url: 'https://claude.ai/new', peek: true }, 100);
   assert.equal(next.item.id, 'g1', 'g2 is not offered before g1');
+  const other = await env.send({ type: env.MSG.RESTORE_NEXT, url: 'https://claude.ai/new', peek: true }, 1);
+  assert.equal(other.item, null, 'g1 belongs to tab 100, another tab does not get it');
 
   // g1 sent
   const claim = await env.send({ type: env.MSG.QUEUE_CLAIM, id: 'g1' }, 100);

@@ -219,6 +219,45 @@
     return LIMIT_PATTERNS.some((re) => re.test(text));
   }
 
+  // 「快到上限」：還能送出，不能當成已滿
+  const NEAR_PATTERNS = [
+    /\b(approaching|almost|nearly|close to|near(ing)?|about to|running low)\b/i,
+    /\b[1-9]\d*\s+(messages?|prompts?)\s+(left|remaining)\b/i,
+    /接近|即將|即将|快要|快到|快達|快达/,
+    /まもなく|もうすぐ|近づ|間近/
+  ];
+  const REACHED_PATTERNS = [
+    /\b(reached|hit|exceeded|used up|ran out|out of)\b/i,
+    /已達|達到|到達|已达|达到|到达|已滿|已满|用完|用盡|用尽|に達|に到達/
+  ];
+  const USAGE_WORDS = /\b(used?|usage|left|remaining)\b|使用|用量|額度|额度|已用|剩餘|剩余|残り/i;
+  const NOTHING_LEFT = /(^|[^\d.])0\s*[%％][^.。]{0,30}\b(left|remaining)\b|(剩餘|剩余|残り)\s*0\s*[%％]/i;
+
+  /** 一個短句的分類：'full' | 'warning' | 'unclear'（提到上限但看不出是哪一種）| null */
+  function classifyClause(clause) {
+    const limit = isLimitText(clause);
+    const pcts = Array.from(clause.matchAll(/(\d{1,3}(?:\.\d+)?)\s*[%％]/g), (m) => Number(m[1]));
+    if (pcts.length && (limit || USAGE_WORDS.test(clause))) {
+      return NOTHING_LEFT.test(clause) || pcts.some((p) => p >= 100) ? 'full' : 'warning';
+    }
+    if (!limit) return null;
+    if (NEAR_PATTERNS.some((re) => re.test(clause))) return 'warning';
+    return REACHED_PATTERNS.some((re) => re.test(clause)) ? 'full' : 'unclear';
+  }
+
+  /**
+   * 頁面提示的分類：'full'（已達上限）| 'warning'（快到上限，還能送）| null（和上限無關）。
+   * 一個提示可能有好幾句（「Approaching weekly limit. 5-hour limit reached」），任何一句說已達上限就算已滿；
+   * 分不清楚時當成已滿：多排一次隊還能再送，送出被擋掉的訊息則可能遺失。
+   */
+  function classifyLimitText(text) {
+    const s = String(text);
+    if (!isLimitText(s)) return null;
+    const kinds = s.split(/[\n。！!？?；;，、·∙•|]+|[.,]\s+/).map(classifyClause);
+    if (kinds.includes('full')) return 'full';
+    return kinds.includes('warning') ? 'warning' : 'full';
+  }
+
   /**
    * 只檢查 selectors.limitBanner 指定的區域、且文字很短的元素，
    * 並排除輸入框與訊息氣泡，避免讀取聊天內容。
@@ -240,7 +279,7 @@
       } catch (_) {}
       const text = (el.innerText || el.textContent || '').trim();
       if (!text || text.length > 400) continue;
-      if (isLimitText(text)) {
+      if (classifyLimitText(text) === 'full') {
         const parsed = parseResetTimeFromText(text, now);
         return { limited: true, ...parsed };
       }
@@ -453,6 +492,7 @@
     parseResetTimeFromText,
     simulatedStatus,
     buildSnapshot,
-    isLimitText
+    isLimitText,
+    classifyLimitText
   };
 })(globalThis);

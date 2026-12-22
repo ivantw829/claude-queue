@@ -431,6 +431,9 @@
   "reasonDuplicate": {
     "message": "对话中已有相同内容，可能已经发送过"
   },
+  "reasonNotPickedUp": {
+    "message": "对话页面没有加载完成"
+  },
   "reasonNewChatUrl": {
     "message": "无法取得新对话的网址，为避免送到别的对话已停止"
   },

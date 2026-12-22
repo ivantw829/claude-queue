@@ -35,6 +35,8 @@ const KEEPALIVE_STALE_MS = 15 * 60 * 1000;
 const CLAUDE_MATCH = 'https://claude.ai/*';
 // 已交給某個分頁還原、但還沒取得 claim（例如倒數中）的項目，在這段時間內不會再被自動開啟
 const RESTORING_TTL_MS = 3 * 60 * 1000;
+// 分頁一直沒來領取還原工作時，重新開啟的次數（再不行就標失敗並通知）
+const MAX_PICKUP_RETRIES = 1;
 // 新對話群組：第一則送出後等待網址回報的時間上限，逾時就標失敗（不冒險送到別的新對話）
 const AWAIT_REBIND_TTL_MS = 2 * 60 * 1000;
 const FAIL_REASON_KEYS = {
@@ -49,7 +51,8 @@ const FAIL_REASON_KEYS = {
   'new-chat-url-unknown': 'reasonNewChatUrl',
   'attach-failed': 'reasonAttachFailed',
   'attachments-missing': 'reasonAttachmentsMissing',
-  'composer-has-attachments': 'reasonComposerHasAttachments'
+  'composer-has-attachments': 'reasonComposerHasAttachments',
+  'not-picked-up': 'reasonNotPickedUp'
 };
 
 // 這些失敗原因代表「可能其實已經送出」。批次重試會略過它們，避免一次重複送出好幾則；
@@ -305,6 +308,7 @@ async function handleResetCheck() {
 }
 
 async function markReady(ids, { unverified }) {
+  const settings = await CQ.settings.load();
   const changed = await locked(async () => {
     const q = await getQueue();
     let n = 0;
@@ -314,6 +318,7 @@ async function markReady(ids, { unverified }) {
         it.readyAt = Date.now();
         it.unverified = !!unverified;
         it.checkGaveUp = false;
+        it.autoOwed = settings.autoSend;
         n++;
       }
     }
@@ -325,7 +330,6 @@ async function markReady(ids, { unverified }) {
   if (!changed) return;
   log.info('items ready', { count: changed, unverified });
 
-  const settings = await CQ.settings.load();
   const body = t(unverified ? 'notifyReadyBodyUnverified' : 'notifyReadyBody', { count: changed });
   if (settings.autoSend) {
     // 被標成「要我確認」等不會自動送出的項目不算進「將自動送出」的則數
@@ -488,6 +492,18 @@ async function notifyAutoFailed(item, reason) {
 
 // ─────────────────────────── 自動送出的項目選擇 ───────────────────────────
 
+/** 已交給某個分頁還原，而且還在時限內 */
+function isRestoring(item, now = Date.now()) {
+  const r = item.restoring;
+  // waitUntil：同一個分頁正在等上一則的回應生成完，才輪到這一則
+  return !!r && now < (r.waitUntil || r.at + RESTORING_TTL_MS);
+}
+
+/** 自動送出一次只處理一則：有任何項目正在還原或送出時，先不開下一則 */
+function isRestoreBusy(queue, now = Date.now()) {
+  return queue.some((i) => (i.claim && now - i.claim.at < TIMING.CLAIM_TTL_MS) || isRestoring(i, now));
+}
+
 /**
  * 可以被「自動」開啟還原的項目：
  *  - ready、沒有送出鎖定、不是草稿、沒有被使用者標成「這則要我確認」（manualOnly）
@@ -499,7 +515,7 @@ async function notifyAutoFailed(item, reason) {
 function isAutoEligible(item, queue, now = Date.now()) {
   if (item.status !== STATUS.READY || item.claim || item.draft || item.manualOnly) return false;
   if (CQ.session.isStale(item, CQ.settings.get().staleDays, now)) return false;
-  if (item.restoring && now - item.restoring.at < RESTORING_TTL_MS) return false;
+  if (isRestoring(item, now)) return false;
   if (item.awaitRebind) return false;
   if (item.newChatGroup) {
     const earlier = queue.some(
@@ -529,9 +545,13 @@ async function giveUp(id, token, reason) {
     }
     it.claim = null;
     it.restoring = null;
+    it.autoOwed = false;
     it.status = STATUS.FAILED;
     it.lastError = String(reason || 'unknown');
     await saveQueue(q);
+    // 已經通知使用者失敗了 → 之後才載入的分頁不能再領取它
+    const pending = await getVal(K.PENDING_RESTORE, null);
+    if (pending && pending.itemId === id) await chrome.storage.local.remove(K.PENDING_RESTORE);
     return it;
   });
   if (!item) return { ok: false };
@@ -546,6 +566,62 @@ async function continueAuto() {
   const settings = await CQ.settings.load();
   if (!settings.autoSend) return;
   await openNext('auto');
+}
+
+// 補做機制。自動送出一次只處理一則，所以可能留下兩種沒人處理的項目：
+//  1. 變成可送出時剛好有別的項目在處理（autoOwed），而那一則最後沒有送出，不會觸發下一則
+//  2. 已經開了分頁，但分頁一直沒來領取（載入失敗、被另一個還原工作蓋掉、瀏覽器重開）
+// 只要還有這種項目，就用 alarm 每分鐘檢查一次；使用者按過「保留在佇列」的兩種都不是，不會被重開。
+
+function needsPickup(item, queue, now) {
+  const r = item.restoring;
+  return !!r && r.mode === 'auto' && !r.startedAt && !item.keepalive && isAutoEligible({ ...item, restoring: null }, queue, now);
+}
+
+function isOwed(item, queue, now) {
+  return !!item.autoOwed && isAutoEligible({ ...item, restoring: null }, queue, now);
+}
+
+async function scheduleAutoNext() {
+  const settings = await CQ.settings.load();
+  const q = await getQueue();
+  const now = Date.now();
+  if (!settings.autoSend || !q.some((i) => isOwed(i, q, now) || needsPickup(i, q, now))) {
+    await chrome.alarms.clear(ALARMS.AUTO_NEXT);
+    return;
+  }
+  if (!(await chrome.alarms.get(ALARMS.AUTO_NEXT))) {
+    await chrome.alarms.create(ALARMS.AUTO_NEXT, { when: now + TIMING.AUTO_NEXT_DELAY_MS });
+  }
+}
+
+async function handleAutoNext() {
+  await chrome.alarms.clear(ALARMS.AUTO_NEXT);
+  const settings = await CQ.settings.load();
+  if (settings.autoSend) {
+    const lost = await locked(async () => {
+      const q = await getQueue();
+      const now = Date.now();
+      if (isRestoreBusy(q, now)) return null;
+      const it = q.find((i) => needsPickup(i, q, now));
+      if (!it) return null;
+      const pickups = (it.restoring.pickups || 0) + 1;
+      if (pickups <= MAX_PICKUP_RETRIES) {
+        it.restoring = { tabId: it.restoring.tabId, at: now, mode: 'auto', pickups };
+        await saveQueue(q);
+      }
+      return { item: it, pickups };
+    });
+    if (lost && lost.pickups > MAX_PICKUP_RETRIES) {
+      await giveUp(lost.item.id, null, 'not-picked-up');
+    } else if (lost) {
+      log.warn('restore was not picked up, opening again', { id: lost.item.id });
+      await openItem(lost.item, 'auto', { pickups: lost.pickups });
+    } else {
+      await openNext('auto', { owedOnly: true });
+    }
+  }
+  await scheduleAutoNext();
 }
 
 // ─────────────────────────── 自動重設（keepalive） ───────────────────────────
@@ -649,7 +725,7 @@ async function triggerKeepalive(why, { unverified = false, force = false } = {})
     const q = await getQueue();
     if (q.some((i) => i.keepalive)) return 'already-queued';
     // 佇列的訊息正在送（或開著自動送出且有可送的訊息）→ 那則訊息本身就會開始新的工作階段
-    if (q.some((i) => i.claim || (i.restoring && now - i.restoring.at < RESTORING_TTL_MS))) return 'queue-busy';
+    if (q.some((i) => i.claim || isRestoring(i, now))) return 'queue-busy';
     if (settings.autoSend && q.some((i) => isAutoEligible(i, q, now))) return 'queue-busy';
     const it = {
       id: CQ.text.uuid(),
@@ -665,7 +741,8 @@ async function triggerKeepalive(why, { unverified = false, force = false } = {})
       status: STATUS.READY,
       attempts: 0,
       lastError: null,
-      claim: null
+      claim: null,
+      restoring: { tabId: null, at: now, mode: 'auto' }
     };
     q.push(it);
     await saveQueue(q);
@@ -813,26 +890,39 @@ async function focusOrOpen(url) {
   else await chrome.tabs.create({ url, active: true });
 }
 
-async function setRestoring(id, tabId) {
+async function setRestoring(id, tabId, mode, pickups = 0) {
   await locked(async () => {
     const q = await getQueue();
     const it = q.find((i) => i.id === id);
     if (!it) return;
-    it.restoring = { tabId, at: Date.now() };
+    it.restoring = { tabId, at: Date.now(), mode, pickups };
+    it.autoOwed = false;
+    await saveQueue(q);
+  });
+}
+
+/** 分頁已經開始處理這一則（之後由分頁負責到底，補做機制不再碰它） */
+async function markRestoreStarted(id, tabId) {
+  await locked(async () => {
+    const q = await getQueue();
+    const it = q.find((i) => i.id === id);
+    if (!it || !it.restoring || it.restoring.tabId !== tabId) return;
+    it.restoring.startedAt = Date.now();
     await saveQueue(q);
   });
 }
 
 /**
  * 開啟（或切換到）項目的原對話，並指派還原工作給該分頁。
- * attempt：{ retries, reopened }，由重新整理重試 / 重新開啟流程沿用，避免無限循環。
+ * attempt：{ retries, reopened }，由重新整理重試 / 重新開啟流程沿用，避免無限循環；
+ * pickups 是補做機制重開的次數，只記在項目上。
  */
 async function openItem(item, mode, attempt = {}) {
   const at = { retries: attempt.retries || 0, reopened: attempt.reopened || 0 };
   const tab = await findTabFor(item.url);
   if (tab) {
     await focusTab(tab);
-    await setRestoring(item.id, tab.id);
+    await setRestoring(item.id, tab.id, mode, attempt.pickups);
     await chrome.storage.local.set({
       [K.PENDING_RESTORE]: { itemId: item.id, tabId: tab.id, mode, at: Date.now(), ...at }
     });
@@ -847,6 +937,7 @@ async function openItem(item, mode, attempt = {}) {
     }
     if (res && res.ok) {
       await chrome.storage.local.remove(K.PENDING_RESTORE);
+      await markRestoreStarted(item.id, tab.id);
       log.info('restore started in existing tab', { id: item.id });
     } else {
       // 分頁正在處理另一則，pendingRestore 保留，那一則結束後分頁會來領取
@@ -854,7 +945,7 @@ async function openItem(item, mode, attempt = {}) {
     }
   } else {
     const created = await chrome.tabs.create({ url: item.url, active: true });
-    await setRestoring(item.id, created.id);
+    await setRestoring(item.id, created.id, mode, attempt.pickups);
     await chrome.storage.local.set({
       [K.PENDING_RESTORE]: { itemId: item.id, tabId: created.id, mode, at: Date.now(), ...at }
     });
@@ -862,21 +953,35 @@ async function openItem(item, mode, attempt = {}) {
   }
 }
 
-async function openNext(mode, itemId) {
-  const queue = await getQueue();
-  const now = Date.now();
-  const candidates =
-    mode === 'auto'
-      ? queue.filter((i) => isAutoEligible(i, queue, now))
-      : queue.filter(
-          (i) => i.status === STATUS.READY && !i.claim && !i.draft && !i.awaitRebind && !i.keepalive
-        );
-  const item = itemId ? queue.find((i) => i.id === itemId) : candidates[0];
-  if (!item) {
-    log.info('openNext: no ready item', { mode });
+/**
+ * 開啟下一則可送出的項目。
+ * 自動模式：挑選和標記「還原中」在同一個鎖裡完成，同時有好幾個觸發來源也只會開一則；
+ * 已經有項目在處理就不開，等它結束（RESTORE_DONE）或由補做機制接續。
+ * owedOnly：只看還沒輪到過的項目（補做時使用）。
+ */
+async function openNext(mode, { owedOnly = false } = {}) {
+  if (mode !== 'auto') {
+    const item = (await getQueue()).find(
+      (i) => i.status === STATUS.READY && !i.claim && !i.draft && !i.awaitRebind && !i.keepalive
+    );
+    if (item) await openItem(item, mode);
+    else log.info('openNext: no ready item', { mode });
     return;
   }
-  await openItem(item, mode);
+  const item = await locked(async () => {
+    const q = await getQueue();
+    const now = Date.now();
+    if (isRestoreBusy(q, now)) return null;
+    const it = q.find((i) => (!owedOnly || i.autoOwed) && isAutoEligible(i, q, now));
+    if (!it) return null;
+    it.restoring = { tabId: null, at: now, mode };
+    it.autoOwed = false;
+    await saveQueue(q);
+    return it;
+  });
+  if (item) await openItem(item, mode);
+  else log.info('openNext: nothing to open', { mode });
+  await scheduleAutoNext();
 }
 
 chrome.tabs.onRemoved.addListener((tabId) => {
@@ -1080,6 +1185,7 @@ async function reconcile() {
     }
   });
   await scheduleResetAlarm();
+  await scheduleAutoNext();
   const usage = await getVal(K.USAGE, null);
   await scheduleKeepaliveAlarm(usage);
   await scheduleWeeklySnapshot(usage).catch((e) => log.warn('weekly snapshot scheduling failed', { error: e.message }));
@@ -1094,6 +1200,8 @@ chrome.runtime.onStartup.addListener(() => reconcile()); // 瀏覽器重啟後 a
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARMS.RESET_CHECK) {
     handleResetCheck().catch((e) => log.error('reset check failed', e));
+  } else if (alarm.name === ALARMS.AUTO_NEXT) {
+    handleAutoNext().catch((e) => log.error('auto next failed', e));
   } else if (alarm.name === ALARMS.KEEPALIVE) {
     handleKeepaliveAlarm().catch((e) => log.error('keepalive alarm failed', e));
   } else if (alarm.name === ALARMS.UPDATE_CHECK) {
@@ -1297,7 +1405,7 @@ const handlers = {
       if (from < 0) return { ok: false, error: 'not found' };
       const to = from + (dir === 'up' ? -1 : 1);
       if (to < 0 || to >= blocks.length) return { ok: false, error: 'edge' };
-      const busy = (i) => i.claim || (i.restoring && now - i.restoring.at < RESTORING_TTL_MS) || i.awaitRebind;
+      const busy = (i) => i.claim || isRestoring(i, now) || i.awaitRebind;
       if (blocks[from].some(busy) || blocks[to].some(busy)) return { ok: false, error: 'busy' };
       [blocks[from], blocks[to]] = [blocks[to], blocks[from]];
       blocks.flat().forEach((it, idx) => (it.order = idx));
@@ -1314,6 +1422,7 @@ const handlers = {
    */
   async [MSG.QUEUE_BULK]({ action }) {
     if (!['retryFailed', 'deleteFailed', 'clear'].includes(action)) return { ok: false, error: 'bad action' };
+    const settings = await CQ.settings.load();
     const res = await locked(async () => {
       const q = await getQueue();
       const mine = (i) => !i.keepalive && !i.claim;
@@ -1330,6 +1439,7 @@ const handlers = {
           it.lastError = null;
           it.checkGaveUp = false;
           it.restoring = null;
+          it.autoOwed = settings.autoSend;
           count++;
         }
         if (count) await saveQueue(q);
@@ -1344,7 +1454,6 @@ const handlers = {
     log.info('bulk', { action, count: res.count, skipped: res.skipped });
     await scheduleResetAlarm();
     if (action === 'retryFailed' && res.count) {
-      const settings = await CQ.settings.load();
       await openNext(settings.autoSend ? 'auto' : 'manual');
     }
     return res;
@@ -1382,6 +1491,21 @@ const handlers = {
       await saveQueue(q);
       log.info('claimed', { id, attempt: it.attempts });
       return { ok: true, token };
+    });
+  },
+
+  /**
+   * 按下送出前的最後確認：鎖定還是這個分頁的，就延長時間。
+   * 鎖定已經逾時被標成中斷、或被別的分頁取走 → 不能送。
+   */
+  async [MSG.QUEUE_CLAIM_RENEW]({ id, token }) {
+    return locked(async () => {
+      const q = await getQueue();
+      const it = q.find((i) => i.id === id);
+      if (!it || !token || !it.claim || it.claim.token !== token) return { ok: false, reason: 'lost' };
+      it.claim.at = Date.now();
+      await saveQueue(q);
+      return { ok: true };
     });
   },
 
@@ -1464,6 +1588,7 @@ const handlers = {
       }
       it.claim = null;
       it.restoring = null;
+      it.autoOwed = false;
       it.status = status === STATUS.WAITING ? STATUS.WAITING : STATUS.READY;
       if (it.status === STATUS.WAITING && Number(resetAt) > Date.now()) {
         it.resetAt = Number(resetAt);
@@ -1488,25 +1613,49 @@ const handlers = {
       const q = await getQueue();
       const item = q.find((i) => i.id === pending.itemId && !i.claim && i.status !== STATUS.SENT);
       await chrome.storage.local.remove(K.PENDING_RESTORE); // 只領取一次，重新整理不會重複填入
+      if (item) {
+        item.restoring = { ...item.restoring, tabId, at: Date.now(), startedAt: Date.now() };
+        await saveQueue(q);
+      }
       return item
         ? { item, mode: pending.mode, attempt: { retries: pending.retries || 0, reopened: pending.reopened || 0 } }
         : { item: null };
     });
   },
 
-  async [MSG.RESTORE_NEXT]({ url, peek }) {
+  /**
+   * 同一對話的下一則。
+   * peek：只看有沒有，並替這個分頁保留到上一則的回應生成完（期間不會被補做機制或別的觸發打開）。
+   * 否則直接交給這個分頁（標記還原中）。
+   */
+  async [MSG.RESTORE_NEXT]({ url, peek }, sender) {
+    const tabId = sender.tab ? sender.tab.id : null;
     const key = CQ.text.conversationKey(url);
-    const q = await getQueue();
-    const now = Date.now();
-    // 同一對話的下一則：規則與自動開啟相同，但「還原中」標記可能就是這個分頁自己留下的，所以不看它
-    const item = q.find(
-      (i) =>
-        CQ.text.conversationKey(i.url) === key && isAutoEligible({ ...i, restoring: null }, q, now)
-    );
-    if (!item) return { item: null };
-    if (peek) return { item: { id: item.id } };
     const settings = await CQ.settings.load();
-    return { item, mode: settings.autoSend ? 'auto' : 'manual' };
+    const mode = settings.autoSend ? 'auto' : 'manual';
+    return locked(async () => {
+      const q = await getQueue();
+      const now = Date.now();
+      // 「還原中」標記是這個分頁自己留下的話不算
+      const own = (i) => (i.restoring && i.restoring.tabId === tabId ? { ...i, restoring: null } : i);
+      const item = q.find((i) => CQ.text.conversationKey(i.url) === key && isAutoEligible(own(i), q, now));
+      if (!item) {
+        // 保留的項目在等待期間變成不能自動送（例如改成要我確認）→ 解除保留，不擋住其他項目
+        const held = q.filter((i) => i.restoring && i.restoring.waitUntil && i.restoring.tabId === tabId);
+        for (const i of held) i.restoring = null;
+        if (held.length) await saveQueue(q);
+        return { item: null };
+      }
+      if (peek) {
+        item.restoring = { tabId, at: now, mode, startedAt: now, waitUntil: now + TIMING.GENERATION_WAIT_MS };
+        await saveQueue(q);
+        return { item: { id: item.id } };
+      }
+      item.restoring = { tabId, at: now, mode, startedAt: now };
+      item.autoOwed = false;
+      await saveQueue(q);
+      return { item, mode };
+    });
   },
 
   /** 確定還沒送出、但頁面狀態不對 → 重新整理分頁後重試（有上限） */
@@ -1525,7 +1674,7 @@ const handlers = {
       if (it.claim && it.claim.token !== token) return false;
       it.claim = null;
       it.status = STATUS.READY;
-      it.restoring = { tabId, at: Date.now() };
+      it.restoring = { tabId, at: Date.now(), mode: mode || 'auto' };
       await saveQueue(q);
       await chrome.storage.local.set({
         [K.PENDING_RESTORE]: {
@@ -1559,7 +1708,7 @@ const handlers = {
       if (!it || it.status === STATUS.SENT) return null;
       if (it.claim && it.claim.token !== token) return null;
       it.claim = null;
-      it.restoring = null;
+      it.restoring = { tabId: null, at: Date.now(), mode: mode || 'auto' };
       it.status = STATUS.READY;
       await saveQueue(q);
       return it;

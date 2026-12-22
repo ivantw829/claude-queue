@@ -431,6 +431,9 @@
   "reasonDuplicate": {
     "message": "会話に同じ内容がすでにあり、送信済みかもしれません"
   },
+  "reasonNotPickedUp": {
+    "message": "会話ページの読み込みが完了しませんでした"
+  },
   "reasonNewChatUrl": {
     "message": "新しい会話の URL を取得できません。別の会話に送らないよう停止しました"
   },
