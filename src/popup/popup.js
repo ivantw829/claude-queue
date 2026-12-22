@@ -124,27 +124,19 @@
     }
   }
 
+  // popup 裡有自己說法的失敗原因；其他和通知共用 CQ.FAIL_REASON_KEYS
+  const ERROR_KEYS = {
+    ...CQ.FAIL_REASON_KEYS,
+    'tab-closed-during-send': 'errTabClosed',
+    'send-interrupted': 'errInterrupted',
+    'not-detected': 'errNotDetected',
+    'send-button-unavailable': 'errSendButton',
+    'draft-save-failed': 'reasonGeneric',
+    generic: 'reasonGeneric'
+  };
+
   function errorText(code) {
-    const map = {
-      'tab-closed-during-send': 'errTabClosed',
-      'send-interrupted': 'errInterrupted',
-      'not-detected': 'errNotDetected',
-      'send-button-unavailable': 'errSendButton',
-      'conversation-missing': 'reasonConversationMissing',
-      'not-sent': 'reasonNotSent',
-      uncertain: 'reasonUncertain',
-      'fill-failed': 'reasonFillFailed',
-      'editor-missing': 'reasonEditor',
-      'stale-limit': 'reasonStaleLimit',
-      duplicate: 'reasonDuplicate',
-      'new-chat-url-unknown': 'reasonNewChatUrl',
-      'attach-failed': 'reasonAttachFailed',
-      'attachments-missing': 'reasonAttachmentsMissing',
-      'composer-has-attachments': 'reasonComposerHasAttachments',
-      'draft-save-failed': 'reasonGeneric',
-      generic: 'reasonGeneric'
-    };
-    return map[code] ? t(map[code]) : t('errGeneric', { code });
+    return ERROR_KEYS[code] ? t(ERROR_KEYS[code]) : t('errGeneric', { code });
   }
 
   function renderQueue() {

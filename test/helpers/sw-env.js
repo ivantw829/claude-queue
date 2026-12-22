@@ -1,6 +1,6 @@
 /*
- * 測試用：用 vm 載入真正的 service-worker.js，chrome API 以記憶體 stub 取代。
- * （內容與 sw.test.js 的 createEnv 相同，另外把附件存放換成可檢查的記憶體後端）
+ * 測試用：用 vm 載入真正的 service-worker.js（和它 importScripts 的所有檔案），chrome API 以記憶體 stub 取代。
+ * 附件存放是可檢查的記憶體後端（env.files）。
  */
 'use strict';
 const fs = require('node:fs');
