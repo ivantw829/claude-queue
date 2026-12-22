@@ -56,7 +56,7 @@
       <a href="../" class="brand" aria-label="Claude Queue 首頁">
         <img src="../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.8.4</span>
+        <span class="version-tag">v0.9.0</span>
       </a>
 
       <nav aria-label="主要導覽">
@@ -102,10 +102,24 @@
         </div>
 
         <div class="section-body">
+          <article class="release" id="v0.9.0">
+            <h3 class="release-version"><a href="#v0.9.0">v0.9.0</a></h3>
+            <time class="release-date" datetime="2026-12-22">2026 年 12 月 22 日</time>
+            <span class="release-latest">最新</span>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">新功能</span><p>佇列裡的訊息會顯示所屬對話的名稱，不再只有一串 ID。名稱取自分頁標題，只存在你的電腦，更新前就排好的訊息仍顯示 ID。</p></li>
+              <li><span class="release-kind kind-fixed">修正</span><p>開著自動送出、額度一恢復有好幾則訊息要送時，第一則的分頁還沒載入就可能換下一則，使第一則留在佇列裡沒有送出。現在一次只處理一則，分頁沒有順利載入時會重開一次，仍然失敗就通知你。</p></li>
+              <li><span class="release-kind kind-fixed">修正</span><p>claude.ai 顯示「快到上限」這類提醒時，可能被誤認成用量已滿而攔下訊息，現在會照常送出。</p></li>
+              <li><span class="release-kind kind-fixed">修正</span><p>附件上傳很久時，其他分頁可能接手同一則訊息。現在按下送出前會再確認一次，無法確認就不送，避免重複送出。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>小視窗和設定頁的按鈕、欄位與用量條都加上了你介面語言的說明，螢幕報讀軟體可以讀出來。用鍵盤調整順序後，焦點會留在原來的按鈕上。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>佇列更動時不再讀出所有附件的內容，附件很多時負擔比較小。</p></li>
+              <li><span class="release-kind kind-improved">改善</span><p>說明網站改寫得更好讀，加上小視窗與設定頁的實際畫面。</p></li>
+            </ul>
+          </article>
+
           <article class="release" id="v0.8.4">
             <h3 class="release-version"><a href="#v0.8.4">v0.8.4</a></h3>
             <time class="release-date" datetime="2026-12-11">2026 年 12 月 11 日</time>
-            <span class="release-latest">最新</span>
             <ul class="release-list">
               <li><span class="release-kind kind-new">新功能</span><p>設定頁的「用量統計」多了「每週用量」表格，列出最近 12 週每週的最高用量與碰到上限的時間，還沒重置的這一週會標「本週」。每週重置前 10 分鐘，如果有開著的 claude.ai 分頁，會再抓一次用量，讓這週最後的數字記得比較準。和工作階段的統計一樣只記數字，只存在你的電腦。</p></li>
             </ul>

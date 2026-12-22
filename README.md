@@ -40,7 +40,7 @@ Claude Queue 是 Chrome 擴充功能。claude.ai 用量達上限（5 小時工�
 
 > 這是**非官方**的社群專案，與 Anthropic 沒有隸屬或合作關係，也未經 Anthropic 認可。「Claude」是 Anthropic 的商標，這裡只用來說明本工具適用的網站。
 >
-> **本專案完全由 Anthropic 的 Claude Opus 5.5 開發。** 作者提供需求規格，所有程式碼、介面文字、文件與測試都由 Claude Opus 5.5 在 Claude Code 中撰寫完成。詳見[關於這個專案的開發方式](#關於這個專案的開發方式)。
+> **本專案完全由 Anthropic 的 Claude 開發。** 0.8.4 以前由 Claude Opus 5.5 開發，0.9.0 起由 Claude Opus 5.6 接手。作者提供需求規格，所有程式碼、介面文字、文件與測試都由 Claude 在 Claude Code 中撰寫完成。詳見[關於這個專案的開發方式](#關於這個專案的開發方式)。
 
 ## 目錄
 
@@ -283,10 +283,12 @@ Brave、Arc 等 Chromium 系瀏覽器可以直接從 Chrome 線上應用程式�
 | `python3 -m http.server 8765` | 再開 <http://localhost:8765/test/harness/index.html> 跑瀏覽器測試頁（約 2 分鐘） |
 | `(cd docs && python3 -m http.server 8799)` | 預覽使用教學網站 <http://localhost:8799/> |
 | `scripts/build-store.sh` | 產生上架用的 `dist/claude-queue-<版本>.zip`（會先跑檢查與測試） |
+| `node scripts/bump-version.mjs <版本>` | 發版時一次更新 `manifest.json` 與教學網站各頁的版本號和日期 |
+| `scripts/guide-screenshots/build.sh` | 重新產生教學網站裡的小視窗與設定頁截圖，四種語言（需要 `cwebp`） |
 | `scripts/og-image/build.sh` | 用無頭 Chrome 重新產生教學網站的四張預覽圖 |
 | `scripts/store-screenshots/build.sh` | 重新產生商店截圖 #2（小視窗）與 #4（設定頁），四種語言 |
 
-送出 PR 前，至少要通過單元測試與語法檢查。
+送出 PR 前，至少要通過單元測試與語法檢查，GitHub Actions 也會跑這兩項（`.github/workflows/test.yml`）。`test/site.test.js` 會檢查教學網站四種語言是否同步、FAQ 與結構化資料是否一致、內部連結是否有效。
 
 `test/harness/index.html` 會在模擬的 claude.ai 頁面上，用真正的 ProseMirror 編輯器執行 content script。工具列視窗與設定頁會在載入時呼叫 `chrome.*`，不能直接在一般分頁開啟，請改用 `test/harness/preview.html?page=popup&lang=zh_TW`（或 `page=options`），它會用模擬的 `chrome` 物件與範例佇列載入真正的頁面。手動測試清單與模擬「用量已滿」的方法見 [TESTING.md](TESTING.md)。
 
@@ -343,11 +345,12 @@ claude.ai 的輸入框是 ProseMirror 富文字編輯器，直接改 DOM 會被�
 3. **合成 `paste` 事件**（`ClipboardEvent` + `DataTransfer`）：ProseMirror 的貼上處理器能正確解析多行文字，但 claude.ai 會把長文字貼上自動轉成附件，所以只用在 2000 字以內
 4. 全部失敗：確認列提供「複製文字」，讓你手動貼上（訊息仍保留在佇列，不會遺失）
 
-### 佇列與排程（`src/background/service-worker.js`）
+### 佇列與排程（`src/background/`）
 
 - 所有佇列異動都由 service worker 序列化處理（promise mutex），避免多分頁同時寫入造成覆蓋
 - 每個項目：`id`（UUID）、`status`（`waiting` / `ready` / `sent` / `failed`）、`claim`（送出鎖定）
-- **防重複送出**：送出前必須取得 claim（同一時間只會有一個分頁拿到），標記已送出要帶正確 token。已送出的 id 另外記錄，就算有過時的請求也無法再送一次
+- **防重複送出**：送出前必須取得 claim（同一時間只會有一個分頁拿到），標記已送出要帶正確 token。按下送出前還會再確認並延長一次 claim，確認不了就不送。已送出的 id 另外記錄，就算有過時的請求也無法再送一次
+- 自動送出一次只處理一則。指派給分頁後 1 分鐘還沒被領取，會重開一次，仍沒有回應就標記失敗並通知
 - `chrome.alarms` 排在最早的重置時間加 30 秒。service worker 每次被喚醒、瀏覽器啟動（`onStartup`）、安裝更新（`onInstalled`）時都會依佇列重建 alarm
 - 只有被指派給該分頁的還原工作才會填入（點通知或「立即嘗試」），同時開多個 claude.ai 分頁不會每個都填
 
@@ -368,14 +371,14 @@ claude.ai 的輸入框是 ProseMirror 富文字編輯器，直接改 DOM 會被�
 
 ## 資料儲存與網路請求
 
-- 所有資料只存在 `chrome.storage.local`（佇列文字、用量快照、設定、log），排隊訊息的附件存在擴充功能自己的 IndexedDB
+- 所有資料只存在 `chrome.storage.local`（佇列文字、對話名稱、用量快照、設定、log），排隊訊息的附件存在擴充功能自己的 IndexedDB
 - 附件只存在這台電腦上，訊息送出、刪除或「清除所有資料」時一起刪除。送出失敗的項目會保留附件，讓你之後再試
 - 只有在你按送出，且判斷為「用量已滿」時，才會讀取輸入框內容
 - 為了確認送出成功、偵測重複，會在本機比對對話中**最近幾則你自己的訊息**的文字，只做比對，不保存、不傳送
 - 已送出的訊息預設不保留。開啟「保留已送出的訊息」後，最近 50 則的文字會留在這台電腦上，關掉設定就刪除
 - 用量統計只有數字（每個工作階段與每一週的最高用量、碰到上限的時間），工作階段約保留兩週，每週用量保留 12 週
 - 匯出的備份檔含有佇列訊息的文字，存在你選的位置，之後由你自己保管
-- debug log 只記錄事件、id、文字長度、附件數量與大小與狀態，**不記錄訊息內容與檔名**
+- debug log 只記錄事件、id、文字長度、附件數量與大小與狀態，**不記錄訊息內容、對話名稱與檔名**
 - 網路請求只有同源 GET 用量端點（以你的登入狀態），以及從 GitHub 安裝時每天讀一次 GitHub 上 `manifest.json` 的版本號（不帶參數、不帶 cookie，可在設定頁關閉）
 
 ## 已知的技術限制
@@ -428,7 +431,14 @@ src/
     version.js               版本比較、使用教學與版本檢查的網址
     ui.css                   設定頁與小視窗共用的顏色、各語言字型、線條圖示（與 docs/styles.css 同一套）
   background/
-    service-worker.js        佇列（唯一寫入者）、alarms、通知、分頁協調
+    service-worker.js        進入點：載入其他檔案、註冊事件監聽、啟動時整理狀態
+    core.js                  佇列與設定的存取（唯一寫入者）、共用工具
+    notices.js               通知、工具列圖示、用量提醒
+    reset.js                 重置時間的排程與確認
+    dispatch.js              把訊息指派給分頁還原、自動接續下一則、放棄並通知
+    keepalive.js             自動重設
+    update.js                新版本檢查、安裝與更新後的處理
+    handlers.js              各種訊息的處理函式
     filestore.js             佇列附件的存放（擴充功能的 IndexedDB）
   content/                   依 manifest 順序載入
     selectors.js             ⚠ 所有 DOM 選擇器與備用選擇器
@@ -448,9 +458,12 @@ docs/                        使用教學網站（GitHub Pages）
   index.html                 繁體中文（en/、ja/、zh-CN/ 是其他語言）
   changelog/                 更新紀錄（每種語言資料夾下各有一份）
   styles.css、app.js         四個語言共用的樣式與互動
-  assets/                    圖示與各語言的預覽圖（og-image*.png）
+  404.html                   找不到頁面時顯示，四種語言的連結
+  assets/                    圖示、各語言的預覽圖（og-image*.png）與介面截圖（shots/）
 scripts/
   build-store.sh             產生上架用的 zip
+  bump-version.mjs           更新各處的版本號
+  guide-screenshots/         教學網站介面截圖的產生腳本（輸出到 docs/assets/shots/）
   og-image/                  預覽圖範本與產生腳本
   store-screenshots/         商店截圖的範本與產生腳本（輸出到 store/screenshots/）
 store/STORE_LISTING.md       Chrome 線上應用程式商店的上架文字
@@ -488,10 +501,10 @@ TESTING.md                   手動測試清單
 
 ## 關於這個專案的開發方式
 
-這個專案**完全由 Anthropic 的 Claude Opus 5.5 開發**（模型 ID：`claude-opus-5-5`），透過 Claude Code 完成。
+這個專案**完全由 Anthropic 的 Claude 開發**，透過 Claude Code 完成。0.8.4 以前由 Claude Opus 5.5（`claude-opus-5-5`）開發，0.9.0 起由 Claude Opus 5.6（`claude-opus-5-6`）接手。
 
 - 作者提供的：需求規格，包括目標流程、MVP 範圍、技術限制、安全與隱私要求、交付內容
-- Claude Opus 5.5 完成的：
+- Claude 完成的：
   - 查證 claude.ai 用量端點
   - 架構設計與全部程式碼（manifest、service worker、content scripts、popup、options）
   - 介面文字與 i18n 結構
