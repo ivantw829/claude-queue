@@ -56,7 +56,7 @@
       <a href="../" class="brand" aria-label="Claude Queue home">
         <img src="../../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.9.0</span>
+        <span class="version-tag">v0.9.1</span>
       </a>
 
       <nav aria-label="Main navigation">
@@ -102,10 +102,18 @@
         </div>
 
         <div class="section-body">
+          <article class="release" id="v0.9.1">
+            <h3 class="release-version"><a href="#v0.9.1">v0.9.1</a></h3>
+            <time class="release-date" datetime="2026-12-25">December 25, 2026</time>
+            <span class="release-latest">Latest</span>
+            <ul class="release-list">
+              <li><span class="release-kind kind-new">New</span><p>Usage history now recognizes early resets, such as from a reset card. The session shows when it really ended, marked “reset early”, and the new session gets its own row. If weekly usage drops back mid-week, the peak of each part is listed, for example “78% + 40%”. Records from before this update are not changed.</p></li>
+            </ul>
+          </article>
+
           <article class="release" id="v0.9.0">
             <h3 class="release-version"><a href="#v0.9.0">v0.9.0</a></h3>
             <time class="release-date" datetime="2026-12-22">December 22, 2026</time>
-            <span class="release-latest">Latest</span>
             <ul class="release-list">
               <li><span class="release-kind kind-new">New</span><p>Queued messages show the name of their conversation instead of only an ID. The name comes from the tab title and stays on your computer. Messages queued before this update still show the ID.</p></li>
               <li><span class="release-kind kind-fixed">Fixed</span><p>With auto-send on and several messages ready at once, the next one could start before the first one’s tab had loaded, leaving the first one unsent in the queue. Messages are now handled one at a time. If a tab doesn’t load properly it is opened once more, and you’re notified if that fails too.</p></li>

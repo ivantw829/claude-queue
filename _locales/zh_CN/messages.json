@@ -885,7 +885,7 @@
     "message": "用量统计"
   },
   "optStatsDesc": {
-    "message": "每个 5 小时会话与每一周看到的最高用量，以及碰到上限的时间。开着 claude.ai 标签页时记在这台电脑上，每周重置前 10 分钟会再抓一次用量；只有数字，会话保留约两周，每周用量保留 12 周。"
+    "message": "每个 5 小时会话与每一周看到的最高用量，以及碰到上限的时间。开着 claude.ai 标签页时记在这台电脑上，每周重置前 10 分钟会再抓一次用量；只有数字，会话保留约两周，每周用量保留 12 周。用重置卡等方式提前重置时会另外标示。"
   },
   "optStatsSummary": {
     "message": "最近 7 天：{sessions} 个会话，碰到上限 {hits} 次，平均最高用量 {avg}%。"
@@ -910,6 +910,12 @@
   },
   "optStatsWeeklyColEnd": {
     "message": "每周重置"
+  },
+  "optStatsEarly": {
+    "message": "提前重置"
+  },
+  "optStatsWeeklyResets": {
+    "message": "中途重置 {count} 次"
   },
   "optStatsWeeklyCurrent": {
     "message": "本周"

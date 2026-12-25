@@ -234,7 +234,7 @@
     return `${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`;
   }
 
-  /** 統計表格：每筆一列（時間、最高用量加量條、碰到上限的時間）。label 可在時間後面加註 */
+  /** 統計表格：每筆一列（時間、最高用量加量條、碰到上限的時間）。label 回傳要加在時間後面的標籤（陣列） */
   function renderStatRows(table, rows, label) {
     const body = table.querySelector('tbody');
     body.textContent = '';
@@ -248,8 +248,7 @@
         return td;
       };
       const when = cell(statStamp(r.end));
-      const note = label && label(r);
-      if (note) {
+      for (const note of label(r)) {
         const tag = document.createElement('span');
         tag.className = 'stats-tag';
         tag.textContent = note;
@@ -260,7 +259,8 @@
       peak.className = 'peak';
       const num = document.createElement('span');
       num.className = 'num';
-      num.textContent = `${r.peak}%`;
+      // 中途重置過的那週列出每一段，例如「78% + 40%」
+      num.textContent = (r.resets ? [...r.resets, r.seg] : [r.peak]).map((p) => `${p}%`).join(' + ');
       const meter = document.createElement('span');
       meter.className = 'meter';
       const fill = document.createElement('i');
@@ -280,7 +280,7 @@
     $('statsSummary').textContent = s.sessions
       ? t('optStatsSummary', { sessions: s.sessions, hits: s.hits, avg: s.avgPeak })
       : t('optStatsNone');
-    renderStatRows($('statsTable'), list.slice(-10).reverse());
+    renderStatRows($('statsTable'), list.slice(-10).reverse(), (r) => (r.early ? [t('optStatsEarly')] : []));
   }
 
   function renderWeekly(stats) {
@@ -289,7 +289,11 @@
     summary.textContent = list.length ? '' : t('optStatsWeeklyNone');
     summary.hidden = !!list.length;
     const now = Date.now();
-    renderStatRows($('weeklyTable'), list, (r) => (r.end > now ? t('optStatsWeeklyCurrent') : null));
+    renderStatRows($('weeklyTable'), list, (r) => {
+      const tags = r.end > now ? [t('optStatsWeeklyCurrent')] : [];
+      if (r.resets) tags.push(t('optStatsWeeklyResets', { count: r.resets.length }));
+      return tags;
+    });
   }
 
   chrome.storage.local.get([K.USAGE_STATS, K.USAGE_WEEKLY]).then((d) => {

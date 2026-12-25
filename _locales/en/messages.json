@@ -885,7 +885,7 @@
     "message": "Usage history"
   },
   "optStatsDesc": {
-    "message": "Highest usage seen in each 5-hour session and each week, and when the limit was reached. Recorded on this computer while a claude.ai tab is open, with one more check 10 minutes before the weekly reset; numbers only, about two weeks of sessions and 12 weeks of weekly usage are kept."
+    "message": "Highest usage seen in each 5-hour session and each week, and when the limit was reached. Recorded on this computer while a claude.ai tab is open, with one more check 10 minutes before the weekly reset; numbers only, about two weeks of sessions and 12 weeks of weekly usage are kept. Early resets, such as from a reset card, are marked."
   },
   "optStatsSummary": {
     "message": "Last 7 days: {sessions} session(s), limit reached {hits} time(s), average peak {avg}%."
@@ -910,6 +910,12 @@
   },
   "optStatsWeeklyColEnd": {
     "message": "Week resets"
+  },
+  "optStatsEarly": {
+    "message": "reset early"
+  },
+  "optStatsWeeklyResets": {
+    "message": "{count} mid-week reset(s)"
   },
   "optStatsWeeklyCurrent": {
     "message": "this week"
