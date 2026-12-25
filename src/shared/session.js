@@ -13,6 +13,8 @@
 (function (root) {
   const CQ = (root.CQ = root.CQ || {});
   const FULL = 100;
+  const RESET_DROP = 10; // 用量下降這麼多個百分點才當成重置，避免把小幅修正算進去
+  const EARLY_SLACK_MS = 15 * 60 * 1000; // resets_at 對齊到 10 分鐘，推算開始時間時留的餘裕
 
   /** 快照裡有沒有 API（或模擬）的用量資料；只靠頁面提示判斷的快照沒有 */
   function hasApiData(snap) {
@@ -237,7 +239,8 @@
 
   /**
    * 用量統計：把這份快照記進「每個工作階段一筆」的紀錄。只記數字，不含任何訊息內容。
-   * stats：[{ end（工作階段結束時間）, peak（看到的最高用量 %）, hitAt（第一次看到 100% 的時間，沒有則 null） }]
+   * stats：[{ end（工作階段結束時間）, peak（看到的最高用量 %）, hitAt（第一次看到 100% 的時間，沒有則 null）,
+   *          lastAt（最後看到的時間）, early / due（提前重置的才有：end 改成實際結束時間，due 是原定結束時間） }]
    * 只看 API 的數字；沒有進行中的工作階段時不記。
    * @returns {object[]|null} 有變動時回傳新的陣列，沒變動回傳 null（不用寫入）
    */
@@ -248,14 +251,37 @@
     if (!b || b.pct == null || end <= now) return null;
     const list = Array.isArray(stats) ? stats.slice() : [];
     const pct = Math.max(0, Math.min(100, Math.round(b.pct)));
-    const idx = list.findIndex((r) => Math.abs(r.end - end) < 30 * 60 * 1000);
-    if (idx < 0) {
-      list.push({ end, peak: pct, hitAt: pct >= FULL ? now : null });
+    const NEAR = 30 * 60 * 1000;
+    const start = end - ((CQ.TIMING && CQ.TIMING.SESSION_LENGTH_MS) || 5 * 60 * 60 * 1000);
+    const add = () => {
+      list.push({ end, peak: pct, hitAt: pct >= FULL ? now : null, lastAt: now });
       return list.sort((a, c) => a.end - c.end).slice(-max);
+    };
+    // 提前重置（重置卡等）：新的工作階段在上一個原定結束之前就開始。
+    // 開始時間早於上一筆最後看到的時間 → 是別的帳號的工作階段，不算
+    let last = -1;
+    list.forEach((r, i) => {
+      if (!r.early && r.end < end && (last < 0 || r.end > list[last].end)) last = i;
+    });
+    const prev = list[last];
+    if (prev && start >= (Number(prev.lastAt) || Number(prev.hitAt) || 0) - EARLY_SLACK_MS) {
+      const gap = end - prev.end;
+      // 剛開始不久就重置時，新舊結束時間很接近，要加看用量有沒有下降，才不會把時間飄動當成重置
+      const reset = gap >= NEAR ? prev.end - start > EARLY_SLACK_MS : gap > 2 * 60 * 1000 && (prev.peak || 0) - pct >= RESET_DROP;
+      if (reset) {
+        list[last] = { ...prev, end: Math.min(prev.end, Math.max(start, Number(prev.hitAt) || 0)), due: prev.end, early: true };
+        return add();
+      }
+    }
+    const idx = list.findIndex((r) => !r.early && Math.abs(r.end - end) < NEAR);
+    if (idx < 0) {
+      // 已經提前結束的工作階段又被舊資料回報 → 不要再記一次
+      if (list.some((r) => r.early && Math.abs(r.due - end) < 2 * 60 * 1000)) return null;
+      return add();
     }
     const cur = list[idx];
-    const next = { end: cur.end, peak: Math.max(cur.peak || 0, pct), hitAt: cur.hitAt || (pct >= FULL ? now : null) };
-    if (next.peak === cur.peak && next.hitAt === cur.hitAt) return null;
+    const next = { ...cur, peak: Math.max(cur.peak || 0, pct), hitAt: cur.hitAt || (pct >= FULL ? now : null), lastAt: now };
+    if (next.peak === cur.peak && next.hitAt === cur.hitAt && now - (Number(cur.lastAt) || 0) < NEAR) return null;
     list[idx] = next;
     return list;
   }
@@ -263,7 +289,9 @@
   /**
    * 每週用量：把這份快照記進「每週一筆」的紀錄。只記數字，不含任何訊息內容。
    * stats：[{ end（每週重置時間）, peak（看到的最高用量 %）, hitAt（第一次看到 100% 的時間，沒有則 null）,
-   *          lastPct（最後看到的用量 %）, lastAt（最後看到的時間） }]
+   *          lastPct（最後看到的用量 %）, lastAt（最後看到的時間）,
+   *          resets（這週中途重置前各段的最高用量，沒有重置過就沒有這個欄位）, seg（目前這一段的最高用量）,
+   *          drop（用量下降、等下一份快照確認的時間） }]
    * 只看 API 的數字；重置時間已過去的快照不記（那是上一週的殘留）。
    * resets_at 偶爾會飄動，相差 6 小時內視為同一週。
    * @returns {object[]|null} 有變動時回傳新的陣列，沒變動回傳 null（不用寫入）
@@ -281,6 +309,18 @@
       return list.sort((a, c) => a.end - c.end).slice(-max);
     }
     const cur = list[idx];
+    if ((Number(cur.lastPct) || 0) - pct >= RESET_DROP) {
+      // 用量下降：可能是中途重置，也可能是 API 偶發的錯誤數字 → 隔一分鐘以上再看到一次才算
+      if (!cur.drop) {
+        list[idx] = { ...cur, drop: now };
+        return list;
+      }
+      if (now - cur.drop < 60 * 1000) return null;
+      const { drop, ...rest } = cur;
+      const before = cur.seg == null ? cur.peak : cur.seg;
+      list[idx] = { ...rest, resets: (cur.resets || []).concat(before), seg: pct, lastPct: pct, lastAt: now };
+      return list;
+    }
     const next = {
       end: cur.end,
       peak: Math.max(cur.peak || 0, pct),
@@ -288,8 +328,12 @@
       lastPct: pct,
       lastAt: now
     };
+    if (cur.resets) {
+      next.resets = cur.resets;
+      next.seg = Math.max(cur.seg || 0, pct);
+    }
     // 數字沒變時只每 30 分鐘更新一次 lastAt，避免每次輪詢都寫入；重置前 15 分鐘內（補抓的時間）一律更新
-    const same = next.peak === cur.peak && next.hitAt === cur.hitAt && pct === cur.lastPct;
+    const same = !cur.drop && next.seg === cur.seg && next.peak === cur.peak && next.hitAt === cur.hitAt && pct === cur.lastPct;
     const nearEnd = end - now <= 15 * 60 * 1000;
     if (same && !nearEnd && now - (Number(cur.lastAt) || 0) < 30 * 60 * 1000) return null;
     list[idx] = next;

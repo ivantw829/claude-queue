@@ -179,3 +179,64 @@ test('the weekly snapshot alarm asks a claude.ai tab to refresh usage', async ()
   await env.settle();
   assert.ok(env.calls.sent.some((c) => c.id === 7 && c.msg.type === env.MSG.USAGE_REFRESH));
 });
+
+// ───────────── 提前重置（重置卡） ─────────────
+
+const NOW = 2_000_000_000_000;
+const sess = (pct, end) => ({ source: 'api', session: { pct, resetsAt: end } });
+const week = (pct, end) => ({ source: 'api', weekly: { pct, resetsAt: end } });
+
+test('early reset: the old session ends when the new one starts', () => {
+  const rec = createEnv().ctx.CQ.session.recordUsage;
+  const due = NOW + 3 * H;
+  let list = rec([], sess(100, due), NOW);
+  list = rec(list, sess(4, NOW + 10 * MIN + 5 * H), NOW + 20 * MIN);
+  assert.equal(list.length, 2);
+  assert.equal(list[0].early, true);
+  assert.equal(list[0].end, NOW + 10 * MIN);
+  assert.equal(list[0].due, due);
+  assert.equal(list[0].peak, 100);
+  assert.equal(list[1].peak, 4);
+  assert.equal(rec(list, sess(100, due), NOW + 21 * MIN), null, 'an old snapshot does not bring the session back');
+});
+
+test('early reset soon after the session started is not merged into it', () => {
+  const rec = createEnv().ctx.CQ.session.recordUsage;
+  let list = rec([], sess(60, NOW + 5 * H), NOW + 15 * MIN);
+  assert.equal(rec(list, sess(60, NOW + 5 * H + 5 * MIN), NOW + 16 * MIN), null, 'drift without a drop is the same session');
+  list = rec(list, sess(2, NOW + 5 * H + 20 * MIN), NOW + 22 * MIN);
+  assert.equal(list.length, 2);
+  assert.equal(list[0].early, true);
+  assert.equal(list[1].peak, 2);
+});
+
+test('normal sessions and another account are not early resets', () => {
+  const rec = createEnv().ctx.CQ.session.recordUsage;
+  let list = rec([], sess(50, NOW + H), NOW);
+  list = rec(list, sess(5, NOW + 6 * H), NOW + H + MIN);
+  assert.ok(list.every((r) => !r.early), 'back-to-back sessions');
+  // 另一個帳號的工作階段在上一筆最後一次看到之前就開始了
+  list = rec(rec([], sess(50, NOW + H), NOW), sess(5, NOW + 3 * H), NOW + MIN);
+  assert.equal(list.length, 2);
+  assert.ok(list.every((r) => !r.early));
+});
+
+test('weekly usage that drops mid-week is kept per segment after a second snapshot confirms it', () => {
+  const rec = createEnv().ctx.CQ.session.recordWeekly;
+  const end = NOW + 3 * D;
+  let list = rec([], week(78, end), NOW);
+  list = rec(list, week(0, end), NOW + 2 * MIN);
+  assert.equal(list[0].resets, undefined, 'not confirmed yet');
+  const glitch = rec(list, week(78, end), NOW + 4 * MIN);
+  assert.equal(glitch[0].resets, undefined);
+  assert.equal(glitch[0].drop, undefined, 'a one-off wrong number is dropped');
+  list = rec(list, week(3, end), NOW + 4 * MIN);
+  list = rec(list, week(40, end), NOW + 5 * H);
+  assert.equal(list.length, 1);
+  assert.deepEqual([...list[0].resets], [78]);
+  assert.equal(list[0].seg, 40);
+  assert.equal(list[0].peak, 78);
+  list = rec(list, week(1, end), NOW + 6 * H);
+  list = rec(list, week(1, end), NOW + 6 * H + 2 * MIN);
+  assert.deepEqual([...list[0].resets], [78, 40], 'a second reset in the same week');
+});
