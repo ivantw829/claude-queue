@@ -21,3 +21,15 @@ jobs:
         run: find src docs scripts test \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
       - name: Unit tests
         run: node --test test/*.test.js
+
+  # 真正的 content scripts 在模擬的 claude.ai 頁面上跑（無頭 Chrome，分組平行）
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser scenarios
+        run: node scripts/run-harness.mjs
