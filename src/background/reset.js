@@ -90,8 +90,9 @@ async function handleResetCheck() {
     await markReady(due.map((i) => i.id), { unverified: false });
     return;
   }
-  if (snap.full === null) {
+  if (snap.full === null || CQ.session.isDomOnly(snap)) {
     // 用量端點失敗、頁面上也沒有上限提示 → 很可能已重置，但無法確認
+    // API 說還有額度、只有頁面提示說已滿 → 多半是沒重新整理的舊提示，由還原流程重新整理後再確認
     await markReady(due.map((i) => i.id), { unverified: true });
     return;
   }

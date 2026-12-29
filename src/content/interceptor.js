@@ -52,8 +52,10 @@
     if (dom.limited) {
       return { block: true, resetAt: dom.resetAt, estimated: dom.estimated, reasons: ['dom'] };
     }
+    // 快照是所有分頁共用的：API 說還有額度、只有別的分頁上有提示時，不擋這個分頁
+    // （這個分頁自己的提示上面已經看過了）
     const snap = CQ.usageState.current();
-    if (snap && snap.full === true && (!snap.resetAt || snap.resetAt > now)) {
+    if (snap && snap.full === true && !CQ.session.isDomOnly(snap) && (!snap.resetAt || snap.resetAt > now)) {
       return { block: true, ...pickReset(snap) };
     }
     return { block: false };

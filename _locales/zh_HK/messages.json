@@ -434,6 +434,9 @@
   "reasonNotPickedUp": {
     "message": "對話頁面沒有載入完成"
   },
+  "reasonStillGenerating": {
+    "message": "上一則訊息的回應約一小時後仍未完成"
+  },
   "reasonNewChatUrl": {
     "message": "無法取得新對話的網址，為避免送到別的對話已停止"
   },

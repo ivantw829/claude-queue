@@ -1,19 +1,15 @@
 # Chrome Web Store 上架資料
 
-這份文件整理「開發人員主控台」表單需要填的所有文字與數值，照抄貼上即可。最後更新：2026-12-25。
+這份文件整理「開發人員主控台」表單需要填的所有文字與數值，照抄貼上即可。最後更新：2026-12-30。
 
-## 這次要上傳的：0.9.1（2026-12-25）
+## 這次要上傳的：0.9.2（2026-12-30）
 
-商店頁面：<https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld>
+商店頁面：<https://chromewebstore.google.com/detail/abbkcakjnoagipikiagmmfmcjcopafld>（目前上架的是 0.9.1）
 
-0.9.1 讓用量統計認出提前重置（例如重置卡），權限與網路請求都沒有變。如果 0.9.0 還沒上傳，直接傳 0.9.1 就好，下面 0.9.0 的內容也包含在內。
+0.9.2 只修正問題：分頁殘留舊上限提示時訊息被延後到隔天、提示影響其他分頁、Claude 還在回應時就送出下一則，以及切換組織後用量沒有更新。沒有新增權限，也沒有新的網路請求，所以**單一用途、權限理由與資料使用揭露都不用改**，商店說明與截圖也沿用。
 
-0.9.0 修正自動送出時漏掉訊息、「快到上限」的提醒被當成用量已滿，以及上傳很久時可能重複送出的問題。佇列改為顯示對話名稱（取自分頁標題，只存在本機）。沒有新增權限，也沒有新的網路請求，所以**單一用途、權限理由都不用改，資料使用揭露的勾選也不變**。隱私權政策已補上對話名稱，網址不變。
-
-1. 開[開發人員主控台](https://chrome.google.com/webstore/devconsole) → Claude Queue →「套件」→「上傳新套件」，選 `dist/claude-queue-0.9.1.zip`
-2. 「商店資訊」→ 螢幕截圖：用 `store/screenshots/<語言>/2-popup.png` 與 `4-options.png` 換掉舊的（小視窗現在會顯示對話名稱）
-3. 「商店資訊」→ 詳細描述：貼上第 4 節的文字（只改了開發模型那一句）
-4. 其他欄位不動，按「送審」
+1. 開[開發人員主控台](https://chrome.google.com/webstore/devconsole) → Claude Queue →「套件」→「上傳新套件」，選 `dist/claude-queue-0.9.2.zip`
+2. 其他欄位不動，按「送審」
 
 ## 0. 打包上傳檔
 
@@ -30,7 +26,7 @@ zip 只含 `manifest.json`、`_locales/`、`icons/`、`src/`、`LICENSE`。在�
 | 名稱 | Claude Queue |
 | 類別 (Category) | Productivity（生產力工具） |
 | 語言 (Language) | 介面支援 English、繁體中文、简体中文、日本語（`_locales`），商店說明可分別填入各語言 |
-| 版本 | 0.9.1（照 `manifest.json`） |
+| 版本 | 0.9.2（照 `manifest.json`） |
 
 ## 2. 單一用途說明（Single purpose）
 

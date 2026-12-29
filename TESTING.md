@@ -1,6 +1,12 @@
 # 手動測試清單
 
-## 0.9.0 推送前請先確認這幾項
+## 0.9.2 請先確認這幾項
+
+- [ ] 有兩個組織（例如個人與團隊）時，在同一個分頁切換 → 兩分鐘內或點一下輸入框後，小視窗的用量換成目前的組織
+- [ ] 用量滿時讓頁面顯示上限提示，不重新整理，等額度重置 → 訊息在重置後就變成可送出，沒有延到隔天
+- [ ] 同一個分頁留著舊提示時，在另一個分頁送出 → 一次就送出，沒有被攔下
+
+## 0.9.0 請先確認這幾項
 
 自動化測試都已通過，下面這些要登入 claude.ai 才測得到。用方法 A 模擬就可以，請在測試用的對話進行。
 
@@ -122,10 +128,10 @@ node --test test/
 測 service worker 的自動送出流程（重試上限、重新開啟正確對話、草稿不自動送、新對話群組、跨對話串接）。
 
 ```bash
-python3 -m http.server 8765
+node scripts/run-harness.mjs
 ```
 
-再開啟 <http://localhost:8765/test/harness/index.html>：在假的 claude.ai 頁面上跑真正的 content scripts，
+用無頭 Chrome 跑全部瀏覽器情境（約 1 分鐘）。要看畫面的話，執行 `python3 -m http.server 8765` 再開啟 <http://localhost:8765/test/harness/index.html>：在假的 claude.ai 頁面上跑真正的 content scripts，
 涵蓋倒數中切換對話、舊上限提示、送出按鈕停用、Markdown 訊息、草稿、新對話群組、附件排隊與還原（加不回去、上傳卡住、輸入區已有附件）等情境，頁面底部全部顯示 PASS 即通過。
 
 `test/attachments.test.js` 測 service worker 的附件暫存、連結、取回，以及送出／刪除／清除資料後檔案被刪掉。

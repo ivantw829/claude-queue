@@ -391,7 +391,7 @@ const handlers = {
         return { item: null };
       }
       if (peek) {
-        item.restoring = { tabId, at: now, mode, startedAt: now, waitUntil: now + TIMING.GENERATION_WAIT_MS };
+        item.restoring = { tabId, at: now, mode, startedAt: now, waitUntil: now + TIMING.GENERATION_WAIT_MS + TIMING.GENERATION_HOLD_MARGIN_MS };
         await saveQueue(q);
         return { item: { id: item.id } };
       }
@@ -463,7 +463,18 @@ const handlers = {
     return { ok: true };
   },
 
-  async [MSG.RESTORE_GIVE_UP]({ id, token, reason }) {
+  /** wholeConversation：同一對話其他可自動送的項目也一起放棄（回應一直沒生成完，換下一則也不能送） */
+  async [MSG.RESTORE_GIVE_UP]({ id, token, reason, wholeConversation }) {
+    if (wholeConversation) {
+      const q = await getQueue();
+      const it = q.find((i) => i.id === id);
+      const key = it && CQ.text.conversationKey(it.url);
+      const now = Date.now();
+      const rest = q.filter(
+        (i) => i.id !== id && key && CQ.text.conversationKey(i.url) === key && isAutoEligible({ ...i, restoring: null }, q, now)
+      );
+      for (const i of rest) await giveUp(i.id, null, reason);
+    }
     const r = await giveUp(id, token, reason);
     await continueAuto();
     return r;

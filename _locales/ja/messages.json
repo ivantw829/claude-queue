@@ -434,6 +434,9 @@
   "reasonNotPickedUp": {
     "message": "会話ページの読み込みが完了しませんでした"
   },
+  "reasonStillGenerating": {
+    "message": "前のメッセージへの返信が約 1 時間たっても終わりませんでした"
+  },
   "reasonNewChatUrl": {
     "message": "新しい会話の URL を取得できません。別の会話に送らないよう停止しました"
   },
