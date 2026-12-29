@@ -280,7 +280,8 @@ Brave、Arc 等 Chromium 系瀏覽器可以直接從 Chrome 線上應用程式�
 | `node --test test/` | 全部單元測試（Node 內建測試執行器，約 15 秒） |
 | `node --test --test-name-pattern="<名稱>" test/` | 只跑名稱符合的測試 |
 | `for f in $(find src -name '*.js'); do node --check "$f"; done` | 語法檢查 |
-| `python3 -m http.server 8765` | 再開 <http://localhost:8765/test/harness/index.html> 跑瀏覽器測試頁（約 2 分鐘） |
+| `node scripts/run-harness.mjs` | 用無頭 Chrome 分組平行跑全部瀏覽器情境（約 1 分鐘） |
+| `python3 -m http.server 8765` | 再開 <http://localhost:8765/test/harness/index.html>，在瀏覽器裡逐一看情境執行（約 4 分鐘） |
 | `(cd docs && python3 -m http.server 8799)` | 預覽使用教學網站 <http://localhost:8799/> |
 | `scripts/build-store.sh` | 產生上架用的 `dist/claude-queue-<版本>.zip`（會先跑檢查與測試） |
 | `node scripts/bump-version.mjs <版本>` | 發版時一次更新 `manifest.json` 與教學網站各頁的版本號和日期 |
@@ -288,7 +289,7 @@ Brave、Arc 等 Chromium 系瀏覽器可以直接從 Chrome 線上應用程式�
 | `scripts/og-image/build.sh` | 用無頭 Chrome 重新產生教學網站的四張預覽圖 |
 | `scripts/store-screenshots/build.sh` | 重新產生商店截圖 #2（小視窗）與 #4（設定頁），四種語言 |
 
-送出 PR 前，至少要通過單元測試與語法檢查，GitHub Actions 也會跑這兩項（`.github/workflows/test.yml`）。`test/site.test.js` 會檢查教學網站四種語言是否同步、FAQ 與結構化資料是否一致、內部連結是否有效。
+送出 PR 前，至少要通過單元測試、語法檢查與瀏覽器情境，GitHub Actions 也會跑這三項（`.github/workflows/test.yml`）。`test/site.test.js` 會檢查教學網站四種語言是否同步、FAQ 與結構化資料是否一致、內部連結是否有效。
 
 `test/harness/index.html` 會在模擬的 claude.ai 頁面上，用真正的 ProseMirror 編輯器執行 content script。工具列視窗與設定頁會在載入時呼叫 `chrome.*`，不能直接在一般分頁開啟，請改用 `test/harness/preview.html?page=popup&lang=zh_TW`（或 `page=options`），它會用模擬的 `chrome` 物件與範例佇列載入真正的頁面。手動測試清單與模擬「用量已滿」的方法見 [TESTING.md](TESTING.md)。
 

@@ -14,17 +14,18 @@ The UI is localized into English, Traditional Chinese, Simplified Chinese and Ja
 node --test test/                                   # all unit tests (Node built-in runner, ~15s; CI runs them too)
 node --test --test-name-pattern="RESTORE_RETRY" test/   # run a single test by name
 for f in $(find src -name '*.js'); do node --check "$f"; done   # syntax check
+node scripts/run-harness.mjs                        # all browser scenarios in headless Chrome, 6 parallel groups (~1 min; CI runs them too)
 python3 -m http.server 8765                         # then open http://localhost:8765/test/harness/index.html
 (cd docs && python3 -m http.server 8799)            # preview the guide site at http://localhost:8799/ (`docs` config in launch.json)
 scripts/og-image/build.sh                           # re-render the guide's 4 Open Graph images with headless Chrome
-node scripts/bump-version.mjs 0.9.1                 # version + dates in manifest.json, the 8 site pages and the sitemap
+node scripts/bump-version.mjs 0.9.2                 # version + dates in manifest.json, the 8 site pages and the sitemap
 scripts/guide-screenshots/build.sh                  # re-render the guide's popup/options screenshots → docs/assets/shots/ (needs cwebp)
 scripts/build-store.sh                              # Chrome Web Store zip → dist/claude-queue-<version>.zip (runs checks + tests first)
 scripts/store-screenshots/build.sh                  # re-render store screenshots #2 (popup) and #4 (options) → store/screenshots/<locale>/
 ```
 
 - `test/sw.test.js` loads the real `service-worker.js` into a `vm` context with in-memory `chrome.*` stubs. `test/helpers/sw-env.js` is the same environment as a reusable helper, used by most newer SW tests (its `fetch` throws unless a test passes one, and `installType`/`version` are options). `test/keepalive.test.js` has its own env with a fake clock. Top-level function declarations in the SW become globals of the `vm` context, so tests can call them directly (`env.ctx.checkForUpdate(...)`). The SW also runs `reconcile()` once at load, so startup work can race with a test's own `onStartup` call.
-- `test/harness/index.html` runs the real content scripts against a fake claude.ai page with a real ProseMirror editor (also startable as the `harness` config in `.claude/launch.json`). A full run takes about 4 minutes; every case should show PASS at the bottom of the page and `window.__done` becomes true. The browser caches the scripts, so after editing them reload with the cache bypassed or you will test stale code. Synthetic events are not `isTrusted`, so the harness drives capture and interception through the test-only hooks `CQ.attachments._record` and `CQ.interceptor._handleSendAttempt`.
+- `test/harness/index.html` runs the real content scripts against a fake claude.ai page with a real ProseMirror editor (also startable as the `harness` config in `.claude/launch.json`). `?group=0&groups=6` runs one share of the scenarios; `scripts/run-harness.mjs` uses that to run them in parallel, one Chrome profile per group, and exits 1 on any failure or missing scenario. A full run in one page takes about 4 minutes; every case should show PASS at the bottom of the page and `window.__done` becomes true. The browser caches the scripts, so after editing them reload with the cache bypassed or you will test stale code. Synthetic events are not `isTrusted`, so the harness drives capture and interception through the test-only hooks `CQ.attachments._record` and `CQ.interceptor._handleSendAttempt`.
 - Popup and options pages call `chrome.*` at load, so they cannot be opened directly in a normal browser tab. `test/harness/preview.html?page=popup&lang=zh_TW` (or `page=options`, any `_locales` folder as `lang`, `empty=1` for an empty queue) loads the real page with the in-memory `chrome` stub in `test/harness/chrome-stub.js` and a sample queue; messages meant for the service worker are only recorded in `window.__sent`. `demo=1` swaps in the store-screenshot data (two waiting messages, default settings, the real manifest version). `scripts/build-store.sh` overwrites `dist/claude-queue-<manifest version>.zip`, so running it as a check before bumping the version replaces the already-released zip of that version.
 - Load the extension in Chrome via `chrome://extensions` → Developer mode → Load unpacked (pick the repo root), then reload any open claude.ai tabs.
 - `test/i18n.test.js` checks that every locale has the same keys and placeholders, that each locale's guide page exists with `#install`, and the multilingual limit-text / reset-time parsing in `usage.js`. `test/session.test.js` covers `CQ.session` (popup status lines, stale-snapshot refresh).
@@ -61,6 +62,7 @@ scripts/store-screenshots/build.sh                  # re-render store screenshot
 - Auto mode restores one item at a time: `openNext('auto')` picks and reserves the item inside one `locked()` call and does nothing while another item is `restoring` or claimed. The alarm `cq-auto-next` reopens a restore that no tab picked up once, then gives up and notifies.
 - Auto mode never sends to a conversation other than the item's own: it reopens the right one, or gives up and notifies.
 - An "uncertain" send is marked failed and never retried.
+- The next message of a conversation is never sent while the previous reply is generating: `waitForReply` renews the hold (`RESTORE_NEXT` with `peek`) every 10 minutes and after `MAX_GENERATION_WAITS` rounds gives up the whole conversation (`still-generating`), or releases the item in manual mode.
 
 Keep these guarantees when changing the send path.
 
@@ -91,6 +93,8 @@ Whether to send an auto-reset message is decided by `CQ.session.keepaliveCheck()
 **Usage detection** (`src/content/usage.js`) runs in the page with the user's cookies:
 - `GET /api/organizations` → `/api/organizations/{uuid}/usage`, reading `five_hour` / `seven_day` `utilization` and `resets_at`.
 - Falls back to scanning the page for limit text. `classifyLimitText()` returns `full`, `warning` (approaching, a percentage below 100) or null; only `full` blocks, and unclear limit text counts as full. The exact warning wording on claude.ai has not been verified.
+- The organization id is read from the `lastActiveOrg` cookie on every call, so switching organizations in a tab takes effect at once; an id the server refuses is not retried.
+- `CQ.session.isDomOnly(snap)`: the API shows free quota and only a page banner says full. Such a snapshot must not block other tabs or reschedule the queue, because a stale banner's reset time re-parses as the next day.
 - Snapshots are stored in `usage` and shared by all tabs. The foreground tab polls first.
 
 The `interceptor.js` blocking decision must be synchronous (`preventDefault`), so it relies on the latest snapshot plus the page's limit banner.
