@@ -434,6 +434,9 @@
   "reasonNotPickedUp": {
     "message": "对话页面没有加载完成"
   },
+  "reasonStillGenerating": {
+    "message": "上一条消息的回复约一小时后仍未完成"
+  },
   "reasonNewChatUrl": {
     "message": "无法取得新对话的网址，为避免送到别的对话已停止"
   },

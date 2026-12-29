@@ -16,6 +16,7 @@
   用法（從 repo 根目錄）：
     python3 -m http.server 8765
     開啟 http://localhost:8765/test/harness/index.html  → 自動跑完所有情境，結果在頁面底部與 window.__results
+    或 node scripts/run-harness.mjs                     → 用無頭 Chrome 分組平行跑（CI 也用這個）
   這是「假的 claude.ai」：只模擬輸入框、送出按鈕、使用者訊息氣泡、停止按鈕與網址切換，
   載入的是真正的 content scripts（chrome API 與 service worker 以頁面內 stub 取代）。
 -->
@@ -65,7 +66,9 @@
 <script>
   // 測試用：縮短等待時間（其他模組在載入時讀取 CQ.TIMING）
   CQ.TIMING = Object.freeze({ ...CQ.TIMING, SEND_DETECT_TIMEOUT_MS: 3000, SEND_BUTTON_WAIT_MS: 1500, COMPOSER_WAIT_MS: 3000,
-    ATTACH_APPEAR_WAIT_MS: 800, ATTACH_UPLOAD_WAIT_MS: 3000 });
+    ATTACH_APPEAR_WAIT_MS: 800, ATTACH_UPLOAD_WAIT_MS: 3000,
+    GENERATION_WAIT_MS: 3000 });
+  CQ.LIMITS = Object.freeze({ ...CQ.LIMITS, MAX_GENERATION_WAITS: 3 });
 </script>
 <script src="/src/shared/i18n.js"></script>
 <script src="/src/shared/settings.js"></script>
@@ -95,11 +98,16 @@
 </fieldset>
 <div id="out">running…</div>
 <script>
+  // 情境會切換網址，所以先把參數讀出來
+  const PARAMS = new URLSearchParams(location.search);
+  const GROUPS = Math.max(1, Number(PARAMS.get('groups')) || 1);
+  const GROUP = Number(PARAMS.get('group')) || 0;
+
   // ── 假的 claude.ai 行為 ──
   const ed = document.querySelector('.ProseMirror');
   const btn = document.querySelector('button[aria-label="Send message"]');
   const msgs = document.getElementById('msgs');
-  window.fake = { mode: 'normal', attachMode: 'normal', lastSentFiles: null };
+  window.fake = { mode: 'normal', attachMode: 'normal', lastSentFiles: null, replyMs: 600 };
   // mode: normal | stale | enterOnly | ignore | clearOnly | markdown
   // attachMode: normal（選檔後顯示卡片，上傳 400ms）| broken（不接受檔案）| stuck（一直上傳中）
   const atts = document.getElementById('atts');
@@ -150,7 +158,7 @@
     const stop = document.createElement('button');
     stop.setAttribute('aria-label', 'Stop response');
     document.body.appendChild(stop);
-    setTimeout(() => stop.remove(), 600);
+    setTimeout(() => stop.remove(), fake.replyMs);
     if (CQ.text.isNewChatUrl(location.href)) setTimeout(() => history.pushState({}, '', '/chat/new123'), 300);
   }
   btn.addEventListener('click', doSend);
@@ -223,6 +231,8 @@
     fake.mode = mode;
     fake.attachMode = 'normal';
     fake.lastSentFiles = null;
+    fake.replyMs = 600;
+    document.querySelectorAll('button[aria-label="Stop response"]').forEach((b) => b.remove());
     fake.picker = null;
     closePicker();
     syncPicker();
@@ -415,6 +425,88 @@
       const b = CQ.restore.start(item(), 'auto');
       await waitIdle();
       return { pass: a === true && b === false && __calls.filter((c) => c.type === 'queue:markSent').length === 1, types: types() };
+    },
+    // ── 等上一則的回應 ──
+    async longReplyHoldsNextMessage() {
+      await reset('/chat/aaa');
+      fake.replyMs = 7000; // 超過一輪等待（3 秒）
+      const next = item({ text: 'second message' });
+      let served = false;
+      let early = false;
+      window.__swReply['restore:next'] = (m) => {
+        if (served) return { item: null };
+        if (m.peek) return { item: { id: next.id } };
+        served = true;
+        early = !!CQ.selectors.find('stopButton');
+        fake.replyMs = 600;
+        return { item: next, mode: 'auto' };
+      };
+      CQ.restore.start(item(), 'auto');
+      const end = Date.now() + 25000;
+      while (lastMsg() !== 'second message' && Date.now() < end) await sleep(100);
+      await waitIdle();
+      const peeks = __calls.filter((c) => c.type === 'restore:next' && c.peek).length;
+      return { pass: lastMsg() === 'second message' && !early && peeks >= 3 && !call('restore:giveUp'), early, peeks, types: types() };
+    },
+    async endlessReplyNeverSendsNextMessage() {
+      await reset('/chat/aaa');
+      fake.replyMs = 60000;
+      const next = item({ text: 'second message' });
+      window.__swReply['restore:next'] = (m) => ({ item: m.peek ? { id: next.id } : next, mode: 'auto' });
+      CQ.restore.start(item(), 'auto');
+      const end = Date.now() + 25000;
+      while (!call('restore:giveUp') && Date.now() < end) await sleep(100);
+      await waitIdle();
+      const g = call('restore:giveUp');
+      return {
+        pass: lastMsg() === 'hello world' && !!g && g.id === next.id && g.reason === 'still-generating' && g.wholeConversation === true,
+        types: types()
+      };
+    },
+    async endlessReplyManualKeepsNextInQueue() {
+      await reset('/chat/aaa');
+      await CQ.settings.update({ autoSend: false });
+      fake.replyMs = 60000;
+      const next = item({ text: 'second message' });
+      window.__swReply['restore:next'] = (m) => ({ item: m.peek ? { id: next.id } : next, mode: 'manual' });
+      CQ.restore.start(item(), 'auto');
+      const end = Date.now() + 25000;
+      while (!call('queue:release') && Date.now() < end) await sleep(100);
+      await waitIdle();
+      await CQ.settings.update({ autoSend: true });
+      const r = call('queue:release');
+      return { pass: lastMsg() === 'hello world' && !!r && r.id === next.id && r.status === 'ready' && !call('restore:giveUp'), types: types() };
+    },
+    async noAnswerWhileWaitingDoesNotSendNext() {
+      await reset('/chat/aaa');
+      fake.replyMs = 60000;
+      let asked = 0;
+      window.__swReply['restore:next'] = (m) => {
+        if (asked++) throw new Error('no answer');
+        return { item: { id: 'next' } };
+      };
+      CQ.restore.start(item(), 'auto');
+      await waitIdle();
+      await sleep(7000);
+      return { pass: lastMsg() === 'hello world' && asked === 2 && !call('restore:giveUp'), asked, types: types() };
+    },
+    // ── 別的分頁的上限提示 ──
+    async otherTabBannerDoesNotIntercept() {
+      await reset('/chat/aaa', { draft: 'send me' });
+      const current = CQ.usageState.current;
+      const at = Date.now() + 3600e3;
+      const attempt = (snap) => {
+        CQ.usageState.current = () => snap;
+        return CQ.interceptor.decideSync().block;
+      };
+      try {
+        const domOnly = attempt({ source: 'api+dom', full: true, fullReasons: ['dom'], resetAt: at });
+        const noApi = attempt({ source: 'dom', full: true, fullReasons: ['dom'], resetAt: at });
+        const real = attempt({ source: 'api+dom', full: true, fullReasons: ['session', 'dom'], resetAt: at });
+        return { pass: !domOnly && noApi && real, domOnly, noApi, real };
+      } finally {
+        CQ.usageState.current = current;
+      }
     },
     // ── 自動重設 ──
     async keepaliveSendsDespiteStaleBanner() {
@@ -730,9 +822,11 @@
   };
 
   (async () => {
+    const total = Object.keys(scenarios).length;
     await sleep(1500);
     const results = {};
-    for (const [name, fn] of Object.entries(scenarios)) {
+    // ?group=1&groups=4：只跑其中一組（scripts/run-harness.mjs 用來平行執行）；沒帶參數就全部跑
+    for (const [name, fn] of Object.entries(scenarios).filter((_, i) => i % GROUPS === GROUP)) {
       try {
         results[name] = await fn();
       } catch (e) {
@@ -743,6 +837,7 @@
     const lines = Object.entries(results).map(([k, v]) => `${v.pass ? 'PASS' : 'FAIL'}  ${k}${v.pass ? '' : '  ' + JSON.stringify(v)}`);
     document.getElementById('out').textContent = lines.join('\n') + '\n\nDONE';
     window.__done = true;
+    if (PARAMS.has('report')) await fetch('/__results', { method: 'POST', body: JSON.stringify({ group: GROUP, total, results }) });
   })();
 </script>
 </body>

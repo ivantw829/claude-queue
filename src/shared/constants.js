@@ -46,7 +46,8 @@
     'attach-failed': 'reasonAttachFailed',
     'attachments-missing': 'reasonAttachmentsMissing',
     'composer-has-attachments': 'reasonComposerHasAttachments',
-    'not-picked-up': 'reasonNotPickedUp'
+    'not-picked-up': 'reasonNotPickedUp',
+    'still-generating': 'reasonStillGenerating'
   });
 
   CQ.ALARMS = Object.freeze({
@@ -69,7 +70,8 @@
     COMPOSER_WAIT_MS: 20 * 1000,
     PRE_SEND_RECHECK_TIMEOUT_MS: 3000,
     USAGE_FETCH_TIMEOUT_MS: 8000,
-    GENERATION_WAIT_MS: 10 * 60 * 1000,
+    GENERATION_WAIT_MS: 10 * 60 * 1000, // 等上一則回應生成完，一輪的時間（最多 LIMITS.MAX_GENERATION_WAITS 輪）
+    GENERATION_HOLD_MARGIN_MS: 2 * 60 * 1000, // 替分頁保留下一則時多留的時間（背景分頁的計時器會變慢）
     AUTO_SEND_COUNTDOWN_S: 3,
     SEND_BUTTON_WAIT_MS: 8000, // 填入後等送出按鈕變成可按
     NEW_CHAT_URL_WAIT_MS: 15 * 1000, // 新對話送出後等網址變成 /chat/<id>
@@ -94,6 +96,7 @@
     MAX_SENT_LOG: 50, // 已送出紀錄保留的則數
     MAX_SENT_LOG_CHARS: 20000, // 每則紀錄保留的文字長度（超過的部分不存，避免占滿儲存空間）
     MAX_IMPORT_ITEMS: 200, // 一次匯入的佇列項目上限
+    MAX_GENERATION_WAITS: 6, // 上一則回應超過這麼多輪（約一小時）還沒生成完，就不自動送下一則
     MAX_RESTORE_RETRIES: 2, // 確定未送出時，重新整理分頁後重試的次數上限
     // 附件（和 claude.ai 自己的上限一致：單檔 30MB、每則 20 個）
     MAX_FILE_BYTES: 30 * 1024 * 1024,

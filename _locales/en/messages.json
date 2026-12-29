@@ -434,6 +434,9 @@
   "reasonNotPickedUp": {
     "message": "the conversation page did not finish loading"
   },
+  "reasonStillGenerating": {
+    "message": "Claude was still replying to the previous message after about an hour"
+  },
   "reasonNewChatUrl": {
     "message": "couldn't get the new conversation's URL; stopped to avoid sending to the wrong conversation"
   },

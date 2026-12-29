@@ -87,23 +87,11 @@
     return keyOf(location.href) === c.targetKey;
   }
 
-  /** 用量快照只因頁面上的上限提示判定已滿，但 API 明確顯示未滿 → 多半是沒重新整理的舊頁面 */
-  function isStaleDomOnly(snap) {
-    return (
-      !!snap &&
-      snap.full === true &&
-      snap.source === 'api+dom' &&
-      Array.isArray(snap.fullReasons) &&
-      snap.fullReasons.length === 1 &&
-      snap.fullReasons[0] === 'dom'
-    );
-  }
-
   /**
    * 處理「用量看起來仍滿」。回傳 true 代表已處理（流程應結束）。
    */
   async function handleStillFull(c, snap) {
-    if (isStaleDomOnly(snap) && c.attempt.retries < LIMITS.MAX_RESTORE_RETRIES) {
+    if (CQ.session.isDomOnly(snap) && c.attempt.retries < LIMITS.MAX_RESTORE_RETRIES) {
       await retry(c, 'stale-limit');
       return true;
     }
@@ -404,7 +392,7 @@
     const fresh = await CQ.usageState.refresh({ timeout: TIMING.PRE_SEND_RECHECK_TIMEOUT_MS });
     const snap = fresh || CQ.usageState.current();
     if (c.item.keepalive && CQ.session.hasApiData(snap)) return !(await keepaliveBlocked(c, snap));
-    if (snap && snap.full === true && (!snap.resetAt || snap.resetAt > Date.now() || isStaleDomOnly(snap))) {
+    if (snap && snap.full === true && (!snap.resetAt || snap.resetAt > Date.now() || CQ.session.isDomOnly(snap))) {
       await handleStillFull(c, snap);
       return false;
     }
@@ -716,13 +704,42 @@
     if (url) await bg(MSG.KEEPALIVE_BOUND, { url });
   }
 
+  /**
+   * 等上一則的回應生成完。每一輪等待用完就向 SW 續約保留，還在生成就繼續等，絕不在回應途中送下一則。
+   * 等太久 → 自動模式放棄這個對話剩下的項目並通知，手動模式留在佇列。回傳 false 代表已處理（流程應結束）。
+   */
+  async function waitForReply(nextId) {
+    let id = nextId;
+    for (let round = 1; !(await CQ.sender.waitForGenerationDone()); round++) {
+      if (round >= LIMITS.MAX_GENERATION_WAITS) {
+        log.warn('reply still generating, not sending the next message', { id });
+        if (CQ.settings.get().autoSend) {
+          await bg(MSG.RESTORE_GIVE_UP, { id, reason: 'still-generating', wholeConversation: true });
+          CQ.ui.toast(t('toastAutoSendGaveUp'), { kind: 'error' });
+        } else {
+          await bg(MSG.QUEUE_RELEASE, { id, status: 'ready' });
+          CQ.ui.toast(t('toastKeptInQueue'), { kind: 'info' });
+        }
+        return false;
+      }
+      const held = await bg(MSG.RESTORE_NEXT, { url: location.href, peek: true });
+      if (!held) return false; // SW 沒有回覆 → 不送；保留到期後由補做機制接手
+      if (!held.item) {
+        await bg(MSG.RESTORE_DONE, {});
+        return false;
+      }
+      id = held.item.id;
+    }
+    return true;
+  }
+
   /** 同一對話還有其他項目 → 等回應生成完再依序處理；沒有 → 自動模式交給 SW 處理其他對話 */
   async function continueWithNext(c) {
     try {
       const res = await bg(MSG.RESTORE_NEXT, { url: location.href, peek: true });
       if (res && res.item) {
         CQ.ui.toast(t('toastWaitingForResponse'), { kind: 'info' });
-        await CQ.sender.waitForGenerationDone();
+        if (!(await waitForReply(res.item.id))) return;
         const next = await bg(MSG.RESTORE_NEXT, { url: location.href });
         if (next && next.item) {
           if (start(next.item, next.mode || c.mode)) return;

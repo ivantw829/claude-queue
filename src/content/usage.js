@@ -71,15 +71,17 @@
   }
 
   let memOrgId = null;
+  let deniedOrgId = null; // cookie 指到、但伺服器拒絕讀取用量的組織，不再重試
 
   async function getOrgId(forceRefresh = false) {
     if (!forceRefresh) {
-      if (memOrgId) return memOrgId;
+      // 每次都先看 cookie：使用者可能在同一個分頁切換組織，記住的 id 就過時了
       const fromCookie = readCookie('lastActiveOrg');
-      if (fromCookie && /^[0-9a-f-]{36}$/i.test(fromCookie)) {
+      if (fromCookie && fromCookie !== deniedOrgId && /^[0-9a-f-]{36}$/i.test(fromCookie)) {
         memOrgId = fromCookie;
         return memOrgId;
       }
+      if (memOrgId) return memOrgId;
       const stored = (await chrome.storage.local.get(STORAGE_KEYS.ORG_ID))[STORAGE_KEYS.ORG_ID];
       if (stored) {
         memOrgId = stored;
@@ -121,19 +123,19 @@
   }
 
   const PLAN_TTL_MS = 6 * 3600 * 1000;
-  let planCache = null; // { at, plan }
+  let planCache = null; // { at, orgId, plan }
 
   async function fetchPlan() {
-    if (planCache && Date.now() - planCache.at < PLAN_TTL_MS) return planCache.plan;
+    const orgId = await getOrgId();
+    if (planCache && planCache.orgId === orgId && Date.now() - planCache.at < PLAN_TTL_MS) return planCache.plan;
     const orgs = await fetchJson(ENDPOINTS.organizations);
     if (!Array.isArray(orgs) || !orgs.length) throw new Error('organizations: empty or unexpected format');
-    const orgId = await getOrgId();
     const org =
       orgs.find((o) => o && o.uuid === orgId) ||
       orgs.find((o) => Array.isArray(o.capabilities) && o.capabilities.includes('chat')) ||
       orgs[0];
     const plan = derivePlan(org);
-    planCache = { at: Date.now(), plan };
+    planCache = { at: Date.now(), orgId, plan };
     return plan;
   }
 
@@ -145,6 +147,7 @@
       // 快取的組織失效（切換帳號）→ 重抓一次
       if (e.status === 403 || e.status === 404) {
         log.warn('usage fetch failed with cached org, refreshing org id', { status: e.status });
+        deniedOrgId = orgId;
         orgId = await getOrgId(true);
         return parseUsageResponse(await fetchJson(ENDPOINTS.usage(orgId)));
       }

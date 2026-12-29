@@ -349,5 +349,20 @@
     return { sessions: list.length, hits, avgPeak: avg };
   }
 
-  CQ.session = { recordUsage, recordWeekly, summarizeUsage, keepaliveOptions, windowState, isStale, warnCheck, hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus, badgeInfo };
+  /**
+   * 「已滿」只來自頁面上的提示，而 API 明確顯示還有額度。
+   * 多半是沒重新整理的舊提示，也可能是模型別上限；提示裡的重置時間過了會被解析成隔天，不能拿來排程。
+   */
+  function isDomOnly(snap) {
+    return (
+      !!snap &&
+      snap.full === true &&
+      snap.source === 'api+dom' &&
+      Array.isArray(snap.fullReasons) &&
+      snap.fullReasons.length === 1 &&
+      snap.fullReasons[0] === 'dom'
+    );
+  }
+
+  CQ.session = { isDomOnly, recordUsage, recordWeekly, summarizeUsage, keepaliveOptions, windowState, isStale, warnCheck, hasApiData, isBlocking, sessionEndAt, keepaliveCheck, staleAfterReset, keepaliveStatus, badgeInfo };
 })(globalThis);

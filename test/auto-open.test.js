@@ -204,3 +204,24 @@ test('while a tab waits for the reply to finish, the next message of that conver
   await env.fire();
   assert.equal(env.calls.created.length, 2);
 });
+
+test('giving up on an endless reply also stops the other messages of that conversation, not other conversations', async () => {
+  const url = 'https://claude.ai/chat/same';
+  const env = await setup();
+  env.store.queue = [
+    env.item('b', { url, status: 'ready' }),
+    env.item('c', { url, status: 'ready' }),
+    env.item('d', { url, status: 'ready', manualOnly: true }),
+    env.item('e', { url: 'https://claude.ai/chat/other', status: 'ready' })
+  ];
+  const peek = await env.send({ type: env.MSG.RESTORE_NEXT, url, peek: true }, 7);
+  assert.equal(peek.item.id, 'b');
+  assert.ok(env.q('b').restoring.waitUntil - Date.now() > env.ctx.CQ.TIMING.GENERATION_WAIT_MS + MIN);
+  await env.send({ type: env.MSG.RESTORE_GIVE_UP, id: 'b', reason: 'still-generating', wholeConversation: true }, 7);
+  assert.equal(env.q('b').status, 'failed');
+  assert.equal(env.q('c').status, 'failed');
+  assert.equal(env.q('c').lastError, 'still-generating');
+  assert.equal(env.q('d').status, 'ready');
+  assert.equal(env.calls.created.length, 1);
+  assert.match(env.calls.created[0].url, /other/);
+});
