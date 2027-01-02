@@ -18,7 +18,7 @@ node scripts/run-harness.mjs                        # all browser scenarios in h
 python3 -m http.server 8765                         # then open http://localhost:8765/test/harness/index.html
 (cd docs && python3 -m http.server 8799)            # preview the guide site at http://localhost:8799/ (`docs` config in launch.json)
 scripts/og-image/build.sh                           # re-render the guide's 4 Open Graph images with headless Chrome
-node scripts/bump-version.mjs 0.9.2                 # version + dates in manifest.json, the 8 site pages and the sitemap
+node scripts/bump-version.mjs 0.9.3                 # version + dates in manifest.json, the 8 site pages and the sitemap
 scripts/guide-screenshots/build.sh                  # re-render the guide's popup/options screenshots → docs/assets/shots/ (needs cwebp)
 scripts/build-store.sh                              # Chrome Web Store zip → dist/claude-queue-<version>.zip (runs checks + tests first)
 scripts/store-screenshots/build.sh                  # re-render store screenshots #2 (popup) and #4 (options) → store/screenshots/<locale>/
@@ -76,7 +76,7 @@ Keep these guarantees when changing the send path.
 - `manualOnly`: never auto-sent even with `autoSend` on, but still opened by the notification click and "try now" (unlike `draft`).
 - `model`: the model family (`haiku` / `sonnet` / `opus`) selected when the item was queued. With `restoreModel` on, the restore flow switches back to it before filling, except on `/new`; a failed switch never blocks the send. Effort is not stored.
 - `scheduledAt`: "send at a set time" (`SCHEDULE_FROM_EDITOR` → `CQ.interceptor.scheduleFromEditor`). `resetAt` is set to it and the usual flow runs at that time; a usage snapshot showing free quota must not release it early.
-- `keepalive`: an auto-reset message. It is removed instead of being marked failed or waiting, and it is excluded from the badge and from manual `openNext`. State lives in the `keepalive` storage key: `conversationUrl`, `lastSentAt`, `lastKnownEnd`, `failCount`, `lastCheck`, `lastModelSwitch` (shown on the options page even without debug log).
+- `keepalive`: an auto-reset message. It is removed instead of being marked failed or waiting, and it is excluded from the badge and from manual `openNext`. State lives in the `keepalive` storage key: `conversationUrl`, `lastSentAt`, `lastKnownEnd`, `failCount`, `lastCheck`, `lastModelSwitch`, `lastResult` (`{at, result: sent | session-active | weekly-full | failed, reason?}`, the outcome of the last real attempt; routine checks never overwrite it). The last three are shown on the options page even without debug log. In the restore flow an auto-reset item counts down and re-checks usage *before* touching the editor (other auto items fill first), so a skipped one never leaves text behind; skips go through `KEEPALIVE_SKIPPED`, which is not a failure.
 
 Whether to send an auto-reset message is decided by `CQ.session.keepaliveCheck()` in `src/shared/session.js`, shared by the SW, restore flow and popup. It reads only the usage API buckets, never the page's limit banner: a stale banner stays on an unrefreshed tab after the session ends, and its reset time re-parses as the next day. After a session ends the API may return `five_hour: null`, `{0, null}`, or 100% with a past `resets_at`; all count as idle (`test/keepalive.test.js` covers each).
 

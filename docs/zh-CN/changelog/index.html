@@ -56,7 +56,7 @@
       <a href="../" class="brand" aria-label="Claude Queue 首页">
         <img src="../../assets/favicon.svg" alt="" class="brand-icon" width="28" height="28">
         <span>Claude Queue</span>
-        <span class="version-tag">v0.9.2</span>
+        <span class="version-tag">v0.9.3</span>
       </a>
 
       <nav aria-label="主要导览">
@@ -102,10 +102,20 @@
         </div>
 
         <div class="section-body">
+          <article class="release" id="v0.9.3">
+            <h3 class="release-version"><a href="#v0.9.3">v0.9.3</a></h3>
+            <time class="release-date" datetime="2027-01-02">2027 年 1 月 2 日</time>
+            <span class="release-latest">最新</span>
+            <ul class="release-list">
+              <li><span class="release-kind kind-fixed">修复</span><p>自动重设填好文字后，如果发现会话已经从别处开始（例如你用了手机或 Claude Code），会取消发送，却把文字留在输入框，看起来像没发出去。现在会先倒数、确认还需要发送，才填入文字并发送。</p></li>
+              <li><span class="release-kind kind-improved">改进</span><p>自动重设这次不用发送时，页面上会说明原因。</p></li>
+              <li><span class="release-kind kind-new">新功能</span><p>设置页的“自动重设”新增“上次结果”，可以看到最近一次是已发送、跳过还是没有发送，以及时间。</p></li>
+            </ul>
+          </article>
+
           <article class="release" id="v0.9.2">
             <h3 class="release-version"><a href="#v0.9.2">v0.9.2</a></h3>
             <time class="release-date" datetime="2026-12-30">2026 年 12 月 30 日</time>
-            <span class="release-latest">最新</span>
             <ul class="release-list">
               <li><span class="release-kind kind-fixed">修复</span><p>额度重置后，如果 claude.ai 标签页还留着重置前的上限提示，等待中的消息可能被推迟到第二天。现在会以实际用量为准，刷新标签页确认后再发送。</p></li>
               <li><span class="release-kind kind-fixed">修复</span><p>一个标签页留着旧的上限提示时，其他标签页的第一次发送也会被拦下，需要再按一次。现在不会再互相影响。</p></li>
