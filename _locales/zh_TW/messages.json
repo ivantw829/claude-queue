@@ -536,8 +536,29 @@
   "popupKeepaliveLastError": {
     "message": "上次失敗：{reason}"
   },
-  "toastKeepalive": {
-    "message": "自動重設：送出訊息讓下一個工作階段開始倒數"
+  "barKeepaliveCountdown": {
+    "message": "自動重設：{seconds} 秒後送出訊息，讓下一個工作階段開始倒數"
+  },
+  "toastKeepaliveSessionActive": {
+    "message": "自動重設：工作階段已經開始倒數，這次不用送"
+  },
+  "toastKeepaliveWeeklyFull": {
+    "message": "自動重設：每週上限已滿，這次不送"
+  },
+  "kaLastResult": {
+    "message": "上次結果：{time} · {result}"
+  },
+  "kaLastSentResult": {
+    "message": "已送出"
+  },
+  "kaLastSkippedActive": {
+    "message": "略過，工作階段已經開始倒數"
+  },
+  "kaLastSkippedWeekly": {
+    "message": "略過，每週上限已滿"
+  },
+  "kaLastFailed": {
+    "message": "沒有送出：{reason}"
   },
   "notifyKeepaliveFailedTitle": {
     "message": "Claude Queue：自動重設未完成"

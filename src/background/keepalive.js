@@ -179,7 +179,8 @@ async function handleKeepaliveAlarm() {
 }
 
 async function keepaliveSent() {
-  await setKeepaliveState({ lastSentAt: Date.now(), lastError: null, failCount: 0 });
+  const now = Date.now();
+  await setKeepaliveState({ lastSentAt: now, lastError: null, failCount: 0, lastResult: { at: now, result: 'sent' } });
   log.info('keepalive sent');
   await scheduleKeepaliveAlarm(await getVal(K.USAGE, null));
 }
@@ -197,6 +198,7 @@ async function keepaliveFailed(item, reason, { notify: shouldNotify }) {
   }
   const st = await setKeepaliveState({
     lastError: reason,
+    lastResult: { at: Date.now(), result: 'failed', reason },
     failCount: (await getKeepaliveState()).failCount + 1
   });
   log.warn('keepalive failed', { reason, failCount: st.failCount });
