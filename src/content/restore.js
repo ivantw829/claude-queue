@@ -212,7 +212,6 @@
     if (item.keepalive) {
       // 自動重設只看 API：頁面上殘留的上限提示不代表還不能送
       if (await keepaliveBlocked(c, snap)) return 'stopped';
-      CQ.ui.toast(t('toastKeepalive'), { kind: 'info', duration: 8000 });
     } else if (snap && snap.full === true) {
       await handleStillFull(c, snap);
       return 'stopped';
@@ -255,11 +254,30 @@
       if (r !== 'ok') return 'stopped';
     }
 
+    // 自動重設：先倒數、再查一次用量，確定還需要送才動輸入框。
+    // 倒數期間工作階段可能已經從別處開始，先填字的話，不送時看起來會像卡住沒送出
+    let counted = false;
+    if (item.keepalive && auto) {
+      const choice = c.navigated ? 'navigated' : await autoCountdown('barKeepaliveCountdown');
+      if (choice === 'navigated') {
+        await handleNavigatedAway(c);
+        return 'stopped';
+      }
+      if (choice === 'cancelAuto') {
+        c.mode = 'manual'; // 之後照手動模式：填入文字，由你決定要不要送
+      } else if (choice !== 'send') {
+        log.info('keepalive countdown closed', { choice });
+        return 'stopped';
+      }
+      if (!(await usageAllowsSend(c))) return 'stopped';
+      counted = true;
+    }
+
     // 輸入框已有其他內容
     const existing = CQ.editor.getText(editor);
     const alreadyFilled = existing && CQ.text.sameText(existing, item.text);
     if (existing && !alreadyFilled) {
-      if (auto) {
+      if (c.mode === 'auto') {
         // 先把你的草稿存進佇列（標記為草稿，不會自動送出），確定存好才覆蓋
         const saved = await bg(MSG.QUEUE_ADD, { item: { text: existing, url: location.href, title: CQ.text.conversationTitle(document.title), draft: true } });
         if (!saved || !saved.ok) {
@@ -299,7 +317,7 @@
       const filled = await CQ.editor.fill(item.text, editor);
       if (!filled.ok) {
         log.error('fill failed with all methods', { id: item.id });
-        if (auto) {
+        if (c.mode === 'auto') {
           await retry(c, 'fill-failed');
           return 'stopped';
         }
@@ -326,7 +344,7 @@
     }
 
     let choice = c.navigated ? 'navigated' : 'manual';
-    if (auto && choice !== 'navigated') choice = await autoCountdown();
+    if (c.mode === 'auto' && choice !== 'navigated') choice = counted ? 'send' : await autoCountdown();
     if (choice === 'manual' || choice === 'cancelAuto') {
       choice = await CQ.ui.showBar({
         message: t('barRestored'),
@@ -365,11 +383,11 @@
   /**
    * 自動送出倒數。用截止時間計算（不是累加計數），背景分頁的計時器被節流也會準時結束。
    */
-  function autoCountdown() {
+  function autoCountdown(messageKey = 'barAutoSendCountdown') {
     const deadline = Date.now() + TIMING.AUTO_SEND_COUNTDOWN_S * 1000;
     const secondsLeft = () => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     const p = CQ.ui.showBar({
-      message: t('barAutoSendCountdown', { seconds: secondsLeft() }),
+      message: t(messageKey, { seconds: secondsLeft() }),
       buttons: [
         { id: 'send', label: t('btnSendNow'), kind: 'primary' },
         { id: 'cancelAuto', label: t('btnCancelAutoSend') }
@@ -379,7 +397,7 @@
     const endTimer = setTimeout(finish, Math.max(0, deadline - Date.now()));
     const tick = setInterval(() => {
       if (Date.now() >= deadline) finish();
-      else CQ.ui.updateBar(t('barAutoSendCountdown', { seconds: secondsLeft() }));
+      else CQ.ui.updateBar(t(messageKey, { seconds: secondsLeft() }));
     }, 250);
     return p.finally(() => {
       clearTimeout(endTimer);
@@ -630,6 +648,22 @@
     await bg(MSG.QUEUE_REBIND, { group: item.newChatGroup, url });
   }
 
+  /** 自動重設不送了 → 清掉填進輸入框的文字，免得看起來像卡住沒送出。內容不同（你自己打的字）就不動 */
+  async function clearKeepaliveText(c) {
+    if (c.navigated || !inTargetConversation(c)) return;
+    const text = CQ.editor.getText();
+    if (text && CQ.text.sameText(text, c.item.text)) await CQ.editor.clear();
+  }
+
+  /** 這次不用送：從佇列移除、記下原因，並在頁面上說明 */
+  async function skipKeepalive(c, reason, toastKey) {
+    log.info('keepalive skipped: ' + reason);
+    await clearKeepaliveText(c);
+    await bg(MSG.KEEPALIVE_SKIPPED, { id: c.item.id, token: c.token, reason });
+    c.token = null;
+    CQ.ui.toast(t(toastKey), { kind: 'info', duration: 8000 });
+  }
+
   /**
    * 自動重設項目：用 API 資料判斷要不要送。回傳 true 代表已處理（流程應結束）。
    *  - 工作階段已經在進行（例如你用手機送過訊息）→ 不需要送，移除
@@ -639,13 +673,11 @@
   async function keepaliveBlocked(c, snap) {
     const check = CQ.session.keepaliveCheck(snap, {});
     if (check.result === 'session-active') {
-      log.info('keepalive skipped: session already active');
-      await bg(MSG.QUEUE_DELETE, { id: c.item.id });
+      await skipKeepalive(c, 'session-active', 'toastKeepaliveSessionActive');
       return true;
     }
     if (check.result === 'weekly-full') {
-      log.info('keepalive skipped: weekly limit full');
-      await release(c, 'waiting', { resetAt: check.endAt, resetEstimated: false });
+      await skipKeepalive(c, 'weekly-full', 'toastKeepaliveWeeklyFull');
       return true;
     }
     if (check.result === 'no-usage-data' && snap && snap.full === true) {

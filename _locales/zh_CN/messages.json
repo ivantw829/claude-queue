@@ -536,8 +536,29 @@
   "popupKeepaliveLastError": {
     "message": "上次失败：{reason}"
   },
-  "toastKeepalive": {
-    "message": "自动重设：发送消息让下一个会话开始倒数"
+  "barKeepaliveCountdown": {
+    "message": "自动重设：{seconds} 秒后发送消息，让下一个会话开始倒数"
+  },
+  "toastKeepaliveSessionActive": {
+    "message": "自动重设：会话已经开始倒数，这次不用发送"
+  },
+  "toastKeepaliveWeeklyFull": {
+    "message": "自动重设：每周上限已满，这次不发送"
+  },
+  "kaLastResult": {
+    "message": "上次结果：{time} · {result}"
+  },
+  "kaLastSentResult": {
+    "message": "已发送"
+  },
+  "kaLastSkippedActive": {
+    "message": "跳过，会话已经开始倒数"
+  },
+  "kaLastSkippedWeekly": {
+    "message": "跳过，每周上限已满"
+  },
+  "kaLastFailed": {
+    "message": "没有发送：{reason}"
   },
   "notifyKeepaliveFailedTitle": {
     "message": "Claude Queue：自动重设未完成"

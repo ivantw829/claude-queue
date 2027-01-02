@@ -536,7 +536,63 @@
       CQ.restore.start(item({ text: 'Hello World!', keepalive: true }), 'auto');
       await waitIdle();
       window.__api = { session: { pct: 10 }, weekly: { pct: 10 }, extras: [] };
-      return { pass: lastMsg() === null && !!call('queue:delete') && !call('queue:claim'), types: types() };
+      return { pass: lastMsg() === null && !!call('keepalive:skipped') && !call('queue:claim'), types: types() };
+    },
+    async keepaliveSessionStartsDuringCountdown() {
+      // 倒數期間工作階段從別處開始了 → 文字從頭到尾不出現，草稿不動，說明原因
+      await reset('/chat/aaa', { draft: 'my own draft' });
+      window.__api = { session: null, weekly: { pct: 30 }, extras: [] };
+      let touched = false;
+      const ob = new MutationObserver(() => { if (CQ.editor.getText() !== 'my own draft') touched = true; });
+      ob.observe(ed, { childList: true, subtree: true, characterData: true });
+      CQ.restore.start(item({ text: 'Hello World!', keepalive: true }), 'auto');
+      await sleep(1500);
+      window.__api = { session: { pct: 0, resetsAt: Date.now() + 5 * 3600e3 }, weekly: { pct: 30 }, extras: [] };
+      await waitIdle();
+      ob.disconnect();
+      window.__api = { session: { pct: 10 }, weekly: { pct: 10 }, extras: [] };
+      const r = call('keepalive:skipped');
+      return {
+        pass: !touched && lastMsg() === null && r && r.reason === 'session-active' && !call('queue:claim') && !call('queue:add') && !call('keepalive:model'),
+        touched, types: types()
+      };
+    },
+    async keepaliveSessionStartsAfterFill() {
+      // 填好字到按下送出之間才開始 → 不送，文字清掉
+      await reset('/chat/aaa');
+      window.__api = { session: null, weekly: { pct: 30 }, extras: [] };
+      window.__swReply['queue:claim'] = () => {
+        window.__api = { session: { pct: 0, resetsAt: Date.now() + 5 * 3600e3 }, weekly: { pct: 30 }, extras: [] };
+        return { ok: true, token: 'T' };
+      };
+      CQ.restore.start(item({ text: 'Hello World!', keepalive: true }), 'auto');
+      await waitIdle();
+      window.__api = { session: { pct: 10 }, weekly: { pct: 10 }, extras: [] };
+      const r = call('keepalive:skipped');
+      return { pass: lastMsg() === null && CQ.editor.getText() === '' && r && r.token === 'T' && !call('queue:markSent'), left: CQ.editor.getText(), types: types() };
+    },
+    async keepaliveNavigateDuringCountdown() {
+      await reset('/chat/aaa');
+      window.__api = { session: null, weekly: { pct: 30 }, extras: [] };
+      CQ.restore.start(item({ text: 'Hello World!', keepalive: true }), 'auto');
+      await sleep(1200);
+      history.pushState({}, '', '/chat/bbb');
+      await waitIdle();
+      window.__api = { session: { pct: 10 }, weekly: { pct: 10 }, extras: [] };
+      return { pass: lastMsg() === null && CQ.editor.getText() === '' && !!call('restore:reopen') && !call('queue:claim'), types: types() };
+    },
+    async keepaliveSkipClearsOnlyItsOwnText() {
+      // 上次留下的自動重設文字要清掉；你自己打的草稿不能動
+      const left = [];
+      for (const draft of ['Hello World!', 'my own draft']) {
+        await reset('/chat/aaa', { draft });
+        window.__api = { session: { pct: 5, resetsAt: Date.now() + 4 * 3600e3 }, weekly: { pct: 30 }, extras: [] };
+        CQ.restore.start(item({ text: 'Hello World!', keepalive: true }), 'auto');
+        await waitIdle();
+        left.push(CQ.editor.getText());
+      }
+      window.__api = { session: { pct: 10 }, weekly: { pct: 10 }, extras: [] };
+      return { pass: left[0] === '' && left[1] === 'my own draft' && lastMsg() === null, left };
     },
     async keepaliveNewChatBindsUrl() {
       await reset('/new');

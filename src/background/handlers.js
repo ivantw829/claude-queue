@@ -547,6 +547,23 @@ const handlers = {
     return { ok: true };
   },
 
+  /** 自動重設：送出前發現不用送 → 移除項目並記下原因（不算失敗，不通知） */
+  async [MSG.KEEPALIVE_SKIPPED]({ id, token, reason }) {
+    if (reason !== 'session-active' && reason !== 'weekly-full') return { ok: false };
+    const removed = await locked(async () => {
+      const q = await getQueue();
+      const it = q.find((i) => i.id === id);
+      if (!it || !it.keepalive || (it.claim && it.claim.token !== token)) return false;
+      await saveQueue(q.filter((i) => i.id !== id));
+      return true;
+    });
+    if (!removed) return { ok: false };
+    await setKeepaliveState({ lastResult: { at: Date.now(), result: reason } });
+    log.info('keepalive skipped', { reason });
+    await scheduleKeepaliveAlarm(await getVal(K.USAGE, null));
+    return { ok: true };
+  },
+
   async [MSG.KEEPALIVE_MODEL_RESULT]({ ok, reason, model }) {
     const lastModelSwitch = {
       at: Date.now(),

@@ -197,7 +197,22 @@
 
   const MODEL_FAIL_KEYS = { 'new-chat': 'kaModelNewChat' };
 
+  /** 上次結果：最近一次真的動手送出（或送出前決定不送）的結果，不會被之後的例行檢查蓋掉 */
+  function renderKeepaliveResult(st) {
+    const el = $('keepaliveLastResult');
+    // 舊版沒有 lastResult，但可能記過上次送出的時間
+    const r = (st && st.lastResult) || (st && st.lastSentAt ? { at: st.lastSentAt, result: 'sent' } : null);
+    el.hidden = !r;
+    if (!r) return;
+    const key = { sent: 'kaLastSentResult', 'session-active': 'kaLastSkippedActive', 'weekly-full': 'kaLastSkippedWeekly' }[r.result];
+    el.textContent = t('kaLastResult', {
+      time: new Date(r.at).toLocaleString(),
+      result: key ? t(key) : t('kaLastFailed', { reason: t(CQ.FAIL_REASON_KEYS[r.reason] || 'reasonGeneric') })
+    });
+  }
+
   function renderKeepaliveCheck(st) {
+    renderKeepaliveResult(st);
     const el = $('keepaliveLastCheck');
     const c = st && st.lastCheck;
     if (!c) {
@@ -209,7 +224,7 @@
       result: t(CHECK_RESULT_KEYS[c.result] || 'kaResultUnknown', { result: c.result })
     });
     if (c.endAt) text += ' · ' + t('kaSessionEnd', { time: CQ.i18n.formatClock(c.endAt) });
-    if (st.lastSentAt) text += ' · ' + t('kaLastSent', { time: new Date(st.lastSentAt).toLocaleString() });
+    if (st.lastSentAt && st.lastResult && st.lastResult.result !== 'sent') text += ' · ' + t('kaLastSent', { time: new Date(st.lastSentAt).toLocaleString() });
     const m = st.lastModelSwitch;
     if (m) {
       text +=

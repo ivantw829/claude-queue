@@ -536,8 +536,29 @@
   "popupKeepaliveLastError": {
     "message": "前回の失敗：{reason}"
   },
-  "toastKeepalive": {
-    "message": "自動リセット：次のセッションのカウントダウンを始めるためメッセージを送信します"
+  "barKeepaliveCountdown": {
+    "message": "自動リセット：次のセッションを始めるため、{seconds} 秒後にメッセージを送信します"
+  },
+  "toastKeepaliveSessionActive": {
+    "message": "自動リセット：セッションはすでに始まっているため、今回は送信しません"
+  },
+  "toastKeepaliveWeeklyFull": {
+    "message": "自動リセット：週間の上限に達しているため、今回は送信しません"
+  },
+  "kaLastResult": {
+    "message": "前回の結果：{time} · {result}"
+  },
+  "kaLastSentResult": {
+    "message": "送信しました"
+  },
+  "kaLastSkippedActive": {
+    "message": "スキップ（セッションはすでに始まっていました）"
+  },
+  "kaLastSkippedWeekly": {
+    "message": "スキップ（週間の上限に達していました）"
+  },
+  "kaLastFailed": {
+    "message": "送信できませんでした：{reason}"
   },
   "notifyKeepaliveFailedTitle": {
     "message": "Claude Queue：自動リセットが完了しませんでした"

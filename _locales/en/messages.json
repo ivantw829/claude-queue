@@ -536,8 +536,29 @@
   "popupKeepaliveLastError": {
     "message": "Last failure: {reason}"
   },
-  "toastKeepalive": {
-    "message": "Auto reset: sending a message so the next session starts counting down"
+  "barKeepaliveCountdown": {
+    "message": "Auto reset: sending a message in {seconds}s to start the next session"
+  },
+  "toastKeepaliveSessionActive": {
+    "message": "Auto reset: your session has already started, so no message is needed"
+  },
+  "toastKeepaliveWeeklyFull": {
+    "message": "Auto reset: weekly limit reached, so no message was sent"
+  },
+  "kaLastResult": {
+    "message": "Last result: {time} · {result}"
+  },
+  "kaLastSentResult": {
+    "message": "Sent"
+  },
+  "kaLastSkippedActive": {
+    "message": "Skipped; the session had already started"
+  },
+  "kaLastSkippedWeekly": {
+    "message": "Skipped; weekly limit reached"
+  },
+  "kaLastFailed": {
+    "message": "Not sent: {reason}"
   },
   "notifyKeepaliveFailedTitle": {
     "message": "Claude Queue: auto reset didn't finish"
